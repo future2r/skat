@@ -1,8 +1,6 @@
 package name.ulbricht.skat.rules;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import name.ulbricht.skat.model.Card;
@@ -23,10 +21,10 @@ import name.ulbricht.skat.model.Suit;
  */
 public final class CardOrder {
 
-    private static final List<Rank> PLAIN_ORDER = Collections.unmodifiableList(Arrays.asList(
-            Rank.ACE, Rank.TEN, Rank.KING, Rank.OBER, Rank.NINE, Rank.EIGHT, Rank.SEVEN));
-    private static final List<Rank> NULL_ORDER = Collections.unmodifiableList(Arrays.asList(
-            Rank.ACE, Rank.KING, Rank.OBER, Rank.UNTER, Rank.TEN, Rank.NINE, Rank.EIGHT, Rank.SEVEN));
+    private static final List<Rank> PLAIN_ORDER = List.of(
+            Rank.ACE, Rank.TEN, Rank.KING, Rank.OBER, Rank.NINE, Rank.EIGHT, Rank.SEVEN);
+    private static final List<Rank> NULL_ORDER = List.of(
+            Rank.ACE, Rank.KING, Rank.OBER, Rank.UNTER, Rank.TEN, Rank.NINE, Rank.EIGHT, Rank.SEVEN);
     private static final int UNTER_STRENGTH = 100;
 
     private CardOrder() {
@@ -39,7 +37,7 @@ public final class CardOrder {
      * @param type the game type
      * @return {@code true} if the card is trump
      */
-    public static boolean isTrump(Card card, GameType type) {
+    public static boolean isTrump(final Card card, final GameType type) {
         if (!type.hasTrump()) {
             return false;
         }
@@ -55,7 +53,7 @@ public final class CardOrder {
      * @param type the game type
      * @return {@code true} if the card follows the lead
      */
-    public static boolean follows(Card lead, Card card, GameType type) {
+    public static boolean follows(final Card lead, final Card card, final GameType type) {
         if (isTrump(lead, type)) {
             return isTrump(card, type);
         }
@@ -70,9 +68,9 @@ public final class CardOrder {
      * @param type the game type
      * @return {@code true} if the challenger takes over the trick
      */
-    public static boolean beats(Card challenger, Card best, GameType type) {
-        boolean challengerTrump = isTrump(challenger, type);
-        boolean bestTrump = isTrump(best, type);
+    public static boolean beats(final Card challenger, final Card best, final GameType type) {
+        final var challengerTrump = isTrump(challenger, type);
+        final var bestTrump = isTrump(best, type);
         if (challengerTrump != bestTrump) {
             return challengerTrump;
         }
@@ -88,16 +86,16 @@ public final class CardOrder {
      * @param type the game type
      * @return the trumps in descending order; empty for Null
      */
-    public static List<Card> trumpsDescending(GameType type) {
-        List<Card> trumps = new ArrayList<>();
+    public static List<Card> trumpsDescending(final GameType type) {
+        final var trumps = new ArrayList<Card>();
         if (!type.hasTrump()) {
             return trumps;
         }
-        for (Suit suit : Suit.values()) {
+        for (final var suit : Suit.values()) {
             trumps.add(Card.of(suit, Rank.UNTER));
         }
         if (type.isSuitGame()) {
-            for (Rank rank : PLAIN_ORDER) {
+            for (final var rank : PLAIN_ORDER) {
                 trumps.add(Card.of(type.trumpSuit(), rank));
             }
         }
@@ -113,7 +111,7 @@ public final class CardOrder {
      * @param type the game type
      * @return the strength
      */
-    public static int strength(Card card, GameType type) {
+    public static int strength(final Card card, final GameType type) {
         if (type == GameType.NULL) {
             return NULL_ORDER.size() - NULL_ORDER.indexOf(card.rank());
         }

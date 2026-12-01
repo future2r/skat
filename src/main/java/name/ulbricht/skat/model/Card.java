@@ -1,7 +1,6 @@
 package name.ulbricht.skat.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -18,23 +17,23 @@ public final class Card {
     private static final List<Card> ALL;
 
     static {
-        List<Card> all = new ArrayList<>();
-        for (Suit suit : Suit.values()) {
-            Map<Rank, Card> bySuit = new EnumMap<>(Rank.class);
-            for (Rank rank : Rank.values()) {
-                Card card = new Card(suit, rank);
+        final var all = new ArrayList<Card>();
+        for (final var suit : Suit.values()) {
+            final var bySuit = new EnumMap<Rank, Card>(Rank.class);
+            for (final var rank : Rank.values()) {
+                final var card = new Card(suit, rank);
                 bySuit.put(rank, card);
                 all.add(card);
             }
             CACHE.put(suit, bySuit);
         }
-        ALL = Collections.unmodifiableList(all);
+        ALL = List.copyOf(all);
     }
 
     private final Suit suit;
     private final Rank rank;
 
-    private Card(Suit suit, Rank rank) {
+    private Card(final Suit suit, final Rank rank) {
         this.suit = suit;
         this.rank = rank;
     }
@@ -46,7 +45,7 @@ public final class Card {
      * @param rank the rank
      * @return the cached card instance
      */
-    public static Card of(Suit suit, Rank rank) {
+    public static Card of(final Suit suit, final Rank rank) {
         return CACHE.get(suit).get(rank);
     }
 
@@ -65,7 +64,7 @@ public final class Card {
      * @return the suit
      */
     public Suit suit() {
-        return suit;
+        return this.suit;
     }
 
     /**
@@ -74,7 +73,7 @@ public final class Card {
      * @return the rank
      */
     public Rank rank() {
-        return rank;
+        return this.rank;
     }
 
     /**
@@ -83,7 +82,7 @@ public final class Card {
      * @return the points (0 to 11)
      */
     public int points() {
-        return rank.points();
+        return this.rank.points();
     }
 
     /**
@@ -92,7 +91,7 @@ public final class Card {
      * @return {@code true} for the four Unter
      */
     public boolean isUnter() {
-        return rank == Rank.UNTER;
+        return this.rank == Rank.UNTER;
     }
 
     /**
@@ -101,9 +100,9 @@ public final class Card {
      * @param cards the cards to count
      * @return the total points
      */
-    public static int totalPoints(Iterable<Card> cards) {
-        int sum = 0;
-        for (Card card : cards) {
+    public static int totalPoints(final Iterable<Card> cards) {
+        var sum = 0;
+        for (final var card : cards) {
             sum += card.points();
         }
         return sum;
@@ -111,6 +110,6 @@ public final class Card {
 
     @Override
     public String toString() {
-        return suit + "_" + rank;
+        return this.suit + "_" + this.rank;
     }
 }

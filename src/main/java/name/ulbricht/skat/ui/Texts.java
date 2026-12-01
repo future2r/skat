@@ -26,53 +26,53 @@ final class Texts {
     private boolean french;
 
     /** Switches to the French card names (Kreuz, Pik, Herz, Karo, Bube, Dame) or back. */
-    void setFrench(boolean french) {
+    void setFrench(final boolean french) {
         this.french = french;
     }
 
     /** Returns the text for a key, with {@code {0}}-style arguments filled in. */
-    String get(String key, Object... args) {
-        String chosen = french && bundle.containsKey(FRENCH_PREFIX + key) ? FRENCH_PREFIX + key : key;
-        String pattern = bundle.getString(chosen);
+    String get(final String key, final Object... args) {
+        final var chosen = this.french && this.bundle.containsKey(FRENCH_PREFIX + key) ? FRENCH_PREFIX + key : key;
+        final var pattern = this.bundle.getString(chosen);
         if (args.length == 0) {
             return pattern;
         }
-        MessageFormat format = new MessageFormat(pattern, Locale.GERMAN);
+        final var format = new MessageFormat(pattern, Locale.GERMAN);
         return format.format(args);
     }
 
-    String suit(Suit suit) {
+    String suit(final Suit suit) {
         return get("suit." + suit.name());
     }
 
-    String rank(Rank rank) {
+    String rank(final Rank rank) {
         return get("rank." + rank.name());
     }
 
-    String rankShort(Rank rank) {
+    String rankShort(final Rank rank) {
         return get("rank.short." + rank.name());
     }
 
     /** Returns the full card name, e.g. "Rot-Ass". */
-    String card(Card card) {
+    String card(final Card card) {
         return get("card.name", suit(card.suit()), rank(card.rank()));
     }
 
     /** Returns the card name with the article for "Leg ...", e.g. "das Rot-Ass" or "den Grün-König". */
-    String cardWithArticle(Card card) {
+    String cardWithArticle(final Card card) {
         return get("rank.article." + card.rank().name()) + " " + card(card);
     }
 
-    String player(PlayerId player) {
+    String player(final PlayerId player) {
         return get("player." + player.name());
     }
 
-    String seat(Seat seat) {
+    String seat(final Seat seat) {
         return get("seat." + seat.name());
     }
 
     /** Returns the game name, e.g. "Grün-Spiel" or "Grand". */
-    String game(GameType type) {
+    String game(final GameType type) {
         return get("game." + type.name());
     }
 }

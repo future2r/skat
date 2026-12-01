@@ -9,9 +9,9 @@ import javafx.application.Application;
  * class path; a main class that extends {@code Application} directly would require the
  * JavaFX modules on the module path.
  */
-public final class Launcher {
+public final class Main {
 
-    private Launcher() {
+    private Main() {
     }
 
     /**
@@ -19,7 +19,7 @@ public final class Launcher {
      *
      * @param args command line arguments, passed on to JavaFX
      */
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
         Application.launch(SkatApp.class, args);
     }
 }

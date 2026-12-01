@@ -23,12 +23,12 @@ class SimulationTest {
 
     @Test
     void computerPlayersFinishEveryGameConsistently() {
-        Session session = new Session(7, PlayerId.HUMAN);
-        ComputerPlayer player = new SimplePlayer();
-        int played = 0;
-        for (int i = 0; i < GAMES; i++) {
-            Game game = session.startGame();
-            int actions = 0;
+        final var session = new Session(7, PlayerId.HUMAN);
+        final ComputerPlayer player = new SimplePlayer();
+        var played = 0;
+        for (var i = 0; i < GAMES; i++) {
+            final var game = session.startGame();
+            var actions = 0;
             while (game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN) {
                 if (game.phase() == Phase.TRICK_COMPLETE) {
                     game.collectTrick();
@@ -50,12 +50,12 @@ class SimulationTest {
 
     @Test
     void everyStrengthPlaysLegalGames() {
-        for (Strength strength : Strength.values()) {
-            Session session = new Session(11, PlayerId.HUMAN);
-            ComputerPlayer player = strength.create(3);
-            int games = strength == Strength.STRONG ? 6 : 200;
-            for (int i = 0; i < games; i++) {
-                Game game = session.startGame();
+        for (final var strength : Strength.values()) {
+            final var session = new Session(11, PlayerId.HUMAN);
+            final var player = strength.create(3);
+            final var games = strength == Strength.STRONG ? 6 : 200;
+            for (var i = 0; i < games; i++) {
+                final var game = session.startGame();
                 while (game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN) {
                     if (game.phase() == Phase.TRICK_COMPLETE) {
                         game.collectTrick();
@@ -67,9 +67,9 @@ class SimulationTest {
         }
     }
 
-    private static int totalPoints(Game game) {
-        int sum = Card.totalPoints(game.skat());
-        for (Seat seat : Seat.values()) {
+    private static int totalPoints(final Game game) {
+        var sum = Card.totalPoints(game.skat());
+        for (final var seat : Seat.values()) {
             sum += game.trickPoints(seat);
         }
         return sum;

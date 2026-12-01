@@ -1,0 +1,25 @@
+# Monthly update pull requests for the Maven properties in pom.xml and the GitHub Actions.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      maven:
+        patterns: ["*"]
+    # Skat stays on Java 11 (Windows 7): JavaFX 11 and JUnit 5 are the last versions for it.
+    ignore:
+      - dependency-name: "org.openjfx:*"
+        versions: [">=12"]
+      - dependency-name: "org.junit:*"
+        versions: [">=6"]
+      - dependency-name: "org.junit.jupiter:*"
+        versions: [">=6"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

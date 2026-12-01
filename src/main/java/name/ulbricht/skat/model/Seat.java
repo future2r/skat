@@ -30,7 +30,7 @@ public enum Seat {
      * @param steps how many seats to go on, at least 0
      * @return the seat in clockwise order
      */
-    public Seat after(int steps) {
+    public Seat after(final int steps) {
         return values()[(ordinal() + steps) % values().length];
     }
 }

@@ -14,14 +14,14 @@ class AnnouncementsTest {
 
     @Test
     void withoutAnnouncementsTheDeclarationIsPlain() {
-        Announcements announcements = new Announcements();
+        final var announcements = new Announcements();
         assertEquals(Declaration.of(GameType.LEAVES), announcements.declaration(GameType.LEAVES, false));
         assertEquals(Declaration.hand(GameType.GRAND), announcements.declaration(GameType.GRAND, true));
     }
 
     @Test
     void schwarzIncludesSchneiderAndSwitchingSchneiderOffRemovesSchwarz() {
-        Announcements announcements = new Announcements();
+        final var announcements = new Announcements();
         announcements.toggleSchwarz();
         assertTrue(announcements.isSchneider());
         assertEquals(new Declaration(GameType.ACORNS, true, true, true, false),
@@ -33,14 +33,14 @@ class AnnouncementsTest {
 
     @Test
     void announcementsNeedAHandGame() {
-        Announcements announcements = new Announcements();
+        final var announcements = new Announcements();
         announcements.toggleSchneider();
         assertNull(announcements.declaration(GameType.LEAVES, false));
     }
 
     @Test
     void ouvertIncludesSchwarzForSuitGamesButNotForNull() {
-        Announcements announcements = new Announcements();
+        final var announcements = new Announcements();
         announcements.toggleOuvert();
         assertEquals(new Declaration(GameType.GRAND, true, true, true, true),
                 announcements.declaration(GameType.GRAND, true));

@@ -21,21 +21,21 @@ class GameResultTest {
 
     @Test
     void wonWithSixtyOne() {
-        GameResult result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 61, 5);
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 61, 5);
         assertTrue(result.isWon());
         assertEquals(22, result.value());
     }
 
     @Test
     void lostWithSixty() {
-        GameResult result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 60, 5);
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 60, 5);
         assertFalse(result.isWon());
         assertEquals(22, result.value());
     }
 
     @Test
     void schneiderRaisesTheValue() {
-        GameResult result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 92, 8);
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 92, 8);
         assertTrue(result.isWon());
         assertTrue(result.isSchneider());
         assertEquals(33, result.value());
@@ -43,14 +43,14 @@ class GameResultTest {
 
     @Test
     void declarerBeingSchneiderAlsoRaisesTheValue() {
-        GameResult result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 25, 2);
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 25, 2);
         assertFalse(result.isWon());
         assertEquals(33, result.value());
     }
 
     @Test
     void schwarzCountsSchneiderAndSchwarz() {
-        GameResult result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 120, 10);
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 120, 10);
         assertTrue(result.isSchwarz());
         assertEquals(44, result.value());
     }
@@ -58,8 +58,8 @@ class GameResultTest {
     @Test
     void handGameOverbidBecauseSkatChangedTheMatadors() {
         // Bid 44 expecting "without 2, hand" (4 x 11); the skat brought the Unter of leaves: only "without 1".
-        List<Card> declarerCards = cards("lU lA l10 lK lO l9 hA h10 bA b10 hK bK");
-        GameResult result = GameResult.evaluate(Declaration.hand(GameType.LEAVES), 44, declarerCards, 80, 7);
+        final var declarerCards = cards("lU lA l10 lK lO l9 hA h10 bA b10 hK bK");
+        final var result = GameResult.evaluate(Declaration.hand(GameType.LEAVES), 44, declarerCards, 80, 7);
         assertTrue(result.isOverbid());
         assertFalse(result.isWon());
         assertEquals(44, result.value());
@@ -67,29 +67,29 @@ class GameResultTest {
 
     @Test
     void announcedSchneiderMissed() {
-        Declaration declaration = new Declaration(GameType.LEAVES, true, true, false, false);
-        GameResult result = GameResult.evaluate(declaration, 55, WITH_ONE, 85, 7);
+        final var declaration = new Declaration(GameType.LEAVES, true, true, false, false);
+        final var result = GameResult.evaluate(declaration, 55, WITH_ONE, 85, 7);
         assertFalse(result.isWon());
         assertEquals(55, result.value());
     }
 
     @Test
     void nullWonWithoutTrick() {
-        GameResult result = GameResult.evaluate(Declaration.of(GameType.NULL), 23, WITH_ONE, 0, 0);
+        final var result = GameResult.evaluate(Declaration.of(GameType.NULL), 23, WITH_ONE, 0, 0);
         assertTrue(result.isWon());
         assertEquals(23, result.value());
     }
 
     @Test
     void nullLostWithOneTrick() {
-        GameResult result = GameResult.evaluate(Declaration.of(GameType.NULL), 23, WITH_ONE, 4, 1);
+        final var result = GameResult.evaluate(Declaration.of(GameType.NULL), 23, WITH_ONE, 4, 1);
         assertFalse(result.isWon());
         assertEquals(23, result.value());
     }
 
     @Test
     void nullBelowBidIsOverbid() {
-        GameResult result = GameResult.evaluate(Declaration.of(GameType.NULL), 24, WITH_ONE, 0, 0);
+        final var result = GameResult.evaluate(Declaration.of(GameType.NULL), 24, WITH_ONE, 0, 0);
         assertTrue(result.isOverbid());
         assertFalse(result.isWon());
     }

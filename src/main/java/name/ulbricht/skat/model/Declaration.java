@@ -28,8 +28,9 @@ public final class Declaration {
      * @param ouvert whether the declarer plays with open cards
      * @throws IllegalArgumentException if the combination is not allowed
      */
-    public Declaration(GameType type, boolean hand, boolean schneiderAnnounced, boolean schwarzAnnounced,
-            boolean ouvert) {
+    public Declaration(final GameType type, final boolean hand, final boolean schneiderAnnounced,
+            final boolean schwarzAnnounced,
+            final boolean ouvert) {
         if (type == null) {
             throw new IllegalArgumentException("Game type is required");
         }
@@ -58,7 +59,7 @@ public final class Declaration {
      * @param type the game type
      * @return a declaration without any announcement
      */
-    public static Declaration of(GameType type) {
+    public static Declaration of(final GameType type) {
         return new Declaration(type, false, false, false, false);
     }
 
@@ -68,7 +69,7 @@ public final class Declaration {
      * @param type the game type
      * @return a hand declaration
      */
-    public static Declaration hand(GameType type) {
+    public static Declaration hand(final GameType type) {
         return new Declaration(type, true, false, false, false);
     }
 
@@ -78,7 +79,7 @@ public final class Declaration {
      * @return the game type
      */
     public GameType type() {
-        return type;
+        return this.type;
     }
 
     /**
@@ -87,7 +88,7 @@ public final class Declaration {
      * @return {@code true} for hand games
      */
     public boolean isHand() {
-        return hand;
+        return this.hand;
     }
 
     /**
@@ -96,7 +97,7 @@ public final class Declaration {
      * @return {@code true} if announced
      */
     public boolean isSchneiderAnnounced() {
-        return schneiderAnnounced;
+        return this.schneiderAnnounced;
     }
 
     /**
@@ -105,7 +106,7 @@ public final class Declaration {
      * @return {@code true} if announced
      */
     public boolean isSchwarzAnnounced() {
-        return schwarzAnnounced;
+        return this.schwarzAnnounced;
     }
 
     /**
@@ -114,34 +115,34 @@ public final class Declaration {
      * @return {@code true} for ouvert games
      */
     public boolean isOuvert() {
-        return ouvert;
+        return this.ouvert;
     }
 
     @Override
-    public boolean equals(Object other) {
+    public boolean equals(final Object other) {
         if (this == other) {
             return true;
         }
         if (!(other instanceof Declaration)) {
             return false;
         }
-        Declaration that = (Declaration) other;
-        return type == that.type && hand == that.hand && schneiderAnnounced == that.schneiderAnnounced
-                && schwarzAnnounced == that.schwarzAnnounced && ouvert == that.ouvert;
+        final var that = (Declaration) other;
+        return this.type == that.type && this.hand == that.hand && this.schneiderAnnounced == that.schneiderAnnounced
+                && this.schwarzAnnounced == that.schwarzAnnounced && this.ouvert == that.ouvert;
     }
 
     @Override
     public int hashCode() {
-        int result = type.hashCode();
-        result = 31 * result + Boolean.hashCode(hand);
-        result = 31 * result + Boolean.hashCode(schneiderAnnounced);
-        result = 31 * result + Boolean.hashCode(schwarzAnnounced);
-        return 31 * result + Boolean.hashCode(ouvert);
+        var result = this.type.hashCode();
+        result = 31 * result + Boolean.hashCode(this.hand);
+        result = 31 * result + Boolean.hashCode(this.schneiderAnnounced);
+        result = 31 * result + Boolean.hashCode(this.schwarzAnnounced);
+        return 31 * result + Boolean.hashCode(this.ouvert);
     }
 
     @Override
     public String toString() {
-        return type + (hand ? " hand" : "") + (schneiderAnnounced ? " schneider" : "")
-                + (schwarzAnnounced ? " schwarz" : "") + (ouvert ? " ouvert" : "");
+        return this.type + (this.hand ? " hand" : "") + (this.schneiderAnnounced ? " schneider" : "")
+                + (this.schwarzAnnounced ? " schwarz" : "") + (this.ouvert ? " ouvert" : "");
     }
 }

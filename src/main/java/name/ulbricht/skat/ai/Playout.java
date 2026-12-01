@@ -5,7 +5,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import name.ulbricht.skat.engine.CompletedTrick;
 import name.ulbricht.skat.engine.PlayerView;
 import name.ulbricht.skat.model.Card;
 import name.ulbricht.skat.model.Declaration;
@@ -39,23 +38,23 @@ final class Playout {
     private int opponentTricks;
     private boolean over;
 
-    Playout(PlayerView view, Sampler.World world) {
-        declaration = view.declaration();
-        type = declaration.type();
-        declarer = view.declarer();
-        for (Seat seat : Seat.values()) {
-            hands.put(seat, new ArrayList<>(world.hand(seat)));
+    Playout(final PlayerView view, final Sampler.World world) {
+        this.declaration = view.declaration();
+        this.type = this.declaration.type();
+        this.declarer = view.declarer();
+        for (final var seat : Seat.values()) {
+            this.hands.put(seat, new ArrayList<>(world.hand(seat)));
         }
-        trick = new ArrayList<>(view.currentTrick());
-        leader = view.trickLeader();
-        toPlay = view.seat();
-        skatPoints = Card.totalPoints(world.skat());
-        for (CompletedTrick done : view.tricks()) {
-            if (done.winner() == declarer) {
-                declarerPoints += done.points();
-                declarerTricks++;
+        this.trick = new ArrayList<>(view.currentTrick());
+        this.leader = view.trickLeader();
+        this.toPlay = view.seat();
+        this.skatPoints = Card.totalPoints(world.skat());
+        for (final var done : view.tricks()) {
+            if (done.winner() == this.declarer) {
+                this.declarerPoints += done.points();
+                this.declarerTricks++;
             } else {
-                opponentTricks++;
+                this.opponentTricks++;
             }
         }
     }
@@ -65,48 +64,48 @@ final class Playout {
      *
      * @return how good the outcome is for that player; higher is better
      */
-    double run(Card first) {
-        Seat me = toPlay;
+    double run(final Card first) {
+        final var me = this.toPlay;
         play(first);
-        while (!over) {
-            play(choose(toPlay));
+        while (!this.over) {
+            play(choose(this.toPlay));
         }
-        return me == declarer ? declarerValue() : -declarerValue();
+        return me == this.declarer ? declarerValue() : -declarerValue();
     }
 
-    private void play(Card card) {
-        hands.get(toPlay).remove(card);
-        trick.add(card);
-        if (trick.size() < TrickRules.TRICK_SIZE) {
-            toPlay = toPlay.next();
+    private void play(final Card card) {
+        this.hands.get(this.toPlay).remove(card);
+        this.trick.add(card);
+        if (this.trick.size() < TrickRules.TRICK_SIZE) {
+            this.toPlay = this.toPlay.next();
             return;
         }
-        Seat winner = leader.after(TrickRules.winnerIndex(trick, type));
-        if (winner == declarer) {
-            declarerPoints += Card.totalPoints(trick);
-            declarerTricks++;
+        final var winner = this.leader.after(TrickRules.winnerIndex(this.trick, this.type));
+        if (winner == this.declarer) {
+            this.declarerPoints += Card.totalPoints(this.trick);
+            this.declarerTricks++;
         } else {
-            opponentTricks++;
+            this.opponentTricks++;
         }
-        trick.clear();
-        leader = winner;
-        toPlay = winner;
-        over = hands.get(winner).isEmpty() || (type == GameType.NULL && winner == declarer);
+        this.trick.clear();
+        this.leader = winner;
+        this.toPlay = winner;
+        this.over = this.hands.get(winner).isEmpty() || (this.type == GameType.NULL && winner == this.declarer);
     }
 
     private double declarerValue() {
-        if (type == GameType.NULL) {
-            return declarerTricks == 0 ? 1 : 0;
+        if (this.type == GameType.NULL) {
+            return this.declarerTricks == 0 ? 1 : 0;
         }
-        int points = declarerPoints + skatPoints;
-        boolean won = points >= GameResult.WINNING_POINTS;
-        if (declaration.isSchneiderAnnounced()) {
+        final var points = this.declarerPoints + this.skatPoints;
+        var won = points >= GameResult.WINNING_POINTS;
+        if (this.declaration.isSchneiderAnnounced()) {
             won = won && points >= GameResult.SCHNEIDER_POINTS;
         }
-        if (declaration.isSchwarzAnnounced()) {
-            won = won && opponentTricks == 0;
+        if (this.declaration.isSchwarzAnnounced()) {
+            won = won && this.opponentTricks == 0;
         }
-        double value = (won ? 1 : 0) + points * POINTS_WEIGHT;
+        var value = (won ? 1 : 0) + points * POINTS_WEIGHT;
         if (points >= GameResult.SCHNEIDER_POINTS) {
             value += SCHNEIDER_BONUS;
         } else if (points <= GameResult.SCHNEIDER_LIMIT) {
@@ -119,26 +118,26 @@ final class Playout {
      * Quick rules of thumb; every player sees only the own cards and the table. Leads are simpler
      * than in {@link SimplePlayer} (no memory); following and Null use its rules.
      */
-    private Card choose(Seat seat) {
-        List<Card> playable = TrickRules.playableCards(hands.get(seat), trick, type);
+    private Card choose(final Seat seat) {
+        final var playable = TrickRules.playableCards(this.hands.get(seat), this.trick, this.type);
         if (playable.size() == 1) {
             return playable.get(0);
         }
-        if (type == GameType.NULL) {
-            return SimplePlayer.nullRule(playable, trick, type, seat == declarer).card();
+        if (this.type == GameType.NULL) {
+            return SimplePlayer.nullRule(playable, this.trick, this.type, seat == this.declarer).card();
         }
-        if (!trick.isEmpty()) {
-            return SimplePlayer.followRule(playable, trick, type, leader, seat, declarer).card();
+        if (!this.trick.isEmpty()) {
+            return SimplePlayer.followRule(playable, this.trick, this.type, this.leader, seat, this.declarer).card();
         }
-        List<Card> trumps = SimplePlayer.filter(playable, type, true);
-        if (seat == declarer && !trumps.isEmpty()) {
-            return SimplePlayer.strongest(trumps, type);
+        final var trumps = SimplePlayer.filter(playable, this.type, true);
+        if (seat == this.declarer && !trumps.isEmpty()) {
+            return SimplePlayer.strongest(trumps, this.type);
         }
-        for (Card card : playable) {
-            if (card.rank() == Rank.ACE && !CardOrder.isTrump(card, type)) {
+        for (final var card : playable) {
+            if (card.rank() == Rank.ACE && !CardOrder.isTrump(card, this.type)) {
                 return card;
             }
         }
-        return SimplePlayer.cheapest(playable, type);
+        return SimplePlayer.cheapest(playable, this.type);
     }
 }

@@ -18,7 +18,7 @@ public enum Suit {
 
     private final int baseValue;
 
-    Suit(int baseValue) {
+    Suit(final int baseValue) {
         this.baseValue = baseValue;
     }
 
@@ -28,6 +28,6 @@ public enum Suit {
      * @return the base value (9 to 12)
      */
     public int baseValue() {
-        return baseValue;
+        return this.baseValue;
     }
 }

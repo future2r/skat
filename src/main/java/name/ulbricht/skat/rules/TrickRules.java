@@ -28,13 +28,13 @@ public final class TrickRules {
      * @param type the game type
      * @return the playable cards in hand order; never empty for a non-empty hand
      */
-    public static List<Card> playableCards(List<Card> hand, List<Card> trick, GameType type) {
+    public static List<Card> playableCards(final List<Card> hand, final List<Card> trick, final GameType type) {
         if (trick.isEmpty()) {
             return new ArrayList<>(hand);
         }
-        Card lead = trick.get(0);
-        List<Card> following = new ArrayList<>();
-        for (Card card : hand) {
+        final var lead = trick.get(0);
+        final var following = new ArrayList<Card>();
+        for (final var card : hand) {
             if (CardOrder.follows(lead, card, type)) {
                 following.add(card);
             }
@@ -50,12 +50,12 @@ public final class TrickRules {
      * @return the index of the winning card
      * @throws IllegalArgumentException if the trick is empty
      */
-    public static int winnerIndex(List<Card> trick, GameType type) {
+    public static int winnerIndex(final List<Card> trick, final GameType type) {
         if (trick.isEmpty()) {
             throw new IllegalArgumentException("Empty trick");
         }
-        int winner = 0;
-        for (int i = 1; i < trick.size(); i++) {
+        var winner = 0;
+        for (var i = 1; i < trick.size(); i++) {
             if (CardOrder.beats(trick.get(i), trick.get(winner), type)) {
                 winner = i;
             }

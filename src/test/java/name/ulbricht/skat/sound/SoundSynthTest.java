@@ -9,12 +9,12 @@ class SoundSynthTest {
 
     @Test
     void everySoundIsShortQuietAndEndsSilently() {
-        for (Sound sound : Sound.values()) {
-            double[] samples = SoundSynth.samples(sound);
+        for (final var sound : Sound.values()) {
+            final var samples = SoundSynth.samples(sound);
             assertTrue(samples.length > 0, sound + " is empty");
             assertTrue(samples.length < 2 * SoundSynth.SAMPLE_RATE, sound + " is longer than two seconds");
             double peak = 0;
-            for (double sample : samples) {
+            for (final var sample : samples) {
                 peak = Math.max(peak, Math.abs(sample));
             }
             assertTrue(peak > 0.01, sound + " cannot be heard");

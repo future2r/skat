@@ -1,7 +1,5 @@
 package name.ulbricht.skat.rules;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -27,8 +25,8 @@ public final class BidValues {
     }
 
     private static List<Integer> computeValues() {
-        TreeSet<Integer> values = new TreeSet<>();
-        for (GameType type : GameType.values()) {
+        final var values = new TreeSet<Integer>();
+        for (final var type : GameType.values()) {
             if (type.isSuitGame()) {
                 addMultiples(values, type.baseValue(), MAX_SUIT_MULTIPLIER);
             }
@@ -38,11 +36,11 @@ public final class BidValues {
         values.add(GameValue.NULL_HAND);
         values.add(GameValue.NULL_OUVERT);
         values.add(GameValue.NULL_OUVERT_HAND);
-        return new ArrayList<>(values.tailSet(FIRST));
+        return List.copyOf(values.tailSet(FIRST));
     }
 
-    private static void addMultiples(TreeSet<Integer> values, int base, int maxMultiplier) {
-        for (int multiplier = MIN_MULTIPLIER; multiplier <= maxMultiplier; multiplier++) {
+    private static void addMultiples(final TreeSet<Integer> values, final int base, final int maxMultiplier) {
+        for (var multiplier = MIN_MULTIPLIER; multiplier <= maxMultiplier; multiplier++) {
             values.add(base * multiplier);
         }
     }
@@ -53,7 +51,7 @@ public final class BidValues {
      * @return an unmodifiable list starting with 18
      */
     public static List<Integer> all() {
-        return Collections.unmodifiableList(VALUES);
+        return VALUES;
     }
 
     /**
@@ -62,8 +60,8 @@ public final class BidValues {
      * @param current the current bid, or 0 if nothing was bid yet
      * @return the next higher bid, or -1 if there is none
      */
-    public static int next(int current) {
-        for (int value : VALUES) {
+    public static int next(final int current) {
+        for (final int value : VALUES) {
             if (value > current) {
                 return value;
             }

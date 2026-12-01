@@ -13,8 +13,8 @@ import name.ulbricht.skat.ui.MainWindow;
 public final class SkatApp extends Application {
 
     @Override
-    public void start(Stage stage) {
-        ResourceBundle texts = ResourceBundle.getBundle("name.ulbricht.skat.i18n.messages");
+    public void start(final Stage stage) {
+        final var texts = ResourceBundle.getBundle("name.ulbricht.skat.i18n.messages");
         MainWindow.show(stage, texts.getString("app.title"));
     }
 }

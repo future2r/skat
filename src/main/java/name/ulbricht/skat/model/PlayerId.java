@@ -28,10 +28,10 @@ public enum PlayerId {
      * @param seat the seat to look up
      * @return the player on that seat
      */
-    public PlayerId onSeatWhenDealing(Seat seat) {
-        PlayerId forehand = next();
-        PlayerId result = forehand;
-        for (int i = 0; i < seat.ordinal(); i++) {
+    public PlayerId onSeatWhenDealing(final Seat seat) {
+        final var forehand = next();
+        var result = forehand;
+        for (var i = 0; i < seat.ordinal(); i++) {
             result = result.next();
         }
         return result;

@@ -17,7 +17,7 @@ public enum Strength {
      * @param seed the seed for the player's random choices
      * @return the player
      */
-    public ComputerPlayer create(long seed) {
+    public ComputerPlayer create(final long seed) {
         switch (this) {
             case CASUAL:
                 return new CasualPlayer(seed);

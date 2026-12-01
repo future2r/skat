@@ -22,7 +22,7 @@ public final class Session {
      * @param seed the seed for shuffling
      * @param firstDealer the player who deals the first game
      */
-    public Session(long seed, PlayerId firstDealer) {
+    public Session(final long seed, final PlayerId firstDealer) {
         this.random = new Random(seed);
         this.dealer = firstDealer;
     }
@@ -34,22 +34,22 @@ public final class Session {
      * @throws IllegalStateException if the current game is still running
      */
     public Game startGame() {
-        if (game != null) {
-            if (!isOver(game) && !abandoned) {
+        if (this.game != null) {
+            if (!isOver(this.game) && !this.abandoned) {
                 throw new IllegalStateException("The current game is not finished");
             }
-            dealer = dealer.next();
+            this.dealer = this.dealer.next();
         }
-        game = new Game(Dealer.deal(Dealer.shuffledDeck(random)));
-        abandoned = false;
-        return game;
+        this.game = new Game(Dealer.deal(Dealer.shuffledDeck(this.random)));
+        this.abandoned = false;
+        return this.game;
     }
 
     /**
      * Gives up the running game, so that {@link #startGame()} may deal anew.
      */
     public void abandonGame() {
-        abandoned = true;
+        this.abandoned = true;
     }
 
     /**
@@ -58,7 +58,7 @@ public final class Session {
      * @return {@code true} while the game runs
      */
     public boolean isGameRunning() {
-        return game != null && !isOver(game) && !abandoned;
+        return this.game != null && !isOver(this.game) && !this.abandoned;
     }
 
     /**
@@ -67,7 +67,7 @@ public final class Session {
      * @return the game, or {@code null} before the first deal
      */
     public Game game() {
-        return game;
+        return this.game;
     }
 
     /**
@@ -76,7 +76,7 @@ public final class Session {
      * @return the dealer
      */
     public PlayerId dealer() {
-        return dealer;
+        return this.dealer;
     }
 
     /**
@@ -85,8 +85,8 @@ public final class Session {
      * @param seat the seat
      * @return the player
      */
-    public PlayerId playerAt(Seat seat) {
-        return dealer.onSeatWhenDealing(seat);
+    public PlayerId playerAt(final Seat seat) {
+        return this.dealer.onSeatWhenDealing(seat);
     }
 
     /**
@@ -95,8 +95,8 @@ public final class Session {
      * @param player the player
      * @return the seat
      */
-    public Seat seatOf(PlayerId player) {
-        for (Seat seat : Seat.values()) {
+    public Seat seatOf(final PlayerId player) {
+        for (final var seat : Seat.values()) {
             if (playerAt(seat) == player) {
                 return seat;
             }
@@ -104,7 +104,7 @@ public final class Session {
         throw new IllegalStateException("Player without seat: " + player);
     }
 
-    private static boolean isOver(Game candidate) {
+    private static boolean isOver(final Game candidate) {
         return candidate.phase() == Phase.FINISHED || candidate.phase() == Phase.PASSED_IN;
     }
 }

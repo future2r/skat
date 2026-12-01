@@ -25,17 +25,17 @@ final class Sampler {
         private final Map<Seat, List<Card>> hands;
         private final List<Card> skat;
 
-        World(Map<Seat, List<Card>> hands, List<Card> skat) {
+        World(final Map<Seat, List<Card>> hands, final List<Card> skat) {
             this.hands = hands;
             this.skat = skat;
         }
 
-        List<Card> hand(Seat seat) {
-            return hands.get(seat);
+        List<Card> hand(final Seat seat) {
+            return this.hands.get(seat);
         }
 
         List<Card> skat() {
-            return skat;
+            return this.skat;
         }
     }
 
@@ -52,30 +52,30 @@ final class Sampler {
     private final List<Card> knownSkat;
     private final int skatCapacity;
 
-    Sampler(PlayerView view) {
-        me = view.seat();
-        declarer = view.declarer();
-        type = view.declaration().type();
-        memory = CardMemory.of(view);
-        knownSkat = view.knownSkat();
-        skatCapacity = knownSkat.isEmpty() ? SKAT_SIZE : 0;
-        List<Card> open = view.openHand();
-        for (Seat seat : Seat.values()) {
-            List<Card> cards = new ArrayList<>();
-            if (seat == me) {
+    Sampler(final PlayerView view) {
+        this.me = view.seat();
+        this.declarer = view.declarer();
+        this.type = view.declaration().type();
+        this.memory = CardMemory.of(view);
+        this.knownSkat = view.knownSkat();
+        this.skatCapacity = this.knownSkat.isEmpty() ? SKAT_SIZE : 0;
+        final var open = view.openHand();
+        for (final var seat : Seat.values()) {
+            final var cards = new ArrayList<Card>();
+            if (seat == this.me) {
                 cards.addAll(view.hand());
-            } else if (seat == declarer) {
+            } else if (seat == this.declarer) {
                 cards.addAll(open);
             }
-            fixed.put(seat, cards);
-            capacity.put(seat, view.handSize(seat) - cards.size());
+            this.fixed.put(seat, cards);
+            this.capacity.put(seat, view.handSize(seat) - cards.size());
         }
     }
 
     /** Returns a random distribution that fits all observations, or {@code null} if none was found. */
-    World sample(Random random) {
-        for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
-            World world = tryOnce(random);
+    World sample(final Random random) {
+        for (var attempt = 0; attempt < ATTEMPTS; attempt++) {
+            final var world = tryOnce(random);
             if (world != null) {
                 return world;
             }
@@ -83,24 +83,25 @@ final class Sampler {
         return null;
     }
 
-    private World tryOnce(Random random) {
-        Map<Seat, List<Card>> hands = new EnumMap<>(Seat.class);
-        Map<Seat, Integer> free = new EnumMap<>(capacity);
-        for (Seat seat : Seat.values()) {
-            hands.put(seat, new ArrayList<>(fixed.get(seat)));
+    private World tryOnce(final Random random) {
+        final var hands = new EnumMap<Seat, List<Card>>(Seat.class);
+        final var free = new EnumMap<Seat, Integer>(this.capacity);
+        for (final var seat : Seat.values()) {
+            hands.put(seat, new ArrayList<>(this.fixed.get(seat)));
         }
-        List<Card> skat = new ArrayList<>(knownSkat);
-        int skatFree = skatCapacity;
-        List<Card> cards = new ArrayList<>(memory.unseen());
+        final var skat = new ArrayList<Card>(this.knownSkat);
+        var skatFree = this.skatCapacity;
+        final var cards = new ArrayList<Card>(this.memory.unseen());
         Collections.shuffle(cards, random);
         // Cards that fit into few places go first, so they do not end up without a place.
         cards.sort((a, b) -> Integer.compare(places(a), places(b)));
-        for (Card card : cards) {
-            int[] weights = new int[Seat.values().length + 1];
-            int total = 0;
-            for (Seat seat : Seat.values()) {
-                if (seat != me && free.get(seat) > 0 && !memory.isVoid(seat, card)) {
-                    boolean likely = seat == declarer && me != declarer && CardOrder.isTrump(card, type);
+        for (final var card : cards) {
+            final var weights = new int[Seat.values().length + 1];
+            var total = 0;
+            for (final var seat : Seat.values()) {
+                if (seat != this.me && free.get(seat) > 0 && !this.memory.isVoid(seat, card)) {
+                    final var likely = seat == this.declarer && this.me != this.declarer
+                            && CardOrder.isTrump(card, this.type);
                     weights[seat.ordinal()] = free.get(seat) * (likely ? DECLARER_TRUMP_WEIGHT : 1);
                     total += weights[seat.ordinal()];
                 }
@@ -110,8 +111,8 @@ final class Sampler {
             if (total == 0) {
                 return null;
             }
-            int pick = random.nextInt(total);
-            int index = 0;
+            var pick = random.nextInt(total);
+            var index = 0;
             while (pick >= weights[index]) {
                 pick -= weights[index];
                 index++;
@@ -120,7 +121,7 @@ final class Sampler {
                 skat.add(card);
                 skatFree--;
             } else {
-                Seat seat = Seat.values()[index];
+                final var seat = Seat.values()[index];
                 hands.get(seat).add(card);
                 free.put(seat, free.get(seat) - 1);
             }
@@ -128,10 +129,10 @@ final class Sampler {
         return new World(hands, skat);
     }
 
-    private int places(Card card) {
-        int places = skatCapacity > 0 ? 1 : 0;
-        for (Seat seat : Seat.values()) {
-            if (seat != me && capacity.get(seat) > 0 && !memory.isVoid(seat, card)) {
+    private int places(final Card card) {
+        var places = this.skatCapacity > 0 ? 1 : 0;
+        for (final var seat : Seat.values()) {
+            if (seat != this.me && this.capacity.get(seat) > 0 && !this.memory.isVoid(seat, card)) {
                 places++;
             }
         }

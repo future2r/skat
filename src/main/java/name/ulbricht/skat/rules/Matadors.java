@@ -1,7 +1,6 @@
 package name.ulbricht.skat.rules;
 
 import java.util.Collection;
-import java.util.List;
 
 import name.ulbricht.skat.model.Card;
 import name.ulbricht.skat.model.GameType;
@@ -15,7 +14,7 @@ public final class Matadors {
     private final boolean with;
     private final int count;
 
-    private Matadors(boolean with, int count) {
+    private Matadors(final boolean with, final int count) {
         this.with = with;
         this.count = count;
     }
@@ -28,14 +27,14 @@ public final class Matadors {
      * @return the matadors
      * @throws IllegalArgumentException for Null games, which have no matadors
      */
-    public static Matadors of(Collection<Card> declarerCards, GameType type) {
+    public static Matadors of(final Collection<Card> declarerCards, final GameType type) {
         if (!type.hasTrump()) {
             throw new IllegalArgumentException("Null games have no matadors");
         }
-        List<Card> trumps = CardOrder.trumpsDescending(type);
-        boolean with = declarerCards.contains(trumps.get(0));
-        int count = 0;
-        for (Card trump : trumps) {
+        final var trumps = CardOrder.trumpsDescending(type);
+        final var with = declarerCards.contains(trumps.get(0));
+        var count = 0;
+        for (final var trump : trumps) {
             if (declarerCards.contains(trump) != with) {
                 break;
             }
@@ -50,7 +49,7 @@ public final class Matadors {
      * @return {@code true} for "mit", {@code false} for "ohne"
      */
     public boolean isWith() {
-        return with;
+        return this.with;
     }
 
     /**
@@ -59,11 +58,11 @@ public final class Matadors {
      * @return the number of matadors (at least 1)
      */
     public int count() {
-        return count;
+        return this.count;
     }
 
     @Override
     public String toString() {
-        return (with ? "with " : "without ") + count;
+        return (this.with ? "with " : "without ") + this.count;
     }
 }

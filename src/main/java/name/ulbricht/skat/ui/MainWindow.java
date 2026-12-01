@@ -22,10 +22,10 @@ public final class MainWindow {
      * @param stage the primary stage
      * @param title the window title
      */
-    public static void show(Stage stage, String title) {
-        GameController controller = new GameController(System.nanoTime(), Settings.forUser(), SoundPlayer.create());
+    public static void show(final Stage stage, final String title) {
+        final var controller = new GameController(System.nanoTime(), Settings.forUser(), SoundPlayer.create());
         stage.setTitle(title);
-        stage.getIcons().addAll(AppIcon.images());
+        AppIcons.apply(stage);
         stage.setScene(createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT));
         stage.setMinWidth(MIN_WIDTH);
         stage.setMinHeight(MIN_HEIGHT);
@@ -35,8 +35,8 @@ public final class MainWindow {
     }
 
     /** Creates the scene for a controller; also used to render screenshots without a window. */
-    static Scene createScene(GameController controller, double width, double height) {
-        Scene scene = new Scene(controller.node(), width, height);
+    static Scene createScene(final GameController controller, final double width, final double height) {
+        final var scene = new Scene(controller.node(), width, height);
         scene.getStylesheets().add(MainWindow.class.getResource("skat.css").toExternalForm());
         return scene;
     }

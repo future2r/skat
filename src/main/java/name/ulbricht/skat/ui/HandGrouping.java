@@ -1,7 +1,6 @@
 package name.ulbricht.skat.ui;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -26,23 +25,23 @@ final class HandGrouping {
         private final Suit suit;
         private final List<Card> cards;
 
-        CardGroup(Kind kind, Suit suit, List<Card> cards) {
+        CardGroup(final Kind kind, final Suit suit, final List<Card> cards) {
             this.kind = kind;
             this.suit = suit;
-            this.cards = Collections.unmodifiableList(new ArrayList<>(cards));
+            this.cards = List.copyOf(cards);
         }
 
         Kind kind() {
-            return kind;
+            return this.kind;
         }
 
         /** Returns the suit of a {@link Kind#SUIT} group, or {@code null}. */
         Suit suit() {
-            return suit;
+            return this.suit;
         }
 
         List<Card> cards() {
-            return cards;
+            return this.cards;
         }
     }
 
@@ -56,23 +55,23 @@ final class HandGrouping {
      * @param type the announced game, or {@code null} before the announcement (then the Unter
      *             form their own group as in most games)
      */
-    static List<CardGroup> group(List<Card> hand, GameType type) {
-        GameType order = type == null ? GameType.GRAND : type;
-        List<CardGroup> groups = new ArrayList<>();
-        List<Card> trumps = new ArrayList<>();
-        for (Card card : hand) {
+    static List<CardGroup> group(final List<Card> hand, final GameType type) {
+        final var order = type == null ? GameType.GRAND : type;
+        final var groups = new ArrayList<CardGroup>();
+        final var trumps = new ArrayList<Card>();
+        for (final var card : hand) {
             if (CardOrder.isTrump(card, order)) {
                 trumps.add(card);
             }
         }
         if (!trumps.isEmpty()) {
             trumps.sort(strongestFirst(order));
-            Kind kind = type == null ? Kind.UNTER : Kind.TRUMP;
+            final var kind = type == null ? Kind.UNTER : Kind.TRUMP;
             groups.add(new CardGroup(kind, null, trumps));
         }
-        for (Suit suit : Suit.values()) {
-            List<Card> cards = new ArrayList<>();
-            for (Card card : hand) {
+        for (final var suit : Suit.values()) {
+            final var cards = new ArrayList<Card>();
+            for (final var card : hand) {
                 if (card.suit() == suit && !CardOrder.isTrump(card, order)) {
                     cards.add(card);
                 }
@@ -85,7 +84,7 @@ final class HandGrouping {
         return groups;
     }
 
-    private static Comparator<Card> strongestFirst(GameType type) {
+    private static Comparator<Card> strongestFirst(final GameType type) {
         return Comparator.comparingInt((Card c) -> CardOrder.strength(c, type)).reversed();
     }
 }

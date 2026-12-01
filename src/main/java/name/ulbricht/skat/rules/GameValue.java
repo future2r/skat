@@ -36,8 +36,9 @@ public final class GameValue {
      * @param schwarz whether either party ended up Schwarz
      * @return the multiplier
      */
-    public static int multiplier(Declaration declaration, int matadors, boolean schneider, boolean schwarz) {
-        int multiplier = matadors + 1;
+    public static int multiplier(final Declaration declaration, final int matadors, final boolean schneider,
+            final boolean schwarz) {
+        var multiplier = matadors + 1;
         if (declaration.isHand()) {
             multiplier++;
         }
@@ -68,7 +69,8 @@ public final class GameValue {
      * @param schwarz whether either party ended up Schwarz (ignored for Null)
      * @return the game value
      */
-    public static int of(Declaration declaration, int matadors, boolean schneider, boolean schwarz) {
+    public static int of(final Declaration declaration, final int matadors, final boolean schneider,
+            final boolean schwarz) {
         if (declaration.type() == GameType.NULL) {
             return nullValue(declaration);
         }
@@ -83,7 +85,7 @@ public final class GameValue {
      * @param matadors the number of matadors (ignored for Null)
      * @return the guaranteed game value
      */
-    public static int guaranteed(Declaration declaration, int matadors) {
+    public static int guaranteed(final Declaration declaration, final int matadors) {
         return of(declaration, matadors, false, false);
     }
 
@@ -93,7 +95,7 @@ public final class GameValue {
      * @param declaration a Null declaration
      * @return 23, 35, 46 or 59
      */
-    public static int nullValue(Declaration declaration) {
+    public static int nullValue(final Declaration declaration) {
         if (declaration.isOuvert()) {
             return declaration.isHand() ? NULL_OUVERT_HAND : NULL_OUVERT;
         }
@@ -108,8 +110,8 @@ public final class GameValue {
      * @param bid the bid the declarer won with
      * @return the value used for scoring the lost game
      */
-    public static int overbidValue(GameType type, int bid) {
-        int base = type.baseValue();
+    public static int overbidValue(final GameType type, final int bid) {
+        final var base = type.baseValue();
         return (bid + base - 1) / base * base;
     }
 }

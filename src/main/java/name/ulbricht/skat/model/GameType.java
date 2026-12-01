@@ -20,7 +20,7 @@ public enum GameType {
     private final Suit trumpSuit;
     private final int baseValue;
 
-    GameType(Suit trumpSuit, int baseValue) {
+    GameType(final Suit trumpSuit, final int baseValue) {
         this.trumpSuit = trumpSuit;
         this.baseValue = baseValue;
     }
@@ -31,8 +31,8 @@ public enum GameType {
      * @param suit the trump suit
      * @return the matching suit game
      */
-    public static GameType suitGame(Suit suit) {
-        for (GameType type : values()) {
+    public static GameType suitGame(final Suit suit) {
+        for (final var type : values()) {
             if (type.trumpSuit == suit) {
                 return type;
             }
@@ -46,7 +46,7 @@ public enum GameType {
      * @return the trump suit, or {@code null} for Grand and Null
      */
     public Suit trumpSuit() {
-        return trumpSuit;
+        return this.trumpSuit;
     }
 
     /**
@@ -55,7 +55,7 @@ public enum GameType {
      * @return 9 to 12 for suit games, 24 for Grand, 0 for Null (Null has fixed values)
      */
     public int baseValue() {
-        return baseValue;
+        return this.baseValue;
     }
 
     /**
@@ -64,7 +64,7 @@ public enum GameType {
      * @return {@code true} for acorns, leaves, hearts and bells
      */
     public boolean isSuitGame() {
-        return trumpSuit != null;
+        return this.trumpSuit != null;
     }
 
     /**

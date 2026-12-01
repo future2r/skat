@@ -46,12 +46,12 @@ public final class Game {
      *
      * @param deal the dealt cards
      */
-    public Game(Deal deal) {
-        for (Seat seat : Seat.values()) {
-            hands.put(seat, new ArrayList<>(deal.hand(seat)));
-            wonCards.put(seat, new ArrayList<>());
+    public Game(final Deal deal) {
+        for (final var seat : Seat.values()) {
+            this.hands.put(seat, new ArrayList<>(deal.hand(seat)));
+            this.wonCards.put(seat, new ArrayList<>());
         }
-        skat = new ArrayList<>(deal.skat());
+        this.skat = new ArrayList<>(deal.skat());
     }
 
     // ----------------------------------------------------------------------------------------
@@ -63,7 +63,7 @@ public final class Game {
      * @return the phase
      */
     public Phase phase() {
-        return phase;
+        return this.phase;
     }
 
     /**
@@ -72,15 +72,15 @@ public final class Game {
      * @return the acting seat, or {@code null} if a trick waits to be collected or the game is over
      */
     public Seat actingSeat() {
-        switch (phase) {
+        switch (this.phase) {
             case BIDDING:
-                return bidding.toAct();
+                return this.bidding.toAct();
             case SKAT_DECISION:
             case DISCARD:
             case DECLARATION:
-                return declarer;
+                return this.declarer;
             case PLAYING:
-                return toPlay;
+                return this.toPlay;
             default:
                 return null;
         }
@@ -92,7 +92,7 @@ public final class Game {
      * @return {@code true} if a new value is to be said
      */
     public boolean isAskingToSay() {
-        return bidding.isAskingToSay();
+        return this.bidding.isAskingToSay();
     }
 
     /**
@@ -101,7 +101,7 @@ public final class Game {
      * @return the value to say or hold, or -1 if no higher value exists
      */
     public int pendingBidValue() {
-        return bidding.pendingValue();
+        return this.bidding.pendingValue();
     }
 
     /**
@@ -110,7 +110,7 @@ public final class Game {
      * @return the current bid, or 0 if nothing was said yet
      */
     public int currentBid() {
-        return bidding.currentBid();
+        return this.bidding.currentBid();
     }
 
     /**
@@ -119,8 +119,8 @@ public final class Game {
      * @param seat the seat
      * @return an unmodifiable view of the hand
      */
-    public List<Card> hand(Seat seat) {
-        return Collections.unmodifiableList(hands.get(seat));
+    public List<Card> hand(final Seat seat) {
+        return Collections.unmodifiableList(this.hands.get(seat));
     }
 
     /**
@@ -129,7 +129,7 @@ public final class Game {
      * @return an unmodifiable view of the skat (empty while the declarer holds twelve cards)
      */
     public List<Card> skat() {
-        return Collections.unmodifiableList(skat);
+        return Collections.unmodifiableList(this.skat);
     }
 
     /**
@@ -138,7 +138,7 @@ public final class Game {
      * @return the declarer's seat, or {@code null} before the bidding is over
      */
     public Seat declarer() {
-        return declarer;
+        return this.declarer;
     }
 
     /**
@@ -147,7 +147,7 @@ public final class Game {
      * @return the bid, or 0 before the bidding is over
      */
     public int bid() {
-        return bid;
+        return this.bid;
     }
 
     /**
@@ -156,7 +156,7 @@ public final class Game {
      * @return {@code true} for hand games
      */
     public boolean isHand() {
-        return hand;
+        return this.hand;
     }
 
     /**
@@ -165,7 +165,7 @@ public final class Game {
      * @return the declaration, or {@code null} before it is announced
      */
     public Declaration declaration() {
-        return declaration;
+        return this.declaration;
     }
 
     /**
@@ -174,7 +174,7 @@ public final class Game {
      * @return an unmodifiable view in playing order
      */
     public List<Card> currentTrick() {
-        return Collections.unmodifiableList(currentTrick);
+        return Collections.unmodifiableList(this.currentTrick);
     }
 
     /**
@@ -183,7 +183,7 @@ public final class Game {
      * @return the leader
      */
     public Seat trickLeader() {
-        return trickLeader;
+        return this.trickLeader;
     }
 
     /**
@@ -192,7 +192,7 @@ public final class Game {
      * @return an unmodifiable view in playing order
      */
     public List<CompletedTrick> tricks() {
-        return Collections.unmodifiableList(tricks);
+        return Collections.unmodifiableList(this.tricks);
     }
 
     /**
@@ -203,7 +203,7 @@ public final class Game {
      */
     public Seat currentTrickWinner() {
         require(Phase.TRICK_COMPLETE);
-        return seatAt(TrickRules.winnerIndex(currentTrick, declaration.type()));
+        return seatAt(TrickRules.winnerIndex(this.currentTrick, this.declaration.type()));
     }
 
     /**
@@ -214,7 +214,7 @@ public final class Game {
      */
     public List<Card> playableCards() {
         require(Phase.PLAYING);
-        return TrickRules.playableCards(hands.get(toPlay), currentTrick, declaration.type());
+        return TrickRules.playableCards(this.hands.get(this.toPlay), this.currentTrick, this.declaration.type());
     }
 
     /**
@@ -223,8 +223,8 @@ public final class Game {
      * @param seat the seat
      * @return the points
      */
-    public int trickPoints(Seat seat) {
-        return Card.totalPoints(wonCards.get(seat));
+    public int trickPoints(final Seat seat) {
+        return Card.totalPoints(this.wonCards.get(seat));
     }
 
     /**
@@ -233,7 +233,7 @@ public final class Game {
      * @return the result, or {@code null} while the game is running
      */
     public GameResult result() {
-        return result;
+        return this.result;
     }
 
     // ----------------------------------------------------------------------------------------
@@ -244,7 +244,7 @@ public final class Game {
      */
     public void acceptBid() {
         require(Phase.BIDDING);
-        bidding.accept();
+        this.bidding.accept();
         afterBidding();
     }
 
@@ -253,21 +253,21 @@ public final class Game {
      */
     public void passBid() {
         require(Phase.BIDDING);
-        bidding.pass();
+        this.bidding.pass();
         afterBidding();
     }
 
     private void afterBidding() {
-        if (!bidding.isDone()) {
+        if (!this.bidding.isDone()) {
             return;
         }
-        if (bidding.isPassedIn()) {
-            phase = Phase.PASSED_IN;
+        if (this.bidding.isPassedIn()) {
+            this.phase = Phase.PASSED_IN;
             return;
         }
-        declarer = bidding.winner();
-        bid = bidding.currentBid();
-        phase = Phase.SKAT_DECISION;
+        this.declarer = this.bidding.winner();
+        this.bid = this.bidding.currentBid();
+        this.phase = Phase.SKAT_DECISION;
     }
 
     // ----------------------------------------------------------------------------------------
@@ -278,10 +278,10 @@ public final class Game {
      */
     public void playHand() {
         require(Phase.SKAT_DECISION);
-        hand = true;
-        declarerCards = new ArrayList<>(hands.get(declarer));
-        declarerCards.addAll(skat);
-        phase = Phase.DECLARATION;
+        this.hand = true;
+        this.declarerCards = new ArrayList<>(this.hands.get(this.declarer));
+        this.declarerCards.addAll(this.skat);
+        this.phase = Phase.DECLARATION;
     }
 
     /**
@@ -289,9 +289,9 @@ public final class Game {
      */
     public void takeSkat() {
         require(Phase.SKAT_DECISION);
-        hands.get(declarer).addAll(skat);
-        skat.clear();
-        phase = Phase.DISCARD;
+        this.hands.get(this.declarer).addAll(this.skat);
+        this.skat.clear();
+        this.phase = Phase.DISCARD;
     }
 
     /**
@@ -301,18 +301,18 @@ public final class Game {
      * @param second the second card to put away
      * @throws IllegalArgumentException if the cards are equal or not in the declarer's hand
      */
-    public void discard(Card first, Card second) {
+    public void discard(final Card first, final Card second) {
         require(Phase.DISCARD);
-        List<Card> declarerHand = hands.get(declarer);
+        final var declarerHand = this.hands.get(this.declarer);
         if (first == second || !declarerHand.contains(first) || !declarerHand.contains(second)) {
             throw new IllegalArgumentException("Two different cards of the declarer are required");
         }
-        declarerCards = new ArrayList<>(declarerHand);
+        this.declarerCards = new ArrayList<>(declarerHand);
         declarerHand.remove(first);
         declarerHand.remove(second);
-        skat.add(first);
-        skat.add(second);
-        phase = Phase.DECLARATION;
+        this.skat.add(first);
+        this.skat.add(second);
+        this.phase = Phase.DECLARATION;
     }
 
     /**
@@ -322,11 +322,11 @@ public final class Game {
      * @param candidate the declaration to check
      * @return {@code true} if {@link #declare(Declaration)} would accept it
      */
-    public boolean canDeclare(Declaration candidate) {
-        if (phase != Phase.DECLARATION || candidate.isHand() != hand) {
+    public boolean canDeclare(final Declaration candidate) {
+        if (this.phase != Phase.DECLARATION || candidate.isHand() != this.hand) {
             return false;
         }
-        return candidate.type() != GameType.NULL || GameValue.nullValue(candidate) >= bid;
+        return candidate.type() != GameType.NULL || GameValue.nullValue(candidate) >= this.bid;
     }
 
     /**
@@ -335,13 +335,13 @@ public final class Game {
      * @param chosen the announced game
      * @throws IllegalArgumentException if the declaration is not allowed
      */
-    public void declare(Declaration chosen) {
+    public void declare(final Declaration chosen) {
         require(Phase.DECLARATION);
         if (!canDeclare(chosen)) {
             throw new IllegalArgumentException("Declaration not allowed: " + chosen);
         }
-        declaration = chosen;
-        phase = Phase.PLAYING;
+        this.declaration = chosen;
+        this.phase = Phase.PLAYING;
     }
 
     // ----------------------------------------------------------------------------------------
@@ -353,17 +353,17 @@ public final class Game {
      * @param card the card to play
      * @throws IllegalArgumentException if the card may not be played
      */
-    public void play(Card card) {
+    public void play(final Card card) {
         require(Phase.PLAYING);
         if (!playableCards().contains(card)) {
             throw new IllegalArgumentException("Card may not be played: " + card);
         }
-        hands.get(toPlay).remove(card);
-        currentTrick.add(card);
-        if (currentTrick.size() == TrickRules.TRICK_SIZE) {
-            phase = Phase.TRICK_COMPLETE;
+        this.hands.get(this.toPlay).remove(card);
+        this.currentTrick.add(card);
+        if (this.currentTrick.size() == TrickRules.TRICK_SIZE) {
+            this.phase = Phase.TRICK_COMPLETE;
         } else {
-            toPlay = toPlay.next();
+            this.toPlay = this.toPlay.next();
         }
     }
 
@@ -373,18 +373,18 @@ public final class Game {
      */
     public void collectTrick() {
         require(Phase.TRICK_COMPLETE);
-        Seat winner = currentTrickWinner();
-        tricks.add(new CompletedTrick(currentTrick, trickLeader, winner));
-        wonCards.get(winner).addAll(currentTrick);
-        currentTrick.clear();
-        boolean nullLost = declaration.type() == GameType.NULL && winner == declarer;
-        if (nullLost || hands.get(winner).isEmpty()) {
+        final var winner = currentTrickWinner();
+        this.tricks.add(new CompletedTrick(this.currentTrick, this.trickLeader, winner));
+        this.wonCards.get(winner).addAll(this.currentTrick);
+        this.currentTrick.clear();
+        final var nullLost = this.declaration.type() == GameType.NULL && winner == this.declarer;
+        if (nullLost || this.hands.get(winner).isEmpty()) {
             finish();
             return;
         }
-        trickLeader = winner;
-        toPlay = winner;
-        phase = Phase.PLAYING;
+        this.trickLeader = winner;
+        this.toPlay = winner;
+        this.phase = Phase.PLAYING;
     }
 
     /**
@@ -394,9 +394,9 @@ public final class Game {
      * @param seat the seat
      * @return {@code true} if the seat played the most recent card of the current trick
      */
-    public boolean canTakeBack(Seat seat) {
-        boolean trickOpen = phase == Phase.PLAYING || phase == Phase.TRICK_COMPLETE;
-        return trickOpen && !currentTrick.isEmpty() && seatAt(currentTrick.size() - 1) == seat;
+    public boolean canTakeBack(final Seat seat) {
+        final var trickOpen = this.phase == Phase.PLAYING || this.phase == Phase.TRICK_COMPLETE;
+        return trickOpen && !this.currentTrick.isEmpty() && seatAt(this.currentTrick.size() - 1) == seat;
     }
 
     /**
@@ -406,34 +406,35 @@ public final class Game {
      * @param seat the seat taking back its card
      * @throws IllegalStateException if the seat did not play the last card of the current trick
      */
-    public void takeBack(Seat seat) {
+    public void takeBack(final Seat seat) {
         if (!canTakeBack(seat)) {
             throw new IllegalStateException("Nothing to take back for " + seat);
         }
-        hands.get(seat).add(currentTrick.remove(currentTrick.size() - 1));
-        toPlay = seat;
-        phase = Phase.PLAYING;
+        this.hands.get(seat).add(this.currentTrick.remove(this.currentTrick.size() - 1));
+        this.toPlay = seat;
+        this.phase = Phase.PLAYING;
     }
 
-    private Seat seatAt(int index) {
-        return trickLeader.after(index);
+    private Seat seatAt(final int index) {
+        return this.trickLeader.after(index);
     }
 
     private void finish() {
-        int declarerPoints = trickPoints(declarer) + Card.totalPoints(skat);
-        int declarerTricks = 0;
-        for (CompletedTrick trick : tricks) {
-            if (trick.winner() == declarer) {
+        final var declarerPoints = trickPoints(this.declarer) + Card.totalPoints(this.skat);
+        var declarerTricks = 0;
+        for (final var trick : this.tricks) {
+            if (trick.winner() == this.declarer) {
                 declarerTricks++;
             }
         }
-        result = GameResult.evaluate(declaration, bid, declarerCards, declarerPoints, declarerTricks);
-        phase = Phase.FINISHED;
+        this.result = GameResult.evaluate(this.declaration, this.bid, this.declarerCards, declarerPoints,
+                declarerTricks);
+        this.phase = Phase.FINISHED;
     }
 
-    private void require(Phase expected) {
-        if (phase != expected) {
-            throw new IllegalStateException("Expected phase " + expected + " but was " + phase);
+    private void require(final Phase expected) {
+        if (this.phase != expected) {
+            throw new IllegalStateException("Expected phase " + expected + " but was " + this.phase);
         }
     }
 }

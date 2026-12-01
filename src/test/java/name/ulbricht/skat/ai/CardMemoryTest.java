@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +24,11 @@ class CardMemoryTest {
 
     /** Forehand plays leaves; acorns are led, then hearts, which forehand cannot follow. */
     private static Game playedTwoTricks() {
-        Map<Seat, List<Card>> hands = new EnumMap<>(Seat.class);
+        final var hands = new EnumMap<Seat, List<Card>>(Seat.class);
         hands.put(Seat.FOREHAND, cards("lU hU lA l10 lK lO l9 l8 aA bK"));
         hands.put(Seat.MIDDLEHAND, cards("aU hA h10 hK a10 aK aO b8 b9 l7"));
         hands.put(Seat.REARHAND, cards("bU bA b10 bO a9 a8 hO h9 h8 h7"));
-        Game game = new Game(new Deal(hands, cards("b7 a7")));
+        final var game = new Game(new Deal(hands, cards("b7 a7")));
         game.passBid();
         game.passBid();
         game.acceptBid();
@@ -37,8 +36,8 @@ class CardMemoryTest {
         game.discard(card("bK"), card("b7"));
         game.declare(Declaration.of(GameType.LEAVES));
         // The second trick is led by Middlehand (winner of the first), then Rearhand, then Forehand.
-        for (String trick : new String[] {"a7 aK a8", "hA h7 l8"}) {
-            for (Card played : cards(trick)) {
+        for (final var trick : new String[] {"a7 aK a8", "hA h7 l8"}) {
+            for (final var played : cards(trick)) {
                 game.play(played);
             }
             game.collectTrick();
@@ -48,7 +47,7 @@ class CardMemoryTest {
 
     @Test
     void remembersVoidsAndHighCards() {
-        CardMemory memory = CardMemory.of(new PlayerView(playedTwoTricks(), Seat.MIDDLEHAND));
+        final var memory = CardMemory.of(new PlayerView(playedTwoTricks(), Seat.MIDDLEHAND));
         assertTrue(memory.isVoid(Seat.FOREHAND, card("hK")));
         assertFalse(memory.isVoid(Seat.REARHAND, card("hK")));
         assertFalse(memory.isVoid(Seat.FOREHAND, card("lA")));

@@ -1,7 +1,6 @@
 package name.ulbricht.skat.engine;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import name.ulbricht.skat.model.Card;
@@ -25,7 +24,7 @@ public final class PlayerView {
      * @param game the running game
      * @param seat the seat whose knowledge is represented
      */
-    public PlayerView(Game game, Seat seat) {
+    public PlayerView(final Game game, final Seat seat) {
         this.game = game;
         this.seat = seat;
     }
@@ -36,16 +35,7 @@ public final class PlayerView {
      * @return the seat
      */
     public Seat seat() {
-        return seat;
-    }
-
-    /**
-     * Returns the current phase.
-     *
-     * @return the phase
-     */
-    public Phase phase() {
-        return game.phase();
+        return this.seat;
     }
 
     /**
@@ -54,7 +44,7 @@ public final class PlayerView {
      * @return a copy of the hand
      */
     public List<Card> hand() {
-        return new ArrayList<>(game.hand(seat));
+        return new ArrayList<>(this.game.hand(this.seat));
     }
 
     /**
@@ -64,10 +54,10 @@ public final class PlayerView {
      * @return the known skat cards; empty otherwise
      */
     public List<Card> knownSkat() {
-        if (seat == game.declarer() && !game.isHand()) {
-            return new ArrayList<>(game.skat());
+        if (this.seat == this.game.declarer() && !this.game.isHand()) {
+            return new ArrayList<>(this.game.skat());
         }
-        return Collections.emptyList();
+        return List.of();
     }
 
     /**
@@ -76,7 +66,7 @@ public final class PlayerView {
      * @return the declarer's seat, or {@code null} during the bidding
      */
     public Seat declarer() {
-        return game.declarer();
+        return this.game.declarer();
     }
 
     /**
@@ -85,7 +75,7 @@ public final class PlayerView {
      * @return {@code true} for the declarer
      */
     public boolean isDeclarer() {
-        return seat == game.declarer();
+        return this.seat == this.game.declarer();
     }
 
     /**
@@ -94,7 +84,7 @@ public final class PlayerView {
      * @return the declaration, or {@code null} before it is announced
      */
     public Declaration declaration() {
-        return game.declaration();
+        return this.game.declaration();
     }
 
     /**
@@ -103,7 +93,7 @@ public final class PlayerView {
      * @return the bid, or 0 during the bidding
      */
     public int bid() {
-        return game.bid();
+        return this.game.bid();
     }
 
     /**
@@ -112,16 +102,7 @@ public final class PlayerView {
      * @return {@code true} for hand games
      */
     public boolean isHand() {
-        return game.isHand();
-    }
-
-    /**
-     * Tells whether the player is asked to say a new value rather than to hold one.
-     *
-     * @return {@code true} if a new value is to be said
-     */
-    public boolean isAskingToSay() {
-        return game.isAskingToSay();
+        return this.game.isHand();
     }
 
     /**
@@ -130,7 +111,7 @@ public final class PlayerView {
      * @return the value to say or hold
      */
     public int pendingBidValue() {
-        return game.pendingBidValue();
+        return this.game.pendingBidValue();
     }
 
     /**
@@ -139,7 +120,7 @@ public final class PlayerView {
      * @return a copy in playing order
      */
     public List<Card> currentTrick() {
-        return new ArrayList<>(game.currentTrick());
+        return new ArrayList<>(this.game.currentTrick());
     }
 
     /**
@@ -148,7 +129,7 @@ public final class PlayerView {
      * @return the leader
      */
     public Seat trickLeader() {
-        return game.trickLeader();
+        return this.game.trickLeader();
     }
 
     /**
@@ -157,7 +138,7 @@ public final class PlayerView {
      * @return the tricks in playing order
      */
     public List<CompletedTrick> tricks() {
-        return game.tricks();
+        return this.game.tricks();
     }
 
     /**
@@ -166,11 +147,11 @@ public final class PlayerView {
      * @return the played cards
      */
     public List<Card> playedCards() {
-        List<Card> played = new ArrayList<>();
-        for (CompletedTrick trick : game.tricks()) {
+        final var played = new ArrayList<Card>();
+        for (final var trick : this.game.tricks()) {
             played.addAll(trick.cards());
         }
-        played.addAll(game.currentTrick());
+        played.addAll(this.game.currentTrick());
         return played;
     }
 
@@ -180,8 +161,8 @@ public final class PlayerView {
      * @param other any seat
      * @return the number of cards in that hand
      */
-    public int handSize(Seat other) {
-        return game.hand(other).size();
+    public int handSize(final Seat other) {
+        return this.game.hand(other).size();
     }
 
     /**
@@ -191,12 +172,12 @@ public final class PlayerView {
      * @return the open cards; empty otherwise
      */
     public List<Card> openHand() {
-        Declaration declaration = game.declaration();
-        boolean playing = game.phase() == Phase.PLAYING || game.phase() == Phase.TRICK_COMPLETE;
-        if (declaration != null && declaration.isOuvert() && playing && seat != game.declarer()) {
-            return new ArrayList<>(game.hand(game.declarer()));
+        final var declaration = this.game.declaration();
+        final var playing = this.game.phase() == Phase.PLAYING || this.game.phase() == Phase.TRICK_COMPLETE;
+        if (declaration != null && declaration.isOuvert() && playing && this.seat != this.game.declarer()) {
+            return new ArrayList<>(this.game.hand(this.game.declarer()));
         }
-        return Collections.emptyList();
+        return List.of();
     }
 
     /**
@@ -205,6 +186,6 @@ public final class PlayerView {
      * @return the playable cards
      */
     public List<Card> playableCards() {
-        return game.playableCards();
+        return this.game.playableCards();
     }
 }

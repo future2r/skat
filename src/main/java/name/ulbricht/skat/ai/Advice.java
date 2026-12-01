@@ -1,7 +1,5 @@
 package name.ulbricht.skat.ai;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import name.ulbricht.skat.model.Card;
@@ -81,10 +79,11 @@ public final class Advice {
     private final int number;
     private final Suit suit;
 
-    private Advice(Reason reason, boolean accept, List<Card> cards, Declaration declaration, int number, Suit suit) {
+    private Advice(final Reason reason, final boolean accept, final List<Card> cards, final Declaration declaration,
+            final int number, final Suit suit) {
         this.reason = reason;
         this.accept = accept;
-        this.cards = Collections.unmodifiableList(new ArrayList<>(cards));
+        this.cards = List.copyOf(cards);
         this.declaration = declaration;
         this.number = number;
         this.suit = suit;
@@ -98,8 +97,8 @@ public final class Advice {
      * @param maxBid the value the hand reaches
      * @return the advice
      */
-    public static Advice bid(boolean accept, Reason reason, int maxBid) {
-        return new Advice(reason, accept, Collections.emptyList(), null, maxBid, null);
+    public static Advice bid(final boolean accept, final Reason reason, final int maxBid) {
+        return new Advice(reason, accept, List.of(), null, maxBid, null);
     }
 
     /**
@@ -109,8 +108,8 @@ public final class Advice {
      * @param reason why
      * @return the advice
      */
-    public static Advice skat(boolean take, Reason reason) {
-        return new Advice(reason, take, Collections.emptyList(), null, 0, null);
+    public static Advice skat(final boolean take, final Reason reason) {
+        return new Advice(reason, take, List.of(), null, 0, null);
     }
 
     /**
@@ -122,7 +121,7 @@ public final class Advice {
      * @param suit the suit that is given up completely, or {@code null}
      * @return the advice
      */
-    public static Advice discard(List<Card> cards, Reason reason, int points, Suit suit) {
+    public static Advice discard(final List<Card> cards, final Reason reason, final int points, final Suit suit) {
         return new Advice(reason, true, cards, null, points, suit);
     }
 
@@ -134,8 +133,8 @@ public final class Advice {
      * @param count the number of trumps or Unter the reason refers to
      * @return the advice
      */
-    public static Advice declare(Declaration declaration, Reason reason, int count) {
-        return new Advice(reason, true, Collections.emptyList(), declaration, count, null);
+    public static Advice declare(final Declaration declaration, final Reason reason, final int count) {
+        return new Advice(reason, true, List.of(), declaration, count, null);
     }
 
     /**
@@ -145,8 +144,8 @@ public final class Advice {
      * @param reason why
      * @return the advice
      */
-    public static Advice play(Card card, Reason reason) {
-        return new Advice(reason, true, Collections.singletonList(card), null, 0, null);
+    public static Advice play(final Card card, final Reason reason) {
+        return new Advice(reason, true, List.of(card), null, 0, null);
     }
 
     /**
@@ -155,7 +154,7 @@ public final class Advice {
      * @return the reason
      */
     public Reason reason() {
-        return reason;
+        return this.reason;
     }
 
     /**
@@ -164,7 +163,7 @@ public final class Advice {
      * @return {@code true} to accept
      */
     public boolean accept() {
-        return accept;
+        return this.accept;
     }
 
     /**
@@ -173,7 +172,7 @@ public final class Advice {
      * @return the cards; empty for other decisions
      */
     public List<Card> cards() {
-        return cards;
+        return this.cards;
     }
 
     /**
@@ -183,10 +182,10 @@ public final class Advice {
      * @throws IllegalStateException if this is no advice for playing a card
      */
     public Card card() {
-        if (cards.size() != 1) {
+        if (this.cards.size() != 1) {
             throw new IllegalStateException("No single card advised");
         }
-        return cards.get(0);
+        return this.cards.get(0);
     }
 
     /**
@@ -195,7 +194,7 @@ public final class Advice {
      * @return the declaration, or {@code null} for other decisions
      */
     public Declaration declaration() {
-        return declaration;
+        return this.declaration;
     }
 
     /**
@@ -204,7 +203,7 @@ public final class Advice {
      * @return the number, 0 if the reason has none
      */
     public int number() {
-        return number;
+        return this.number;
     }
 
     /**
@@ -213,6 +212,6 @@ public final class Advice {
      * @return the suit, or {@code null}
      */
     public Suit suit() {
-        return suit;
+        return this.suit;
     }
 }

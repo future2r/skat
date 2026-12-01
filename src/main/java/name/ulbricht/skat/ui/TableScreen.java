@@ -30,7 +30,7 @@ import javafx.scene.transform.Scale;
 import javafx.util.Duration;
 
 /**
- * The table as laid out in the mockup {@code docs/main-window-draft.html}, designed 738 pixels high and
+ * The table layout, designed 738 pixels high and
  * scaled to the window height. The middle part (trick, skat, panels and the own hand) is always
  * 1024 pixels wide; in a wider window the top bar and the hint bar grow and the computer players
  * move out to the edges, up to a 16:9 window. A narrower window shows the 1024 pixels in full.
@@ -106,106 +106,107 @@ final class TableScreen {
     private Runnable topBarContent = () -> { };
 
     TableScreen() {
-        design.getStyleClass().add("table");
+        this.design.getStyleClass().add("table");
 
-        topBar.getStyleClass().add("top-bar");
+        this.topBar.getStyleClass().add("top-bar");
 
-        leftOpponent.relocate(SIDE_MARGIN, OPPONENT_TOP);
-        rightOpponent.setPrefWidth(OPPONENT_WIDTH);
-        rightOpponent.setAlignment(Pos.TOP_RIGHT);
+        this.leftOpponent.relocate(SIDE_MARGIN, OPPONENT_TOP);
+        this.rightOpponent.setPrefWidth(OPPONENT_WIDTH);
+        this.rightOpponent.setAlignment(Pos.TOP_RIGHT);
 
-        center.setPrefSize(WIDTH, HEIGHT);
-        center.setPickOnBounds(false);
+        this.center.setPrefSize(WIDTH, HEIGHT);
+        this.center.setPickOnBounds(false);
 
-        panelLayer.setPrefSize(WIDTH, PANEL_HEIGHT);
-        panelLayer.relocate(0, PANEL_TOP);
-        panelLayer.setPickOnBounds(false);
+        this.panelLayer.setPrefSize(WIDTH, PANEL_HEIGHT);
+        this.panelLayer.relocate(0, PANEL_TOP);
+        this.panelLayer.setPickOnBounds(false);
 
-        double handHeight = 230;
-        hand.setAlignment(Pos.BOTTOM_CENTER);
-        hand.setPrefSize(WIDTH, handHeight);
-        hand.relocate(0, HAND_BOTTOM - handHeight);
-        hand.setPickOnBounds(false);
+        final double handHeight = 230;
+        this.hand.setAlignment(Pos.BOTTOM_CENTER);
+        this.hand.setPrefSize(WIDTH, handHeight);
+        this.hand.relocate(0, HAND_BOTTOM - handHeight);
+        this.hand.setPickOnBounds(false);
 
-        hintBar.getStyleClass().add("hint-bar");
-        hintBar.relocate(0, HEIGHT - HINT_HEIGHT);
+        this.hintBar.getStyleClass().add("hint-bar");
+        this.hintBar.relocate(0, HEIGHT - HINT_HEIGHT);
 
-        overlayLayer.getStyleClass().add("shield");
-        overlayLayer.setVisible(false);
+        this.overlayLayer.getStyleClass().add("shield");
+        this.overlayLayer.setVisible(false);
 
-        middle.setPrefSize(WIDTH, HEIGHT);
-        middle.setPickOnBounds(false);
-        middle.getChildren().addAll(center, hand, panelLayer);
-        design.getChildren().addAll(topBar, leftOpponent, rightOpponent, middle, hintBar, overlayLayer);
-        design.setClip(clip);
+        this.middle.setPrefSize(WIDTH, HEIGHT);
+        this.middle.setPickOnBounds(false);
+        this.middle.getChildren().addAll(this.center, this.hand, this.panelLayer);
+        this.design.getChildren().addAll(this.topBar, this.leftOpponent, this.rightOpponent, this.middle, this.hintBar,
+                this.overlayLayer);
+        this.design.setClip(this.clip);
         setWidth(WIDTH);
 
-        Scale scale = new Scale(1, 1, 0, 0);
-        design.getTransforms().add(scale);
-        Group scaled = new Group(design);
-        viewport.getStyleClass().add("viewport");
-        viewport.getChildren().add(scaled);
-        viewport.widthProperty().addListener((obs, old, value) -> rescale(scale));
-        viewport.heightProperty().addListener((obs, old, value) -> rescale(scale));
+        final var scale = new Scale(1, 1, 0, 0);
+        this.design.getTransforms().add(scale);
+        final var scaled = new Group(this.design);
+        this.viewport.getStyleClass().add("viewport");
+        this.viewport.getChildren().add(scaled);
+        this.viewport.widthProperty().addListener((obs, old, value) -> rescale(scale));
+        this.viewport.heightProperty().addListener((obs, old, value) -> rescale(scale));
     }
 
     Parent node() {
-        return viewport;
+        return this.viewport;
     }
 
     /** While blocked, the table takes no mouse clicks, e.g. while a trick slides to its winner. */
-    void setInputBlocked(boolean blocked) {
-        design.setMouseTransparent(blocked);
+    void setInputBlocked(final boolean blocked) {
+        this.design.setMouseTransparent(blocked);
     }
 
     /** Sets the deck whose backs are shown from the next drawing on. */
-    void setDeck(CardDeck deck) {
+    void setDeck(final CardDeck deck) {
         this.deck = deck;
     }
 
     /** Scales the table to the window height and lets it grow in width as far as the window allows. */
-    private void rescale(Scale scale) {
-        double factor = Math.min(viewport.getWidth() / WIDTH, viewport.getHeight() / HEIGHT);
+    private void rescale(final Scale scale) {
+        final var factor = Math.min(this.viewport.getWidth() / WIDTH, this.viewport.getHeight() / HEIGHT);
         if (factor > 0) {
             scale.setX(factor);
             scale.setY(factor);
-            setWidth(Math.min(MAX_WIDTH, Math.max(WIDTH, viewport.getWidth() / factor)));
+            setWidth(Math.min(MAX_WIDTH, Math.max(WIDTH, this.viewport.getWidth() / factor)));
         }
     }
 
-    private void setWidth(double newWidth) {
-        width = newWidth;
-        design.setPrefSize(width, HEIGHT);
-        design.setMinSize(width, HEIGHT);
-        design.setMaxSize(width, HEIGHT);
-        clip.setWidth(width);
-        topBar.setPrefSize(width, TOP_BAR_HEIGHT);
-        rightOpponent.relocate(width - SIDE_MARGIN - OPPONENT_WIDTH, OPPONENT_TOP);
-        middle.relocate(middleOffset(), 0);
-        hintBar.setPrefSize(width, HINT_HEIGHT);
-        overlayLayer.setPrefSize(width, HEIGHT);
-        topBarContent.run();
+    private void setWidth(final double newWidth) {
+        this.width = newWidth;
+        this.design.setPrefSize(this.width, HEIGHT);
+        this.design.setMinSize(this.width, HEIGHT);
+        this.design.setMaxSize(this.width, HEIGHT);
+        this.clip.setWidth(this.width);
+        this.topBar.setPrefSize(this.width, TOP_BAR_HEIGHT);
+        this.rightOpponent.relocate(this.width - SIDE_MARGIN - OPPONENT_WIDTH, OPPONENT_TOP);
+        this.middle.relocate(middleOffset(), 0);
+        this.hintBar.setPrefSize(this.width, HINT_HEIGHT);
+        this.overlayLayer.setPrefSize(this.width, HEIGHT);
+        this.topBarContent.run();
     }
 
     /** Where the middle part starts on the table. */
     private double middleOffset() {
-        return Math.round((width - WIDTH) / 2);
+        return Math.round((this.width - WIDTH) / 2);
     }
 
     /**
      * Shows a window-like panel in front of the darkened table, which blocks clicks on the table,
      * or removes it when {@code content} is {@code null}.
      */
-    void setOverlay(Node content, Pos position) {
+    void setOverlay(final Node content, final Pos position) {
         if (content == null) {
-            overlayLayer.getChildren().clear();
-            overlayLayer.setVisible(false);
+            this.overlayLayer.getChildren().clear();
+            this.overlayLayer.setVisible(false);
             return;
         }
         StackPane.setAlignment(content, position);
         StackPane.setMargin(content, position == Pos.TOP_RIGHT ? new Insets(TOP_BAR_HEIGHT + 6, 12, 0, 0) : null);
-        overlayLayer.getChildren().setAll(content);
-        overlayLayer.setVisible(true);
+        this.overlayLayer.getChildren().setAll(content);
+        this.overlayLayer.setVisible(true);
     }
 
     /**
@@ -213,49 +214,49 @@ final class TableScreen {
      * The items are ordered by importance; if the bar is too narrow, the last ones are left out
      * instead of cutting every text short.
      */
-    void setTopBar(String title, List<String> items, String points, Node... buttons) {
-        topBarContent = () -> fillTopBar(title, items, points, buttons);
-        topBarContent.run();
+    void setTopBar(final String title, final List<String> items, final String points, final Node... buttons) {
+        this.topBarContent = () -> fillTopBar(title, items, points, buttons);
+        this.topBarContent.run();
     }
 
-    private void fillTopBar(String title, List<String> items, String points, Node... buttons) {
-        topBar.getChildren().clear();
-        Label titleLabel = new Label(title);
+    private void fillTopBar(final String title, final List<String> items, final String points, final Node... buttons) {
+        this.topBar.getChildren().clear();
+        final var titleLabel = new Label(title);
         titleLabel.getStyleClass().add("title");
         titleLabel.setMinWidth(Region.USE_PREF_SIZE);
-        topBar.getChildren().add(titleLabel);
-        List<Label> itemLabels = new ArrayList<>();
-        for (String item : items) {
-            Label label = new Label(item);
+        this.topBar.getChildren().add(titleLabel);
+        final var itemLabels = new ArrayList<Label>();
+        for (final var item : items) {
+            final var label = new Label(item);
             label.setMinWidth(Region.USE_PREF_SIZE);
             itemLabels.add(label);
-            topBar.getChildren().add(label);
+            this.topBar.getChildren().add(label);
         }
-        Region spacer = new Region();
+        final var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        topBar.getChildren().add(spacer);
+        this.topBar.getChildren().add(spacer);
         if (points != null) {
-            Label pill = new Label(points);
+            final var pill = new Label(points);
             pill.getStyleClass().add("pill");
             pill.setMinWidth(Region.USE_PREF_SIZE);
-            topBar.getChildren().add(pill);
+            this.topBar.getChildren().add(pill);
         }
-        for (Node button : buttons) {
+        for (final var button : buttons) {
             if (button instanceof Region) {
                 ((Region) button).setMinWidth(Region.USE_PREF_SIZE);
             }
         }
-        topBar.getChildren().addAll(buttons);
-        topBar.applyCss();
-        while (!itemLabels.isEmpty() && contentWidth(topBar) > topBar.getPrefWidth() - TOP_BAR_RESERVE) {
-            topBar.getChildren().remove(itemLabels.remove(itemLabels.size() - 1));
+        this.topBar.getChildren().addAll(buttons);
+        this.topBar.applyCss();
+        while (!itemLabels.isEmpty() && contentWidth(this.topBar) > this.topBar.getPrefWidth() - TOP_BAR_RESERVE) {
+            this.topBar.getChildren().remove(itemLabels.remove(itemLabels.size() - 1));
         }
     }
 
     /** The width the children of a row need, without stretching. */
-    private static double contentWidth(HBox row) {
-        double width = row.snappedLeftInset() + row.snappedRightInset();
-        for (Node child : row.getChildren()) {
+    private static double contentWidth(final HBox row) {
+        var width = row.snappedLeftInset() + row.snappedRightInset();
+        for (final var child : row.getChildren()) {
             width += child.prefWidth(-1);
         }
         return width + row.getSpacing() * Math.max(0, row.getChildren().size() - 1);
@@ -269,32 +270,33 @@ final class TableScreen {
      * label, role, an optional speech bubble and the backs of the cards. The player on turn gets a
      * yellow ring around the portrait and a yellow name.
      */
-    void setOpponent(boolean left, String name, String role, int cards, String bubble, boolean active,
-            Team team, String teamText) {
-        VBox box = left ? leftOpponent : rightOpponent;
+    void setOpponent(final boolean left, final String name, final String role, final int cards, final String bubble,
+            final boolean active,
+            final Team team, final String teamText) {
+        final var box = left ? this.leftOpponent : this.rightOpponent;
         box.getChildren().clear();
 
-        StackPane avatar = new StackPane(Portrait.of(left, PORTRAIT));
+        final var avatar = new StackPane(Portrait.of(left, PORTRAIT));
         avatar.getStyleClass().add("avatar");
-        Label nameLabel = new Label(name);
+        final var nameLabel = new Label(name);
         nameLabel.getStyleClass().add("opp-name");
         if (active) {
             avatar.getStyleClass().add("active");
             nameLabel.getStyleClass().add("active");
         }
-        Label roleLabel = new Label(role);
+        final var roleLabel = new Label(role);
         roleLabel.getStyleClass().add("opp-role");
-        HBox nameRow = new HBox(8, nameLabel);
+        final var nameRow = new HBox(8, nameLabel);
         nameRow.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         if (team != Team.NONE) {
-            Label badge = new Label(teamText);
+            final var badge = new Label(teamText);
             badge.getStyleClass().addAll("team-badge", team.name().toLowerCase(Locale.ROOT));
             nameRow.getChildren().add(left ? 1 : 0, badge);
         }
-        VBox text = new VBox(2, nameRow, roleLabel);
+        final var text = new VBox(2, nameRow, roleLabel);
         text.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
 
-        HBox who = new HBox(12);
+        final var who = new HBox(12);
         who.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         if (left) {
             who.getChildren().addAll(avatar, text);
@@ -302,31 +304,31 @@ final class TableScreen {
             who.getChildren().addAll(text, avatar);
         }
         if (bubble != null) {
-            Label bubbleLabel = new Label(bubble);
+            final var bubbleLabel = new Label(bubble);
             bubbleLabel.getStyleClass().add("bubble");
             who.getChildren().add(left ? who.getChildren().size() : 0, bubbleLabel);
         }
 
-        HBox fan = new HBox(-30);
+        final var fan = new HBox(-30);
         fan.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        for (int i = 0; i < cards; i++) {
-            fan.getChildren().add(CardView.back(44, deck));
+        for (var i = 0; i < cards; i++) {
+            fan.getChildren().add(CardView.back(44, this.deck));
         }
-        fans.put(left ? Spot.LEFT : Spot.RIGHT, fan);
+        this.fans.put(left ? Spot.LEFT : Spot.RIGHT, fan);
         box.getChildren().addAll(who, fan);
     }
 
     /** Shows a computer player's cards face up instead of their backs (Ouvert games). */
-    void showOpenCards(boolean left, List<? extends Node> cards) {
-        HBox fan = fans.get(left ? Spot.LEFT : Spot.RIGHT);
+    void showOpenCards(final boolean left, final List<? extends Node> cards) {
+        final var fan = this.fans.get(left ? Spot.LEFT : Spot.RIGHT);
         fan.setSpacing(-OPEN_CARD_OVERLAP);
         fan.getChildren().setAll(cards);
     }
 
     /** Removes everything from the middle of the table. */
     void clearCenter() {
-        center.getChildren().clear();
-        trickCards.clear();
+        this.center.getChildren().clear();
+        this.trickCards.clear();
     }
 
     /**
@@ -334,22 +336,23 @@ final class TableScreen {
      * lies there) and the card. The own place shows a dashed slot while it is empty; the slot
      * turns yellow when it is the player's turn.
      */
-    void setTrickSpot(Spot spot, String label, Node card, String emptyText, boolean active) {
-        Label title = new Label(label);
+    void setTrickSpot(final Spot spot, final String label, final Node card, final String emptyText,
+            final boolean active) {
+        final var title = new Label(label);
         title.getStyleClass().add("table-label");
         title.setMaxWidth(Double.MAX_VALUE);
         title.setAlignment(Pos.CENTER);
-        Node content = card;
+        var content = card;
         if (card != null) {
-            trickCards.put(spot, card);
+            this.trickCards.put(spot, card);
         } else if (spot == Spot.OWN) {
-            StackPane slot = slot(emptyText);
+            final var slot = slot(emptyText);
             if (active) {
                 slot.getStyleClass().add("active");
             }
             content = slot;
         }
-        VBox box = new VBox(4);
+        final var box = new VBox(4);
         box.setPrefWidth(TRICK_CARD);
         box.setAlignment(Pos.TOP_CENTER);
         if (spot == Spot.OWN) {
@@ -363,24 +366,24 @@ final class TableScreen {
             }
             box.relocate(spot == Spot.LEFT ? TRICK_LEFT_X : TRICK_RIGHT_X, TRICK_LABEL_TOP);
         }
-        center.getChildren().add(box);
+        this.center.getChildren().add(box);
     }
 
     /** Lets the card of a spot fly in from the player who played it. */
-    void animateArrival(Spot spot) {
-        Node card = trickCards.get(spot);
+    void animateArrival(final Spot spot) {
+        final var card = this.trickCards.get(spot);
         if (card == null) {
             return;
         }
-        Point2D from = playerCenter(spot);
-        Point2D to = trickCenter(spot);
-        TranslateTransition move = new TranslateTransition(ARRIVAL, card);
+        final var from = playerCenter(spot);
+        final var to = trickCenter(spot);
+        final var move = new TranslateTransition(ARRIVAL, card);
         move.setFromX(from.getX() - to.getX());
         move.setFromY(from.getY() - to.getY());
         move.setToX(0);
         move.setToY(0);
         move.setInterpolator(Interpolator.EASE_OUT);
-        ScaleTransition grow = new ScaleTransition(ARRIVAL, card);
+        final var grow = new ScaleTransition(ARRIVAL, card);
         grow.setFromX(0.6);
         grow.setFromY(0.6);
         grow.setToX(1);
@@ -389,20 +392,20 @@ final class TableScreen {
     }
 
     /** Lets all trick cards slide to the winner and fade out, then runs {@code done}. */
-    void animateCollect(Spot winner, Runnable done) {
-        ParallelTransition all = new ParallelTransition();
-        Point2D target = playerCenter(winner);
-        for (Map.Entry<Spot, Node> entry : trickCards.entrySet()) {
-            Node card = entry.getValue();
-            Point2D from = trickCenter(entry.getKey());
-            TranslateTransition move = new TranslateTransition(COLLECT, card);
+    void animateCollect(final Spot winner, final Runnable done) {
+        final var all = new ParallelTransition();
+        final var target = playerCenter(winner);
+        for (final var entry : this.trickCards.entrySet()) {
+            final var card = entry.getValue();
+            final var from = trickCenter(entry.getKey());
+            final var move = new TranslateTransition(COLLECT, card);
             move.setToX(target.getX() - from.getX());
             move.setToY(target.getY() - from.getY());
             move.setInterpolator(Interpolator.EASE_IN);
-            ScaleTransition shrink = new ScaleTransition(COLLECT, card);
+            final var shrink = new ScaleTransition(COLLECT, card);
             shrink.setToX(0.5);
             shrink.setToY(0.5);
-            FadeTransition fade = new FadeTransition(COLLECT, card);
+            final var fade = new FadeTransition(COLLECT, card);
             fade.setToValue(0.2);
             all.getChildren().addAll(move, shrink, fade);
         }
@@ -411,20 +414,20 @@ final class TableScreen {
     }
 
     /** Where a player's cards are, in the coordinates of the middle part like the trick. */
-    private Point2D playerCenter(Spot spot) {
+    private Point2D playerCenter(final Spot spot) {
         switch (spot) {
             case LEFT:
                 return new Point2D(LEFT_FAN_CENTER_X - middleOffset(), FAN_CENTER_Y);
             case RIGHT:
-                return new Point2D(width - LEFT_FAN_CENTER_X - middleOffset(), FAN_CENTER_Y);
+                return new Point2D(this.width - LEFT_FAN_CENTER_X - middleOffset(), FAN_CENTER_Y);
             default:
                 return new Point2D(WIDTH / 2, OWN_HAND_CENTER_Y);
         }
     }
 
-    private static Point2D trickCenter(Spot spot) {
-        double halfWidth = TRICK_CARD / 2;
-        double halfHeight = TRICK_CARD * 1.5 / 2;
+    private static Point2D trickCenter(final Spot spot) {
+        final var halfWidth = TRICK_CARD / 2;
+        final var halfHeight = TRICK_CARD * 1.5 / 2;
         switch (spot) {
             case LEFT:
                 return new Point2D(TRICK_LEFT_X + halfWidth, TRICK_LABEL_TOP + LABEL_HEIGHT + halfHeight);
@@ -436,72 +439,72 @@ final class TableScreen {
     }
 
     /** Shows the two covered skat cards at the top of the table. */
-    void setSkatBacks(String label) {
-        Label title = new Label(label);
+    void setSkatBacks(final String label) {
+        final var title = new Label(label);
         title.getStyleClass().add("table-label");
-        HBox cards = new HBox(8, CardView.back(54, deck), CardView.back(54, deck));
-        VBox skat = new VBox(4, title, cards);
+        final var cards = new HBox(8, CardView.back(54, this.deck), CardView.back(54, this.deck));
+        final var skat = new VBox(4, title, cards);
         skat.setAlignment(Pos.CENTER);
         skat.relocate(WIDTH / 2 - 58, OPPONENT_TOP);
-        center.getChildren().add(skat);
+        this.center.getChildren().add(skat);
     }
 
     /** Shows the two skat places while the declarer chooses cards to put away. */
-    void setDiscardSlots(String label, Node first, Node second) {
-        Label title = new Label(label);
+    void setDiscardSlots(final String label, final Node first, final Node second) {
+        final var title = new Label(label);
         title.getStyleClass().add("table-label");
-        HBox slots = new HBox(40, first != null ? first : slot("1"), second != null ? second : slot("2"));
-        VBox box = new VBox(6, title, slots);
+        final var slots = new HBox(40, first != null ? first : slot("1"), second != null ? second : slot("2"));
+        final var box = new VBox(6, title, slots);
         box.setAlignment(Pos.CENTER);
         box.setPrefWidth(2 * TRICK_CARD + 40);
         box.relocate((WIDTH - box.getPrefWidth()) / 2, TRICK_LABEL_TOP);
-        center.getChildren().add(box);
+        this.center.getChildren().add(box);
     }
 
     /** Shows a panel in the middle of the table, or none. */
-    void setPanel(Node panel) {
-        panelLayer.getChildren().clear();
+    void setPanel(final Node panel) {
+        this.panelLayer.getChildren().clear();
         if (panel != null) {
-            panelLayer.getChildren().add(panel);
+            this.panelLayer.getChildren().add(panel);
         }
     }
 
     /** Shows the player's cards as labelled groups. */
-    void setHand(List<String> labels, List<List<CardView>> groups) {
-        hand.getChildren().clear();
-        for (int i = 0; i < groups.size(); i++) {
-            Label label = new Label(labels.get(i));
+    void setHand(final List<String> labels, final List<List<CardView>> groups) {
+        this.hand.getChildren().clear();
+        for (var i = 0; i < groups.size(); i++) {
+            final var label = new Label(labels.get(i));
             label.getStyleClass().add("group-label");
-            HBox cards = new HBox(6);
+            final var cards = new HBox(6);
             cards.getChildren().addAll(groups.get(i));
-            VBox group = new VBox(26, label, cards);
+            final var group = new VBox(26, label, cards);
             group.setAlignment(Pos.BOTTOM_CENTER);
-            hand.getChildren().add(group);
+            this.hand.getChildren().add(group);
         }
     }
 
     /** Shows the hint sentence and the buttons that make sense right now. */
-    void setHint(String text, List<Button> buttons) {
-        hintBar.getChildren().clear();
-        Label icon = new Label("i");
+    void setHint(final String text, final List<Button> buttons) {
+        this.hintBar.getChildren().clear();
+        final var icon = new Label("i");
         icon.getStyleClass().add("hint-icon");
-        Label sentence = new Label(text);
+        final var sentence = new Label(text);
         sentence.getStyleClass().add("hint-text");
         sentence.setWrapText(true);
         sentence.setMinHeight(Region.USE_PREF_SIZE);
         HBox.setHgrow(sentence, Priority.ALWAYS);
         sentence.setMaxWidth(Double.MAX_VALUE);
-        HBox line = new HBox(10, icon, sentence);
+        final var line = new HBox(10, icon, sentence);
         line.setAlignment(Pos.CENTER_LEFT);
-        HBox row = new HBox(10);
+        final var row = new HBox(10);
         row.getChildren().addAll(buttons);
-        hintBar.getChildren().addAll(line, row);
+        this.hintBar.getChildren().addAll(line, row);
     }
 
-    private static StackPane slot(String text) {
-        Label label = new Label(text);
+    private static StackPane slot(final String text) {
+        final var label = new Label(text);
         label.setWrapText(true);
-        StackPane slot = new StackPane(label);
+        final var slot = new StackPane(label);
         slot.getStyleClass().add("slot");
         slot.setPrefSize(TRICK_CARD, TRICK_CARD * 1.5);
         slot.setMinSize(TRICK_CARD, TRICK_CARD * 1.5);

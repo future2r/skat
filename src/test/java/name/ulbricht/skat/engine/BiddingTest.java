@@ -13,7 +13,7 @@ class BiddingTest {
 
     @Test
     void middlehandSaysToForehandFirst() {
-        Bidding bidding = new Bidding();
+        final var bidding = new Bidding();
         assertEquals(Seat.MIDDLEHAND, bidding.toAct());
         assertTrue(bidding.isAskingToSay());
         assertEquals(18, bidding.pendingValue());
@@ -21,7 +21,7 @@ class BiddingTest {
 
     @Test
     void forehandHoldsThenMiddlehandPassesThenRearhandOutbids() {
-        Bidding bidding = new Bidding();
+        final var bidding = new Bidding();
         bidding.accept();
         assertEquals(Seat.FOREHAND, bidding.toAct());
         assertFalse(bidding.isAskingToSay());
@@ -42,7 +42,7 @@ class BiddingTest {
 
     @Test
     void survivorWinsWhenRearhandPassesAtOnce() {
-        Bidding bidding = new Bidding();
+        final var bidding = new Bidding();
         bidding.accept();
         bidding.pass();
         bidding.pass();
@@ -52,7 +52,7 @@ class BiddingTest {
 
     @Test
     void forehandMayPlayAloneWhenNobodyBid() {
-        Bidding bidding = new Bidding();
+        final var bidding = new Bidding();
         bidding.pass();
         bidding.pass();
         assertEquals(Seat.FOREHAND, bidding.toAct());
@@ -64,7 +64,7 @@ class BiddingTest {
 
     @Test
     void allPassMeansPassedIn() {
-        Bidding bidding = new Bidding();
+        final var bidding = new Bidding();
         bidding.pass();
         bidding.pass();
         bidding.pass();

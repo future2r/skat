@@ -36,8 +36,9 @@ public final class GameResult {
     private final boolean withMatadors;
     private final int value;
 
-    private GameResult(Declaration declaration, boolean won, boolean overbid, boolean schneider, boolean schwarz,
-            int declarerPoints, Matadors matadors, int value) {
+    private GameResult(final Declaration declaration, final boolean won, final boolean overbid, final boolean schneider,
+            final boolean schwarz,
+            final int declarerPoints, final Matadors matadors, final int value) {
         this.declaration = declaration;
         this.won = won;
         this.overbid = overbid;
@@ -59,23 +60,24 @@ public final class GameResult {
      * @param declarerTricks the number of tricks the declarer took
      * @return the result
      */
-    public static GameResult evaluate(Declaration declaration, int bid, Collection<Card> declarerCards,
-            int declarerPoints, int declarerTricks) {
+    public static GameResult evaluate(final Declaration declaration, final int bid,
+            final Collection<Card> declarerCards,
+            final int declarerPoints, final int declarerTricks) {
         if (declaration.type() == GameType.NULL) {
             return evaluateNull(declaration, bid, declarerPoints, declarerTricks);
         }
-        boolean schneider = declarerPoints >= SCHNEIDER_POINTS || declarerPoints <= SCHNEIDER_LIMIT;
-        boolean schwarz = declarerTricks == TRICKS || declarerTricks == 0;
-        boolean won = declarerPoints >= WINNING_POINTS;
+        final var schneider = declarerPoints >= SCHNEIDER_POINTS || declarerPoints <= SCHNEIDER_LIMIT;
+        final var schwarz = declarerTricks == TRICKS || declarerTricks == 0;
+        var won = declarerPoints >= WINNING_POINTS;
         if (declaration.isSchneiderAnnounced()) {
             won = won && declarerPoints >= SCHNEIDER_POINTS;
         }
         if (declaration.isSchwarzAnnounced()) {
             won = won && declarerTricks == TRICKS;
         }
-        Matadors matadors = Matadors.of(declarerCards, declaration.type());
-        int value = GameValue.of(declaration, matadors.count(), schneider, schwarz);
-        boolean overbid = value < bid;
+        final var matadors = Matadors.of(declarerCards, declaration.type());
+        var value = GameValue.of(declaration, matadors.count(), schneider, schwarz);
+        final var overbid = value < bid;
         if (overbid) {
             won = false;
             value = GameValue.overbidValue(declaration.type(), bid);
@@ -83,10 +85,11 @@ public final class GameResult {
         return new GameResult(declaration, won, overbid, schneider, schwarz, declarerPoints, matadors, value);
     }
 
-    private static GameResult evaluateNull(Declaration declaration, int bid, int declarerPoints, int declarerTricks) {
-        int value = GameValue.nullValue(declaration);
-        boolean overbid = value < bid;
-        boolean won = declarerTricks == 0 && !overbid;
+    private static GameResult evaluateNull(final Declaration declaration, final int bid, final int declarerPoints,
+            final int declarerTricks) {
+        final var value = GameValue.nullValue(declaration);
+        final var overbid = value < bid;
+        final var won = declarerTricks == 0 && !overbid;
         return new GameResult(declaration, won, overbid, false, false, declarerPoints, null, value);
     }
 
@@ -96,7 +99,7 @@ public final class GameResult {
      * @return the declaration
      */
     public Declaration declaration() {
-        return declaration;
+        return this.declaration;
     }
 
     /**
@@ -105,7 +108,7 @@ public final class GameResult {
      * @return {@code true} if won
      */
     public boolean isWon() {
-        return won;
+        return this.won;
     }
 
     /**
@@ -114,7 +117,7 @@ public final class GameResult {
      * @return {@code true} if overbid
      */
     public boolean isOverbid() {
-        return overbid;
+        return this.overbid;
     }
 
     /**
@@ -123,7 +126,7 @@ public final class GameResult {
      * @return {@code true} if Schneider was reached by either side
      */
     public boolean isSchneider() {
-        return schneider;
+        return this.schneider;
     }
 
     /**
@@ -132,7 +135,7 @@ public final class GameResult {
      * @return {@code true} if Schwarz was reached by either side
      */
     public boolean isSchwarz() {
-        return schwarz;
+        return this.schwarz;
     }
 
     /**
@@ -141,7 +144,7 @@ public final class GameResult {
      * @return the points (0 to 120)
      */
     public int declarerPoints() {
-        return declarerPoints;
+        return this.declarerPoints;
     }
 
     /**
@@ -150,7 +153,7 @@ public final class GameResult {
      * @return the matadors; 0 for Null games
      */
     public int matadors() {
-        return matadors;
+        return this.matadors;
     }
 
     /**
@@ -159,7 +162,7 @@ public final class GameResult {
      * @return {@code true} for "mit"; also {@code true} for Null games
      */
     public boolean isWithMatadors() {
-        return withMatadors;
+        return this.withMatadors;
     }
 
     /**
@@ -168,6 +171,6 @@ public final class GameResult {
      * @return the value, always positive
      */
     public int value() {
-        return value;
+        return this.value;
     }
 }

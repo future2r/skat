@@ -27,15 +27,16 @@ Einstellungen
 -------------
 
 Spielstärke und Ton stellt man im Spiel ein: oben rechts auf "Menü"
-klicken, dann "Einstellungen ...". Sie werden im Benutzerprofil
-gespeichert (%APPDATA%\Skat).
+klicken, dann "Einstellungen ...". Sie werden in der Windows-Registrierung
+des Benutzers gespeichert.
 
 
 Entfernen
 ---------
 
 Einfach diesen Ordner löschen, dazu die Verknüpfung auf dem Desktop und
-auf Wunsch den Ordner %APPDATA%\Skat.
+auf Wunsch in der Registrierung den Schlüssel
+HKEY_CURRENT_USER\Software\JavaSoft\Prefs\name\ulbricht\skat.
 
 
 Systemvoraussetzungen

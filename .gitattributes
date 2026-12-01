@@ -1,4 +1,17 @@
-* text=auto
+# Text files are stored with LF; the shell wrapper must stay LF on every platform
+* text=auto eol=lf
+
+# Windows batch files need CRLF
 *.cmd text eol=crlf
 *.bat text eol=crlf
-mvnw text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.jar binary
+*.zip binary
+*.mp4 binary
+*.wav binary

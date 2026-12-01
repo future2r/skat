@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 
 import name.ulbricht.skat.model.Card;
@@ -48,13 +47,13 @@ public final class HandEvaluator {
      * @param type a suit game or Grand
      * @return the strength; about 7 is a solid game
      */
-    public static double strength(Collection<Card> cards, GameType type) {
+    public static double strength(final Collection<Card> cards, final GameType type) {
         double strength = 0;
-        Set<Suit> sideAces = EnumSet.noneOf(Suit.class);
-        for (Card card : cards) {
+        final Set<Suit> sideAces = EnumSet.noneOf(Suit.class);
+        for (final var card : cards) {
             if (CardOrder.isTrump(card, type)) {
                 strength += 1;
-                boolean fullTrump = card.rank() == Rank.ACE || card.rank() == Rank.TEN;
+                final var fullTrump = card.rank() == Rank.ACE || card.rank() == Rank.TEN;
                 if (fullTrump && !card.isUnter()) {
                     strength += FULL_TRUMP_BONUS;
                 }
@@ -63,7 +62,7 @@ public final class HandEvaluator {
                 sideAces.add(card.suit());
             }
         }
-        for (Card card : cards) {
+        for (final var card : cards) {
             if (!CardOrder.isTrump(card, type) && card.rank() == Rank.TEN && sideAces.contains(card.suit())) {
                 strength += TEN_WITH_ACE;
             }
@@ -80,12 +79,12 @@ public final class HandEvaluator {
      * @param cards the cards to rate
      * @return the best suit game
      */
-    public static GameType bestSuitGame(Collection<Card> cards) {
-        GameType best = GameType.ACORNS;
+    public static GameType bestSuitGame(final Collection<Card> cards) {
+        var best = GameType.ACORNS;
         double bestStrength = -1;
-        for (Suit suit : Suit.values()) {
-            GameType type = GameType.suitGame(suit);
-            double strength = strength(cards, type);
+        for (final var suit : Suit.values()) {
+            final var type = GameType.suitGame(suit);
+            final var strength = strength(cards, type);
             if (strength > bestStrength) {
                 best = type;
                 bestStrength = strength;
@@ -101,10 +100,10 @@ public final class HandEvaluator {
      * @param cards the cards to rate
      * @return {@code true} if Null is a reasonable game
      */
-    public static boolean isNullCandidate(Collection<Card> cards) {
-        Set<Suit> held = EnumSet.noneOf(Suit.class);
-        Set<Suit> covered = EnumSet.noneOf(Suit.class);
-        for (Card card : cards) {
+    public static boolean isNullCandidate(final Collection<Card> cards) {
+        final Set<Suit> held = EnumSet.noneOf(Suit.class);
+        final Set<Suit> covered = EnumSet.noneOf(Suit.class);
+        for (final var card : cards) {
             if (card.rank() == Rank.ACE || card.rank() == Rank.KING) {
                 return false;
             }
@@ -124,16 +123,16 @@ public final class HandEvaluator {
      * @param cards the cards to rate
      * @return {@code true} if Null ouvert is safe
      */
-    public static boolean isSafeNull(Collection<Card> cards) {
-        for (Suit suit : Suit.values()) {
-            List<Integer> ranks = new ArrayList<>();
-            for (Card card : cards) {
+    public static boolean isSafeNull(final Collection<Card> cards) {
+        for (final var suit : Suit.values()) {
+            final var ranks = new ArrayList<Integer>();
+            for (final var card : cards) {
                 if (card.suit() == suit) {
                     ranks.add(CardOrder.strength(card, GameType.NULL) - 1);
                 }
             }
             Collections.sort(ranks);
-            for (int i = 0; i < ranks.size(); i++) {
+            for (var i = 0; i < ranks.size(); i++) {
                 if (ranks.get(i) > 2 * i) {
                     return false;
                 }
@@ -149,12 +148,12 @@ public final class HandEvaluator {
      * @param cards the ten cards before the skat
      * @return the hand game, or {@code null} if the skat should be taken
      */
-    public static Declaration handGame(Collection<Card> cards) {
+    public static Declaration handGame(final Collection<Card> cards) {
         if (isSafeNull(cards)) {
             return new Declaration(GameType.NULL, true, false, false, true);
         }
-        int unter = 0;
-        for (Card card : cards) {
+        var unter = 0;
+        for (final var card : cards) {
             if (card.isUnter()) {
                 unter++;
             }
@@ -162,7 +161,7 @@ public final class HandEvaluator {
         if (unter >= GRAND_HAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_HAND_THRESHOLD) {
             return Declaration.hand(GameType.GRAND);
         }
-        GameType suit = bestSuitGame(cards);
+        final var suit = bestSuitGame(cards);
         if (strength(cards, suit) >= SUIT_HAND_THRESHOLD) {
             return Declaration.hand(suit);
         }
@@ -175,9 +174,9 @@ public final class HandEvaluator {
      * @param cards ten or twelve cards
      * @return the preferred game type, or {@code null} if no game is strong enough
      */
-    public static GameType preferredGame(Collection<Card> cards) {
-        int unter = 0;
-        for (Card card : cards) {
+    public static GameType preferredGame(final Collection<Card> cards) {
+        var unter = 0;
+        for (final var card : cards) {
             if (card.isUnter()) {
                 unter++;
             }
@@ -185,7 +184,7 @@ public final class HandEvaluator {
         if (unter >= GRAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_BID_THRESHOLD) {
             return GameType.GRAND;
         }
-        GameType suit = bestSuitGame(cards);
+        final var suit = bestSuitGame(cards);
         if (strength(cards, suit) >= SUIT_BID_THRESHOLD) {
             return suit;
         }
@@ -201,8 +200,8 @@ public final class HandEvaluator {
      * @param cards the ten cards before the skat
      * @return the maximum bid, or 0 to pass at once
      */
-    public static int maxBid(Collection<Card> cards) {
-        GameType type = preferredGame(cards);
+    public static int maxBid(final Collection<Card> cards) {
+        final var type = preferredGame(cards);
         return type == null ? 0 : value(cards, Declaration.of(type));
     }
 
@@ -213,9 +212,9 @@ public final class HandEvaluator {
      * @param cards the ten cards before the skat
      * @return the maximum bid including a hand game, or 0 to pass at once
      */
-    public static int maxBidWithHand(Collection<Card> cards) {
-        int max = maxBid(cards);
-        Declaration hand = handGame(cards);
+    public static int maxBidWithHand(final Collection<Card> cards) {
+        final var max = maxBid(cards);
+        final var hand = handGame(cards);
         return hand == null ? max : Math.max(max, value(cards, hand));
     }
 
@@ -226,7 +225,7 @@ public final class HandEvaluator {
      * @param declaration the game
      * @return the value without Schneider or Schwarz
      */
-    public static int value(Collection<Card> cards, Declaration declaration) {
+    public static int value(final Collection<Card> cards, final Declaration declaration) {
         if (declaration.type() == GameType.NULL) {
             return GameValue.nullValue(declaration);
         }

@@ -1,6 +1,5 @@
 package name.ulbricht.skat.ui;
 
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,38 +68,38 @@ final class CardView extends Pane {
     private final Rectangle frame;
 
     /** Creates the face of a card of the given deck. */
-    CardView(Card card, double width, Texts texts, CardDeck deck) {
+    CardView(final Card card, final double width, final Texts texts, final CardDeck deck) {
         this.card = card;
         this.width = width;
-        double height = width * RATIO;
+        final var height = width * RATIO;
         setPrefSize(width, height);
         setMinSize(width, height);
         setMaxSize(width, height);
 
-        Node design;
+        final Node design;
         if (deck.hasImages()) {
             design = imageView(deck, fileName(card), width);
         } else {
-            Group drawn = new Group(face(card, texts));
+            final var drawn = new Group(face(card, texts));
             drawn.getTransforms().add(new Scale(width / DESIGN_WIDTH, width / DESIGN_WIDTH, 0, 0));
             design = drawn;
         }
-        frame = new Rectangle(width, height);
-        frame.setArcWidth(width / 7);
-        frame.setArcHeight(width / 7);
-        frame.setFill(Color.TRANSPARENT);
-        frame.setStrokeWidth(Math.max(3, width / 17));
-        frame.setStroke(Color.TRANSPARENT);
-        frame.setMouseTransparent(true);
-        getChildren().addAll(design, frame);
+        this.frame = new Rectangle(width, height);
+        this.frame.setArcWidth(width / 7);
+        this.frame.setArcHeight(width / 7);
+        this.frame.setFill(Color.TRANSPARENT);
+        this.frame.setStrokeWidth(Math.max(3, width / 17));
+        this.frame.setStroke(Color.TRANSPARENT);
+        this.frame.setMouseTransparent(true);
+        getChildren().addAll(design, this.frame);
         setEffect(shadow(width));
     }
 
     /** Creates the back of a card of the given deck. */
-    static Pane back(double width, CardDeck deck) {
-        double height = width * RATIO;
+    static Pane back(final double width, final CardDeck deck) {
+        final var height = width * RATIO;
         if (deck.hasImages()) {
-            Pane pane = new Pane(imageView(deck, "back", width));
+            final var pane = new Pane(imageView(deck, "back", width));
             pane.setPrefSize(width, height);
             pane.setMinSize(width, height);
             pane.setMaxSize(width, height);
@@ -108,16 +107,16 @@ final class CardView extends Pane {
             return pane;
         }
         // Dark red with fine diagonal stripes and a cream border, like a classic card back.
-        Rectangle back = new Rectangle(width, height);
+        final var back = new Rectangle(width, height);
         back.setArcWidth(width / 6);
         back.setArcHeight(width / 6);
-        double stripe = Math.max(3, width / 11);
+        final var stripe = Math.max(3, width / 11);
         back.setFill(new LinearGradient(0, 0, stripe, stripe, false, CycleMethod.REPEAT,
                 new Stop(0, Color.web("#7a1f2b")), new Stop(0.5, Color.web("#7a1f2b")),
                 new Stop(0.5, Color.web("#93303c")), new Stop(1, Color.web("#93303c"))));
         back.setStroke(Color.web("#f3ead8"));
         back.setStrokeWidth(Math.max(2, width / 15));
-        Pane pane = new Pane(back);
+        final var pane = new Pane(back);
         pane.setPrefSize(width, height);
         pane.setMinSize(width, height);
         pane.setMaxSize(width, height);
@@ -126,50 +125,50 @@ final class CardView extends Pane {
     }
 
     Card card() {
-        return card;
+        return this.card;
     }
 
     /** A soft shadow below a card, growing with its size, as if it lay on the felt. */
-    private static DropShadow shadow(double width) {
+    private static DropShadow shadow(final double width) {
         return new DropShadow(Math.max(4, width / 9), 0, width / 30, Color.rgb(0, 0, 0, 0.5));
     }
 
     /** The image file of a card without extension, e.g. "hearts-ober". */
-    static String fileName(Card card) {
+    static String fileName(final Card card) {
         return card.suit().name().toLowerCase(Locale.ROOT) + "-" + card.rank().name().toLowerCase(Locale.ROOT);
     }
 
     /** Tells whether the image file of a card or of the back ("back") exists in a deck. */
-    static boolean hasImage(CardDeck deck, String name) {
+    static boolean hasImage(final CardDeck deck, final String name) {
         return CardView.class.getResource(imagePath(deck, name)) != null;
     }
 
-    private static String imagePath(CardDeck deck, String name) {
+    private static String imagePath(final CardDeck deck, final String name) {
         return "decks/" + deck.folder() + "/" + name + ".png";
     }
 
-    private static ImageView imageView(CardDeck deck, String name, double width) {
-        ImageView view = new ImageView(image(deck, name, width));
+    private static ImageView imageView(final CardDeck deck, final String name, final double width) {
+        final var view = new ImageView(image(deck, name, width));
         view.setFitWidth(width);
         view.setFitHeight(width * RATIO);
         view.setSmooth(true);
         return view;
     }
 
-    private static Image image(CardDeck deck, String name, double width) {
-        int decodedWidth = (int) Math.ceil(width * SHARPNESS);
-        String key = deck.name() + "/" + name + "@" + decodedWidth;
-        Image cached = IMAGES.get(key);
+    private static Image image(final CardDeck deck, final String name, final double width) {
+        final var decodedWidth = (int) Math.ceil(width * SHARPNESS);
+        final var key = deck.name() + "/" + name + "@" + decodedWidth;
+        final var cached = IMAGES.get(key);
         if (cached != null) {
             return cached;
         }
         // Images of another deck are no longer needed once the player has switched.
         IMAGES.keySet().removeIf(other -> !other.startsWith(deck.name() + "/"));
-        URL url = CardView.class.getResource(imagePath(deck, name));
+        final var url = CardView.class.getResource(imagePath(deck, name));
         if (url == null) {
             throw new IllegalStateException("Missing card image " + imagePath(deck, name));
         }
-        Image image = new Image(url.toExternalForm(), decodedWidth, decodedWidth * RATIO, false, true);
+        final var image = new Image(url.toExternalForm(), decodedWidth, decodedWidth * RATIO, false, true);
         IMAGES.put(key, image);
         return image;
     }
@@ -178,42 +177,42 @@ final class CardView extends Pane {
      * Shows the card as normal, playable (raised, yellow frame), dimmed, selected (raised, blue frame)
      * or as the tip (raised highest, glowing green frame).
      */
-    void setState(State state) {
-        double unit = width / 86;
+    void setState(final State state) {
+        final var unit = this.width / 86;
         switch (state) {
             case TIP:
                 setTranslateY(-24 * unit);
-                frame.setStroke(Color.web("#1fa83c"));
+                this.frame.setStroke(Color.web("#1fa83c"));
                 setEffect(new DropShadow(18 * unit, Color.web("#7dff8f")));
                 break;
             case PLAYABLE:
                 setTranslateY(-18 * unit);
-                frame.setStroke(Color.web("#ffc400"));
-                setEffect(shadow(width));
+                this.frame.setStroke(Color.web("#ffc400"));
+                setEffect(shadow(this.width));
                 break;
             case SELECTED:
                 setTranslateY(-26 * unit);
-                frame.setStroke(Color.web("#2f7de1"));
-                setEffect(shadow(width));
+                this.frame.setStroke(Color.web("#2f7de1"));
+                setEffect(shadow(this.width));
                 break;
             case DIMMED:
                 setTranslateY(0);
-                frame.setStroke(Color.TRANSPARENT);
+                this.frame.setStroke(Color.TRANSPARENT);
                 setEffect(new ColorAdjust(0, -0.4, -0.45, 0));
                 break;
             default:
                 setTranslateY(0);
-                frame.setStroke(Color.TRANSPARENT);
-                setEffect(shadow(width));
+                this.frame.setStroke(Color.TRANSPARENT);
+                setEffect(shadow(this.width));
                 break;
         }
     }
 
-    private static List<Node> face(Card card, Texts texts) {
-        Suit suit = card.suit();
-        Color color = SuitSymbol.textColor(suit);
-        List<Node> nodes = new ArrayList<>();
-        Rectangle background = new Rectangle(1, 1, DESIGN_WIDTH - 2, DESIGN_HEIGHT - 2);
+    private static List<Node> face(final Card card, final Texts texts) {
+        final var suit = card.suit();
+        final var color = SuitSymbol.textColor(suit);
+        final var nodes = new ArrayList<Node>();
+        final var background = new Rectangle(1, 1, DESIGN_WIDTH - 2, DESIGN_HEIGHT - 2);
         background.setArcWidth(28);
         background.setArcHeight(28);
         background.setFill(Color.WHITE);
@@ -221,28 +220,28 @@ final class CardView extends Pane {
         background.setStrokeWidth(2);
         nodes.add(background);
 
-        Rank rank = card.rank();
+        final var rank = card.rank();
         if (rank == Rank.ACE) {
             nodes.add(SuitSymbol.create(suit, 55, 50, 90));
             nodes.add(SuitSymbol.create(suit, 55, 160, 90));
         } else if (rank == Rank.KING || rank == Rank.OBER || rank == Rank.UNTER) {
             nodes.add(courtPanel(card, color));
         } else {
-            for (double[] pip : pips(rank)) {
+            for (final var pip : pips(rank)) {
                 nodes.add(SuitSymbol.create(suit, pip[0], pip[1], 34));
             }
         }
 
-        String label = texts.rankShort(rank);
+        final var label = texts.rankShort(rank);
         nodes.add(cornerIndex(label, suit, color));
-        Group bottom = cornerIndex(label, suit, color);
+        final var bottom = cornerIndex(label, suit, color);
         bottom.getTransforms().add(new Rotate(180, DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2));
         nodes.add(bottom);
         return nodes;
     }
 
-    private static Group cornerIndex(String label, Suit suit, Color color) {
-        Text text = new Text(label);
+    private static Group cornerIndex(final String label, final Suit suit, final Color color) {
+        final var text = new Text(label);
         text.setFont(Font.font("Arial", FontWeight.BOLD, label.length() > 1 ? 31 : 38));
         text.setFill(color);
         text.setX(23 - text.getLayoutBounds().getWidth() / 2);
@@ -250,7 +249,7 @@ final class CardView extends Pane {
         return new Group(text, SuitSymbol.create(suit, 9, 50, 28));
     }
 
-    private static double[][] pips(Rank rank) {
+    private static double[][] pips(final Rank rank) {
         switch (rank) {
             case SEVEN:
                 return PIPS_7;
@@ -263,69 +262,69 @@ final class CardView extends Pane {
         }
     }
 
-    private static Group courtPanel(Card card, Color color) {
-        Rectangle panel = new Rectangle(44, 34, 112, 232);
+    private static Group courtPanel(final Card card, final Color color) {
+        final var panel = new Rectangle(44, 34, 112, 232);
         panel.setArcWidth(12);
         panel.setArcHeight(12);
         panel.setFill(Color.web("#faf6ec"));
         panel.setStroke(color);
         panel.setStrokeWidth(2.5);
 
-        Group upper = figure(card);
-        Group lower = figure(card);
+        final var upper = figure(card);
+        final var lower = figure(card);
         lower.getTransforms().add(new Rotate(180, DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2));
-        Group figures = new Group(upper, lower);
-        Rectangle clip = new Rectangle(46, 36, 108, 228);
+        final var figures = new Group(upper, lower);
+        final var clip = new Rectangle(46, 36, 108, 228);
         clip.setArcWidth(10);
         clip.setArcHeight(10);
         figures.setClip(clip);
 
-        Line divider = new Line(44, 150, 156, 150);
+        final var divider = new Line(44, 150, 156, 150);
         divider.setStroke(color);
         divider.setStrokeWidth(2);
         return new Group(panel, figures, divider);
     }
 
     /** One half of a court card: bust with suit-coloured clothes, headgear by rank, and the suit symbol. */
-    private static Group figure(Card card) {
-        Color ink = Color.web("#222222");
-        SVGPath body = svg("M58 150 Q58 108 100 104 Q142 108 142 150 Z", SuitSymbol.bodyColor(card.suit()), ink, 2);
-        SVGPath collar = svg("M88 105 L100 124 L112 105 Z", Color.WHITE, ink, 1.5);
-        Circle head = new Circle(100, 86, 17, Color.web("#f2d0a9"));
+    private static Group figure(final Card card) {
+        final var ink = Color.web("#222222");
+        final var body = svg("M58 150 Q58 108 100 104 Q142 108 142 150 Z", SuitSymbol.bodyColor(card.suit()), ink, 2);
+        final var collar = svg("M88 105 L100 124 L112 105 Z", Color.WHITE, ink, 1.5);
+        final var head = new Circle(100, 86, 17, Color.web("#f2d0a9"));
         head.setStroke(ink);
         head.setStrokeWidth(2);
-        Circle leftEye = new Circle(94, 84, 2, ink);
-        Circle rightEye = new Circle(106, 84, 2, ink);
-        SVGPath mouth = svg("M94 93 q6 4 12 0", Color.TRANSPARENT, ink, 1.5);
-        double pipY = card.rank() == Rank.UNTER ? 104 : 44;
+        final var leftEye = new Circle(94, 84, 2, ink);
+        final var rightEye = new Circle(106, 84, 2, ink);
+        final var mouth = svg("M94 93 q6 4 12 0", Color.TRANSPARENT, ink, 1.5);
+        final double pipY = card.rank() == Rank.UNTER ? 104 : 44;
         return new Group(body, collar, head, leftEye, rightEye, mouth, headgear(card.rank()),
                 SuitSymbol.create(card.suit(), 44, pipY, 30));
     }
 
-    private static Node headgear(Rank rank) {
+    private static Node headgear(final Rank rank) {
         if (rank == Rank.KING) {
             return svg("M80 70 L80 52 L90 62 L100 48 L110 62 L120 52 L120 70 Z", Color.web("#f0b323"),
                     Color.web("#8a5a00"), 2);
         }
-        Color dark = Color.web("#333333");
+        final var dark = Color.web("#333333");
         if (rank == Rank.OBER) {
-            Rectangle crown = new Rectangle(84, 50, 32, 16);
+            final var crown = new Rectangle(84, 50, 32, 16);
             crown.setArcWidth(6);
             crown.setArcHeight(6);
             crown.setFill(dark);
-            Rectangle brim = new Rectangle(76, 64, 48, 5);
+            final var brim = new Rectangle(76, 64, 48, 5);
             brim.setFill(dark);
-            SVGPath feather = svg("M114 52 q16 -14 22 4", Color.TRANSPARENT, Color.web("#c8102e"), 4);
+            final var feather = svg("M114 52 q16 -14 22 4", Color.TRANSPARENT, Color.web("#c8102e"), 4);
             return new Group(crown, brim, feather);
         }
-        Ellipse cap = new Ellipse(100, 66, 24, 8);
+        final var cap = new Ellipse(100, 66, 24, 8);
         cap.setFill(dark);
-        Circle bobble = new Circle(100, 60, 5, Color.web("#c8102e"));
+        final var bobble = new Circle(100, 60, 5, Color.web("#c8102e"));
         return new Group(cap, bobble);
     }
 
-    private static SVGPath svg(String content, Color fill, Color stroke, double strokeWidth) {
-        SVGPath path = new SVGPath();
+    private static SVGPath svg(final String content, final Color fill, final Color stroke, final double strokeWidth) {
+        final var path = new SVGPath();
         path.setContent(content);
         path.setFill(fill);
         path.setStroke(stroke);

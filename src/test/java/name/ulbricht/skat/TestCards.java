@@ -17,19 +17,19 @@ public final class TestCards {
     private TestCards() {
     }
 
-    public static Card card(String code) {
+    public static Card card(final String code) {
         return Card.of(suit(code.charAt(0)), rank(code.substring(1)));
     }
 
-    public static List<Card> cards(String codes) {
-        List<Card> result = new ArrayList<>();
-        for (String code : codes.trim().split("\\s+")) {
+    public static List<Card> cards(final String codes) {
+        final var result = new ArrayList<Card>();
+        for (final var code : codes.trim().split("\\s+")) {
             result.add(card(code));
         }
         return result;
     }
 
-    private static Suit suit(char letter) {
+    private static Suit suit(final char letter) {
         switch (letter) {
             case 'a':
                 return Suit.ACORNS;
@@ -44,7 +44,7 @@ public final class TestCards {
         }
     }
 
-    private static Rank rank(String code) {
+    private static Rank rank(final String code) {
         switch (code) {
             case "A":
                 return Rank.ACE;

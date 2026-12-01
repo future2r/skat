@@ -1,7 +1,5 @@
 package name.ulbricht.skat.engine;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import name.ulbricht.skat.model.Card;
@@ -16,8 +14,8 @@ public final class CompletedTrick {
     private final Seat leader;
     private final Seat winner;
 
-    CompletedTrick(List<Card> cards, Seat leader, Seat winner) {
-        this.cards = Collections.unmodifiableList(new ArrayList<>(cards));
+    CompletedTrick(final List<Card> cards, final Seat leader, final Seat winner) {
+        this.cards = List.copyOf(cards);
         this.leader = leader;
         this.winner = winner;
     }
@@ -28,7 +26,7 @@ public final class CompletedTrick {
      * @return an unmodifiable list of three cards
      */
     public List<Card> cards() {
-        return cards;
+        return this.cards;
     }
 
     /**
@@ -37,7 +35,7 @@ public final class CompletedTrick {
      * @return the leader
      */
     public Seat leader() {
-        return leader;
+        return this.leader;
     }
 
     /**
@@ -46,7 +44,7 @@ public final class CompletedTrick {
      * @return the winner
      */
     public Seat winner() {
-        return winner;
+        return this.winner;
     }
 
     /**
@@ -55,8 +53,8 @@ public final class CompletedTrick {
      * @param index the position in playing order
      * @return the seat
      */
-    public Seat playerOf(int index) {
-        return leader.after(index);
+    public Seat playerOf(final int index) {
+        return this.leader.after(index);
     }
 
     /**
@@ -65,6 +63,6 @@ public final class CompletedTrick {
      * @return the points
      */
     public int points() {
-        return Card.totalPoints(cards);
+        return Card.totalPoints(this.cards);
     }
 }

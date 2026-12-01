@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import name.ulbricht.skat.engine.CompletedTrick;
 import name.ulbricht.skat.engine.PlayerView;
 import name.ulbricht.skat.model.Card;
 import name.ulbricht.skat.model.GameType;
@@ -27,45 +26,45 @@ final class CardMemory {
     private final Map<Seat, Set<Suit>> suitVoids = new EnumMap<>(Seat.class);
     private final Set<Seat> trumpVoids = EnumSet.noneOf(Seat.class);
 
-    private CardMemory(GameType type) {
+    private CardMemory(final GameType type) {
         this.type = type;
-        for (Seat seat : Seat.values()) {
-            suitVoids.put(seat, EnumSet.noneOf(Suit.class));
+        for (final var seat : Seat.values()) {
+            this.suitVoids.put(seat, EnumSet.noneOf(Suit.class));
         }
     }
 
     /** Remembers everything the player of the view has seen so far. */
-    static CardMemory of(PlayerView view) {
-        CardMemory memory = new CardMemory(view.declaration().type());
-        Set<Card> seen = new HashSet<>(view.hand());
+    static CardMemory of(final PlayerView view) {
+        final var memory = new CardMemory(view.declaration().type());
+        final var seen = new HashSet<Card>(view.hand());
         seen.addAll(view.playedCards());
         seen.addAll(view.knownSkat());
         seen.addAll(view.openHand());
-        for (Card card : Card.all()) {
+        for (final var card : Card.all()) {
             if (!seen.contains(card)) {
                 memory.unseen.add(card);
             }
         }
-        for (CompletedTrick trick : view.tricks()) {
+        for (final var trick : view.tricks()) {
             memory.noteVoids(trick.cards(), trick.leader());
         }
         memory.noteVoids(view.currentTrick(), view.trickLeader());
         return memory;
     }
 
-    private void noteVoids(List<Card> trick, Seat leader) {
+    private void noteVoids(final List<Card> trick, final Seat leader) {
         if (trick.isEmpty()) {
             return;
         }
-        Card lead = trick.get(0);
-        Seat seat = leader;
-        for (int i = 1; i < trick.size(); i++) {
+        final var lead = trick.get(0);
+        var seat = leader;
+        for (var i = 1; i < trick.size(); i++) {
             seat = seat.next();
-            if (!CardOrder.follows(lead, trick.get(i), type)) {
-                if (CardOrder.isTrump(lead, type)) {
-                    trumpVoids.add(seat);
+            if (!CardOrder.follows(lead, trick.get(i), this.type)) {
+                if (CardOrder.isTrump(lead, this.type)) {
+                    this.trumpVoids.add(seat);
                 } else {
-                    suitVoids.get(seat).add(lead.suit());
+                    this.suitVoids.get(seat).add(lead.suit());
                 }
             }
         }
@@ -73,20 +72,20 @@ final class CardMemory {
 
     /** The cards this player has not seen: in the other hands or in an unknown skat. */
     List<Card> unseen() {
-        return unseen;
+        return this.unseen;
     }
 
     /** Tells whether a seat has shown that it holds no card of the group of {@code card}. */
-    boolean isVoid(Seat seat, Card card) {
-        if (CardOrder.isTrump(card, type)) {
-            return trumpVoids.contains(seat);
+    boolean isVoid(final Seat seat, final Card card) {
+        if (CardOrder.isTrump(card, this.type)) {
+            return this.trumpVoids.contains(seat);
         }
-        return suitVoids.get(seat).contains(card.suit());
+        return this.suitVoids.get(seat).contains(card.suit());
     }
 
     /** Tells whether a seat has shown that it holds no trump. */
-    boolean isTrumpVoid(Seat seat) {
-        return trumpVoids.contains(seat);
+    boolean isTrumpVoid(final Seat seat) {
+        return this.trumpVoids.contains(seat);
     }
 
     /**
@@ -94,13 +93,13 @@ final class CardMemory {
      * not every opponent has shown to have none. In a hand game unseen trumps may also lie in the
      * skat, so only the opponents' voids settle it.
      */
-    boolean opponentMayHoldTrump(Seat player, Seat declarer) {
+    boolean opponentMayHoldTrump(final Seat player, final Seat declarer) {
         if (unseenTrumps() == 0) {
             return false;
         }
-        for (Seat seat : Seat.values()) {
-            boolean opponent = player == declarer ? seat != player : seat == declarer;
-            if (opponent && !trumpVoids.contains(seat)) {
+        for (final var seat : Seat.values()) {
+            final var opponent = player == declarer ? seat != player : seat == declarer;
+            if (opponent && !this.trumpVoids.contains(seat)) {
                 return true;
             }
         }
@@ -109,20 +108,9 @@ final class CardMemory {
 
     /** Counts the unseen trumps. */
     int unseenTrumps() {
-        int count = 0;
-        for (Card card : unseen) {
-            if (CardOrder.isTrump(card, type)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /** Counts the unseen cards of the group (trump or plain suit) of {@code card}. */
-    int unseenOfGroup(Card card) {
-        int count = 0;
-        for (Card other : unseen) {
-            if (CardOrder.follows(card, other, type)) {
+        var count = 0;
+        for (final var card : this.unseen) {
+            if (CardOrder.isTrump(card, this.type)) {
                 count++;
             }
         }
@@ -130,9 +118,9 @@ final class CardMemory {
     }
 
     /** Tells whether no unseen card of the same group beats {@code card}. */
-    boolean isHighest(Card card) {
-        for (Card other : unseen) {
-            if (CardOrder.follows(card, other, type) && CardOrder.beats(other, card, type)) {
+    boolean isHighest(final Card card) {
+        for (final var other : this.unseen) {
+            if (CardOrder.follows(card, other, this.type) && CardOrder.beats(other, card, this.type)) {
                 return false;
             }
         }

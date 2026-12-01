@@ -20,7 +20,7 @@ public final class SoundPlayer {
     private final Map<Sound, Clip> clips = new EnumMap<>(Sound.class);
     private boolean broken;
 
-    private SoundPlayer(ExecutorService worker) {
+    private SoundPlayer(final ExecutorService worker) {
         this.worker = worker;
     }
 
@@ -31,7 +31,7 @@ public final class SoundPlayer {
      */
     public static SoundPlayer create() {
         return new SoundPlayer(Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "sound");
+            final var thread = new Thread(runnable, "sound");
             thread.setDaemon(true);
             return thread;
         }));
@@ -51,36 +51,37 @@ public final class SoundPlayer {
      *
      * @param sound the sound
      */
-    public void play(Sound sound) {
-        if (worker != null) {
-            worker.execute(() -> playNow(sound));
+    public void play(final Sound sound) {
+        if (this.worker != null) {
+            this.worker.execute(() -> playNow(sound));
         }
     }
 
     /** Runs on the sound thread only. */
-    private void playNow(Sound sound) {
-        if (broken) {
+    private void playNow(final Sound sound) {
+        if (this.broken) {
             return;
         }
         try {
-            Clip clip = clips.get(sound);
+            var clip = this.clips.get(sound);
             if (clip == null) {
                 clip = open(sound);
-                clips.put(sound, clip);
+                this.clips.put(sound, clip);
             }
             clip.stop();
             clip.setFramePosition(0);
             clip.start();
-        } catch (LineUnavailableException | IllegalArgumentException | IllegalStateException | SecurityException e) {
+        } catch (final LineUnavailableException | IllegalArgumentException | IllegalStateException
+                | SecurityException e) {
             // No usable sound device: stay silent from now on instead of trying again and again.
-            broken = true;
+            this.broken = true;
         }
     }
 
-    private static Clip open(Sound sound) throws LineUnavailableException {
-        AudioFormat format = new AudioFormat(SoundSynth.SAMPLE_RATE, 16, 1, true, false);
-        byte[] data = SoundSynth.pcm(sound);
-        Clip clip = AudioSystem.getClip();
+    private static Clip open(final Sound sound) throws LineUnavailableException {
+        final var format = new AudioFormat(SoundSynth.SAMPLE_RATE, 16, 1, true, false);
+        final var data = SoundSynth.pcm(sound);
+        final var clip = AudioSystem.getClip();
         clip.open(format, data, 0, data.length);
         return clip;
     }

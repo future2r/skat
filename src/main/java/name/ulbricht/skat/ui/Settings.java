@@ -1,50 +1,41 @@
 package name.ulbricht.skat.ui;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Properties;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.prefs.BackingStoreException;
+import java.util.prefs.Preferences;
 
 import name.ulbricht.skat.ai.Strength;
 
 /**
- * The player's settings, kept in a small properties file in the user profile so they survive a
- * restart. If the file cannot be read or written, the defaults are used and nothing is saved.
+ * The player's settings, kept with {@link Preferences} (on Windows in the registry of the current
+ * user) so they survive a restart. If they cannot be written, the choices only last until the
+ * program ends.
  */
 final class Settings {
+
+    /** The preferences node of the current user. */
+    static final String NODE = "name/ulbricht/skat";
 
     private static final String SOUND = "sound";
     private static final String STRENGTH = "strength";
     private static final String DECK = "deck";
 
-    private final Path file;
-    private final Properties values = new Properties();
+    private final Preferences node;
+    private final Map<String, String> memory = new HashMap<>();
 
-    private Settings(Path file) {
-        this.file = file;
-        if (file != null && Files.isRegularFile(file)) {
-            try (InputStream in = Files.newInputStream(file)) {
-                values.load(in);
-            } catch (IOException e) {
-                values.clear();
-            }
-        }
+    /**
+     * Creates settings stored in {@code node}.
+     *
+     * @param node the preferences node, or {@code null} for settings that live only in memory
+     */
+    Settings(final Preferences node) {
+        this.node = node;
     }
 
-    /** Settings stored in {@code file}. */
-    static Settings stored(Path file) {
-        return new Settings(file);
-    }
-
-    /** Settings of the current Windows user: {@code %APPDATA%\Skat}, else {@code ~/.skat}. */
+    /** Settings of the current user, in the preferences node {@value #NODE}. */
     static Settings forUser() {
-        String appData = System.getenv("APPDATA");
-        Path folder = appData != null ? Paths.get(appData, "Skat")
-                : Paths.get(System.getProperty("user.home"), ".skat");
-        return new Settings(folder.resolve("settings.properties"));
+        return new Settings(Preferences.userRoot().node(NODE));
     }
 
     /** Settings that live only in memory, e.g. for screenshots. */
@@ -53,18 +44,17 @@ final class Settings {
     }
 
     boolean isSoundOn() {
-        return Boolean.parseBoolean(values.getProperty(SOUND, "true"));
+        return Boolean.parseBoolean(get(SOUND, "true"));
     }
 
-    void setSoundOn(boolean on) {
-        values.setProperty(SOUND, String.valueOf(on));
-        save();
+    void setSoundOn(final boolean on) {
+        put(SOUND, String.valueOf(on));
     }
 
     /** The computer players' strength; "Normal" unless chosen otherwise. */
     Strength strength() {
-        String name = values.getProperty(STRENGTH, Strength.NORMAL.name());
-        for (Strength strength : Strength.values()) {
+        final var name = get(STRENGTH, Strength.NORMAL.name());
+        for (final var strength : Strength.values()) {
             if (strength.name().equals(name)) {
                 return strength;
             }
@@ -72,15 +62,14 @@ final class Settings {
         return Strength.NORMAL;
     }
 
-    void setStrength(Strength strength) {
-        values.setProperty(STRENGTH, strength.name());
-        save();
+    void setStrength(final Strength strength) {
+        put(STRENGTH, strength.name());
     }
 
     /** The card deck; the Altenburg deck unless chosen otherwise. */
     CardDeck deck() {
-        String name = values.getProperty(DECK, CardDeck.ALTENBURG.name());
-        for (CardDeck deck : CardDeck.values()) {
+        final var name = get(DECK, CardDeck.ALTENBURG.name());
+        for (final var deck : CardDeck.values()) {
             if (deck.name().equals(name)) {
                 return deck;
             }
@@ -88,27 +77,33 @@ final class Settings {
         return CardDeck.ALTENBURG;
     }
 
-    void setDeck(CardDeck deck) {
-        values.setProperty(DECK, deck.name());
-        save();
+    void setDeck(final CardDeck deck) {
+        put(DECK, deck.name());
     }
 
-    /** Writes the settings; returns {@code false} if that was not possible. */
+    /** Writes the settings to the backing store; returns {@code false} if that was not possible. */
     boolean save() {
-        if (file == null) {
+        if (this.node == null) {
             return false;
         }
         try {
-            Path folder = file.toAbsolutePath().getParent();
-            if (folder != null) {
-                Files.createDirectories(folder);
-            }
-            try (OutputStream out = Files.newOutputStream(file)) {
-                values.store(out, "Skat");
-            }
+            this.node.flush();
             return true;
-        } catch (IOException e) {
+        } catch (final BackingStoreException e) {
             return false;
+        }
+    }
+
+    private String get(final String key, final String defaultValue) {
+        return this.node != null ? this.node.get(key, defaultValue) : this.memory.getOrDefault(key, defaultValue);
+    }
+
+    private void put(final String key, final String value) {
+        if (this.node == null) {
+            this.memory.put(key, value);
+        } else {
+            this.node.put(key, value);
+            save();
         }
     }
 }

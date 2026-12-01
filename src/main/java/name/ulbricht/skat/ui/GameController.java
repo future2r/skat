@@ -1,8 +1,6 @@
 package name.ulbricht.skat.ui;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +29,6 @@ import name.ulbricht.skat.ai.ComputerPlayer;
 import name.ulbricht.skat.ai.HandEvaluator;
 import name.ulbricht.skat.ai.SimplePlayer;
 import name.ulbricht.skat.ai.Strength;
-import name.ulbricht.skat.engine.CompletedTrick;
 import name.ulbricht.skat.engine.Game;
 import name.ulbricht.skat.engine.Phase;
 import name.ulbricht.skat.engine.PlayerView;
@@ -69,7 +66,7 @@ final class GameController {
     private static final int TOTAL_POINTS = 120;
 
     private final Texts texts = new Texts();
-    private final Describe describe = new Describe(texts);
+    private final Describe describe = new Describe(this.texts);
     private final TableScreen screen = new TableScreen();
     private final Session session;
     private final Settings settings;
@@ -101,20 +98,20 @@ final class GameController {
     private Node overlay;
     private Pos overlayPosition = Pos.CENTER;
 
-    GameController(long seed, Settings settings, SoundPlayer sounds) {
-        session = new Session(seed, PlayerId.RIGHT);
-        seeds = new Random(seed);
+    GameController(final long seed, final Settings settings, final SoundPlayer sounds) {
+        this.session = new Session(seed, PlayerId.RIGHT);
+        this.seeds = new Random(seed);
         this.settings = settings;
         this.sounds = sounds;
-        computer = settings.strength().create(seed);
-        rules = new RulesView(texts, closeButton());
+        this.computer = settings.strength().create(seed);
+        this.rules = new RulesView(this.texts, closeButton());
         useDeck(settings.deck());
-        computerTimer.setOnFinished(event -> computerStep());
-        collectTimer.setOnFinished(event -> onCollect());
+        this.computerTimer.setOnFinished(event -> computerStep());
+        this.collectTimer.setOnFinished(event -> onCollect());
     }
 
     Parent node() {
-        return screen.node();
+        return this.screen.node();
     }
 
     /** Deals the first game. */
@@ -123,40 +120,40 @@ final class GameController {
     }
 
     /** Switches the card animations on or off; off is used for screenshots. */
-    void setAnimated(boolean animated) {
+    void setAnimated(final boolean animated) {
         this.animated = animated;
     }
 
     Game game() {
-        return session.game();
+        return this.session.game();
     }
 
     Seat humanSeat() {
-        return session.seatOf(PlayerId.HUMAN);
+        return this.session.seatOf(PlayerId.HUMAN);
     }
 
     /** Tells whether a computer player has to act next. */
     boolean isComputerTurn() {
-        Seat acting = game().actingSeat();
-        return acting != null && session.playerAt(acting) != PlayerId.HUMAN;
+        final var acting = game().actingSeat();
+        return acting != null && this.session.playerAt(acting) != PlayerId.HUMAN;
     }
 
     // ----------------------------------------------------------------------------------------
     // Flow
 
     private void newGame() {
-        if (session.isGameRunning()) {
-            session.abandonGame();
+        if (this.session.isGameRunning()) {
+            this.session.abandonGame();
         }
-        overlay = null;
-        tip = null;
-        resultSounded = false;
-        session.startGame();
-        bubbles.clear();
-        discardSelection.clear();
-        lastSayer = null;
-        announcements.reset();
-        showAnnouncements = false;
+        this.overlay = null;
+        this.tip = null;
+        this.resultSounded = false;
+        this.session.startGame();
+        this.bubbles.clear();
+        this.discardSelection.clear();
+        this.lastSayer = null;
+        this.announcements.reset();
+        this.showAnnouncements = false;
         refresh();
     }
 
@@ -165,17 +162,17 @@ final class GameController {
         if (!isComputerTurn()) {
             return;
         }
-        tip = null;
-        Game game = game();
-        Seat acting = game.actingSeat();
+        this.tip = null;
+        final var game = game();
+        final var acting = game.actingSeat();
         if (game.phase() == Phase.BIDDING) {
-            applyBid(acting, computer.acceptBid(new PlayerView(game, acting)));
+            applyBid(acting, this.computer.acceptBid(new PlayerView(game, acting)));
         } else {
             if (game.phase() == Phase.PLAYING) {
-                justPlayed = session.playerAt(acting);
+                this.justPlayed = this.session.playerAt(acting);
                 sound(Sound.CARD);
             }
-            ComputerMove.perform(game, computer);
+            ComputerMove.perform(game, this.computer);
         }
         if (game.actingSeat() == humanSeat()) {
             sound(Sound.TURN);
@@ -183,30 +180,30 @@ final class GameController {
         refresh();
     }
 
-    private void applyBid(Seat seat, boolean accept) {
-        tip = null;
-        Game game = game();
-        PlayerId player = session.playerAt(seat);
+    private void applyBid(final Seat seat, final boolean accept) {
+        this.tip = null;
+        final var game = game();
+        final var player = this.session.playerAt(seat);
         if (accept) {
             if (game.isAskingToSay()) {
-                bubbles.put(player, String.valueOf(game.pendingBidValue()));
-                lastSayer = player;
+                this.bubbles.put(player, String.valueOf(game.pendingBidValue()));
+                this.lastSayer = player;
             } else {
-                bubbles.put(player, texts.get("bid.bubble.yes"));
+                this.bubbles.put(player, this.texts.get("bid.bubble.yes"));
             }
             game.acceptBid();
         } else {
-            bubbles.put(player, texts.get("bid.bubble.pass"));
+            this.bubbles.put(player, this.texts.get("bid.bubble.pass"));
             game.passBid();
         }
     }
 
     private void refresh() {
-        computerTimer.stop();
-        collectTimer.stop();
-        Game game = game();
-        if (game.phase() == Phase.FINISHED && !resultSounded) {
-            resultSounded = true;
+        this.computerTimer.stop();
+        this.collectTimer.stop();
+        final var game = game();
+        if (game.phase() == Phase.FINISHED && !this.resultSounded) {
+            this.resultSounded = true;
             sound(humanWon(game) ? Sound.WON : Sound.LOST);
         }
         renderTopBar(game);
@@ -214,20 +211,20 @@ final class GameController {
         renderCenter(game);
         renderHand(game);
         renderPanelAndHint(game);
-        screen.setOverlay(overlay, overlayPosition);
-        if (overlay == null && isComputerTurn()) {
-            computerTimer.setDuration(delay(game));
-            computerTimer.playFromStart();
+        this.screen.setOverlay(this.overlay, this.overlayPosition);
+        if (this.overlay == null && isComputerTurn()) {
+            this.computerTimer.setDuration(delay(game));
+            this.computerTimer.playFromStart();
         }
-        if (overlay == null && game.phase() == Phase.TRICK_COMPLETE && !collecting) {
+        if (this.overlay == null && game.phase() == Phase.TRICK_COMPLETE && !this.collecting) {
             // The complete trick stays a moment so it can be looked at, longer if the own card may still
             // be taken back; then it is collected without a click.
-            collectTimer.setDuration(game.canTakeBack(humanSeat()) ? TAKE_BACK_DELAY : TRICK_DELAY);
-            collectTimer.playFromStart();
+            this.collectTimer.setDuration(game.canTakeBack(humanSeat()) ? TAKE_BACK_DELAY : TRICK_DELAY);
+            this.collectTimer.playFromStart();
         }
     }
 
-    private Duration delay(Game game) {
+    private Duration delay(final Game game) {
         switch (game.phase()) {
             case BIDDING:
                 return BID_DELAY;
@@ -242,49 +239,49 @@ final class GameController {
     // ----------------------------------------------------------------------------------------
     // Player actions
 
-    void onBid(boolean accept) {
+    void onBid(final boolean accept) {
         applyBid(humanSeat(), accept);
         refresh();
     }
 
     void onTakeSkat() {
-        tip = null;
+        this.tip = null;
         game().takeSkat();
         refresh();
     }
 
     void onPlayHand() {
-        tip = null;
+        this.tip = null;
         game().playHand();
         refresh();
     }
 
     void onDiscard() {
-        tip = null;
-        game().discard(discardSelection.get(0), discardSelection.get(1));
-        discardSelection.clear();
+        this.tip = null;
+        game().discard(this.discardSelection.get(0), this.discardSelection.get(1));
+        this.discardSelection.clear();
         refresh();
     }
 
-    void onDeclare(Declaration declaration) {
-        tip = null;
+    void onDeclare(final Declaration declaration) {
+        this.tip = null;
         game().declare(declaration);
         refresh();
     }
 
-    void onCard(Card card) {
-        tip = null;
-        Game game = game();
+    void onCard(final Card card) {
+        this.tip = null;
+        final var game = game();
         if (game.phase() == Phase.PLAYING && game.actingSeat() == humanSeat()) {
-            justPlayed = PlayerId.HUMAN;
+            this.justPlayed = PlayerId.HUMAN;
             sound(Sound.CARD);
             game.play(card);
         } else if (game.phase() == Phase.DISCARD && game.declarer() == humanSeat()) {
-            if (!discardSelection.remove(card)) {
-                if (discardSelection.size() == 2) {
-                    discardSelection.remove(0);
+            if (!this.discardSelection.remove(card)) {
+                if (this.discardSelection.size() == 2) {
+                    this.discardSelection.remove(0);
                 }
-                discardSelection.add(card);
+                this.discardSelection.add(card);
             }
         }
         refresh();
@@ -292,24 +289,24 @@ final class GameController {
 
     /** Collects the complete trick; called by the timer after a short look at the trick. */
     void onCollect() {
-        Game game = game();
-        if (collecting || game.phase() != Phase.TRICK_COMPLETE) {
+        final var game = game();
+        if (this.collecting || game.phase() != Phase.TRICK_COMPLETE) {
             return;
         }
-        tip = null;
+        this.tip = null;
         sound(Sound.COLLECT);
-        if (!animated) {
+        if (!this.animated) {
             game.collectTrick();
             refresh();
             return;
         }
         // While the trick slides to its winner the table takes no clicks, so nothing can change the
         // game in between; the check on the game is a second safety net.
-        collecting = true;
-        screen.setInputBlocked(true);
-        screen.animateCollect(spot(session.playerAt(game.currentTrickWinner())), () -> {
-            collecting = false;
-            screen.setInputBlocked(false);
+        this.collecting = true;
+        this.screen.setInputBlocked(true);
+        this.screen.animateCollect(spot(this.session.playerAt(game.currentTrickWinner())), () -> {
+            this.collecting = false;
+            this.screen.setInputBlocked(false);
             if (game == game() && game.phase() == Phase.TRICK_COMPLETE) {
                 game.collectTrick();
             }
@@ -318,44 +315,44 @@ final class GameController {
     }
 
     void onTakeBack() {
-        if (collecting) {
+        if (this.collecting) {
             return;
         }
-        tip = null;
+        this.tip = null;
         game().takeBack(humanSeat());
         refresh();
     }
 
     /** Asks the computer for the best move and shows it with its reason; nothing is played yet. */
     void onTip() {
-        Game game = game();
+        final var game = game();
         if (game.actingSeat() != humanSeat()) {
             return;
         }
-        PlayerView view = new PlayerView(game, humanSeat());
+        final var view = new PlayerView(game, humanSeat());
         switch (game.phase()) {
             case BIDDING:
-                tip = advisor.adviseBid(view);
+                this.tip = this.advisor.adviseBid(view);
                 break;
             case SKAT_DECISION:
-                tip = advisor.adviseSkat(view);
+                this.tip = this.advisor.adviseSkat(view);
                 break;
             case DISCARD:
-                tip = advisor.adviseDiscard(view);
-                discardSelection.clear();
-                discardSelection.addAll(tip.cards());
+                this.tip = this.advisor.adviseDiscard(view);
+                this.discardSelection.clear();
+                this.discardSelection.addAll(this.tip.cards());
                 break;
             case DECLARATION:
-                tip = advisor.adviseDeclaration(view);
+                this.tip = this.advisor.adviseDeclaration(view);
                 // Set the announcements to the suggested game, so the marked button plays exactly it.
-                announcements.reset();
-                if (tip.declaration().isOuvert()) {
-                    announcements.toggleOuvert();
-                    showAnnouncements = true;
+                this.announcements.reset();
+                if (this.tip.declaration().isOuvert()) {
+                    this.announcements.toggleOuvert();
+                    this.showAnnouncements = true;
                 }
                 break;
             default:
-                tip = advisor.advisePlay(view);
+                this.tip = this.advisor.advisePlay(view);
                 break;
         }
         refresh();
@@ -363,11 +360,11 @@ final class GameController {
 
     /** Opens the rules at the chapter that explains the current situation. */
     void onWhy() {
-        showOverlay(rules.node(topicFor(game())), Pos.CENTER);
+        showOverlay(this.rules.node(topicFor(game())), Pos.CENTER);
     }
 
     void onRules() {
-        showOverlay(rules.node(RuleTopic.OVERVIEW), Pos.CENTER);
+        showOverlay(this.rules.node(RuleTopic.OVERVIEW), Pos.CENTER);
     }
 
     void onSettings() {
@@ -379,11 +376,11 @@ final class GameController {
     }
 
     void onToggleSound() {
-        settings.setSoundOn(!settings.isSoundOn());
+        this.settings.setSoundOn(!this.settings.isSoundOn());
         refresh();
     }
 
-    private static RuleTopic topicFor(Game game) {
+    private static RuleTopic topicFor(final Game game) {
         switch (game.phase()) {
             case BIDDING:
             case PASSED_IN:
@@ -400,9 +397,9 @@ final class GameController {
         }
     }
 
-    private void sound(Sound sound) {
-        if (settings.isSoundOn()) {
-            sounds.play(sound);
+    private void sound(final Sound sound) {
+        if (this.settings.isSoundOn()) {
+            this.sounds.play(sound);
         }
     }
 
@@ -411,7 +408,7 @@ final class GameController {
     }
 
     void onMoreAnnouncements() {
-        showAnnouncements = true;
+        this.showAnnouncements = true;
         refresh();
     }
 
@@ -426,68 +423,69 @@ final class GameController {
     // ----------------------------------------------------------------------------------------
     // Rendering
 
-    private void renderTopBar(Game game) {
-        List<String> items = new ArrayList<>();
-        String title;
+    private void renderTopBar(final Game game) {
+        final var items = new ArrayList<String>();
+        final String title;
         String points = null;
         switch (game.phase()) {
             case BIDDING:
-                title = texts.get("top.bidding");
-                items.add(texts.get("top.dealer", name(session.dealer())));
-                items.add(texts.get("top.yourSeat", texts.seat(humanSeat())));
+                title = this.texts.get("top.bidding");
+                items.add(this.texts.get("top.dealer", name(this.session.dealer())));
+                items.add(this.texts.get("top.yourSeat", this.texts.seat(humanSeat())));
                 break;
             case PASSED_IN:
-                title = texts.get("top.passedIn");
+                title = this.texts.get("top.passedIn");
                 break;
             case SKAT_DECISION:
             case DISCARD:
             case DECLARATION:
-                title = texts.get("top.declaring");
+                title = this.texts.get("top.declaring");
                 items.add(teamLine(game));
-                items.add(texts.get("top.bid", game.bid()));
+                items.add(this.texts.get("top.bid", game.bid()));
                 if (game.phase() == Phase.DECLARATION && game.declarer() == humanSeat() && !game.isHand()) {
-                    points = texts.get("points.skat", Card.totalPoints(game.skat()));
+                    points = this.texts.get("points.skat", Card.totalPoints(game.skat()));
                 }
                 break;
             default:
                 // Ordered by importance: if the top bar is too narrow, the bid is left out first.
-                title = describe.gameName(game.declaration());
+                title = this.describe.gameName(game.declaration());
                 items.add(teamLine(game));
                 if (game.phase() != Phase.FINISHED) {
-                    items.add(texts.get("top.trick", Math.min(game.tricks().size() + 1, GameResult.TRICKS)));
+                    items.add(this.texts.get("top.trick", Math.min(game.tricks().size() + 1, GameResult.TRICKS)));
                 }
-                items.add(texts.get("top.bid", game.bid()));
+                items.add(this.texts.get("top.bid", game.bid()));
                 points = pointsBadge(game);
                 break;
         }
-        Button sound = button(texts.get(settings.isSoundOn() ? "sound.on" : "sound.off"), event -> onToggleSound(),
+        final var sound = button(this.texts.get(this.settings.isSoundOn() ? "sound.on" : "sound.off"),
+                event -> onToggleSound(),
                 "top-button");
-        Button menu = button(texts.get("menu.button"), event -> onMenu(), "top-button");
-        screen.setTopBar(title, items, points, sound, menu);
+        final var menu = button(this.texts.get("menu.button"), event -> onMenu(), "top-button");
+        this.screen.setTopBar(title, items, points, sound, menu);
     }
 
     /** Returns who plays with whom, e.g. "Du spielst allein" or "Du und Ludwig gegen Richard". */
-    private String teamLine(Game game) {
-        PlayerId declarer = session.playerAt(game.declarer());
+    private String teamLine(final Game game) {
+        final var declarer = this.session.playerAt(game.declarer());
         if (declarer == PlayerId.HUMAN) {
-            return texts.get("team.youAlone");
+            return this.texts.get("team.youAlone");
         }
-        return texts.get("team.withPartner", name(partnerOfHuman(declarer)), name(declarer));
+        return this.texts.get("team.withPartner", name(partnerOfHuman(declarer)), name(declarer));
     }
 
-    private static PlayerId partnerOfHuman(PlayerId declarer) {
+    private static PlayerId partnerOfHuman(final PlayerId declarer) {
         return declarer == PlayerId.LEFT ? PlayerId.RIGHT : PlayerId.LEFT;
     }
 
-    private String pointsBadge(Game game) {
-        Seat human = humanSeat();
-        Seat declarer = game.declarer();
+    private String pointsBadge(final Game game) {
+        final var human = humanSeat();
+        final var declarer = game.declarer();
         // The skat only counts once the player may know it: as declarer after taking it up, or at the end.
-        boolean skatKnown = human == declarer && !game.isHand();
-        int declarerPoints = game.phase() == Phase.FINISHED ? game.result().declarerPoints()
+        final var skatKnown = human == declarer && !game.isHand();
+        final var declarerPoints = game.phase() == Phase.FINISHED ? game.result().declarerPoints()
                 : game.trickPoints(declarer) + (skatKnown ? Card.totalPoints(game.skat()) : 0);
-        int opponentPoints = 0;
-        for (Seat seat : Seat.values()) {
+        var opponentPoints = 0;
+        for (final var seat : Seat.values()) {
             if (seat != declarer) {
                 opponentPoints += game.trickPoints(seat);
             }
@@ -496,76 +494,78 @@ final class GameController {
             opponentPoints = TOTAL_POINTS - declarerPoints;
         }
         if (human == declarer) {
-            return texts.get("points.declarer", declarerPoints, opponentPoints);
+            return this.texts.get("points.declarer", declarerPoints, opponentPoints);
         }
-        return texts.get("points.opponents", opponentPoints, name(session.playerAt(declarer)), declarerPoints);
+        return this.texts.get("points.opponents", opponentPoints, name(this.session.playerAt(declarer)),
+                declarerPoints);
     }
 
-    private void renderOpponents(Game game) {
-        for (PlayerId player : Arrays.asList(PlayerId.LEFT, PlayerId.RIGHT)) {
-            Seat seat = session.seatOf(player);
-            int cards = game.hand(seat).size();
-            String role = cards > 0 ? texts.get("role.withCards", texts.seat(seat), cards) : texts.seat(seat);
-            String bubble = game.phase() == Phase.BIDDING ? bubbles.get(player) : null;
-            boolean active = game.actingSeat() == seat;
-            TableScreen.Team team = team(game, player);
-            String teamText = teamText(team);
-            screen.setOpponent(player == PlayerId.LEFT, name(player), role, cards, bubble, active, team, teamText);
+    private void renderOpponents(final Game game) {
+        for (final var player : List.of(PlayerId.LEFT, PlayerId.RIGHT)) {
+            final var seat = this.session.seatOf(player);
+            final var cards = game.hand(seat).size();
+            final var role = cards > 0 ? this.texts.get("role.withCards", this.texts.seat(seat), cards)
+                    : this.texts.seat(seat);
+            final var bubble = game.phase() == Phase.BIDDING ? this.bubbles.get(player) : null;
+            final var active = game.actingSeat() == seat;
+            final var team = team(game, player);
+            final var teamText = teamText(team);
+            this.screen.setOpponent(player == PlayerId.LEFT, name(player), role, cards, bubble, active, team, teamText);
             if (isOpenHand(game, seat)) {
-                List<CardView> open = new ArrayList<>();
-                GameType type = game.declaration().type();
-                for (HandGrouping.CardGroup group : HandGrouping.group(game.hand(seat), type)) {
-                    for (Card card : group.cards()) {
+                final var open = new ArrayList<CardView>();
+                final var type = game.declaration().type();
+                for (final var group : HandGrouping.group(game.hand(seat), type)) {
+                    for (final var card : group.cards()) {
                         open.add(cardView(card, TableScreen.OPEN_CARD));
                     }
                 }
-                screen.showOpenCards(player == PlayerId.LEFT, open);
+                this.screen.showOpenCards(player == PlayerId.LEFT, open);
             }
         }
     }
 
     /** In Ouvert games the declarer's cards lie face up once play has started. */
-    private static boolean isOpenHand(Game game, Seat seat) {
-        Declaration declaration = game.declaration();
+    private static boolean isOpenHand(final Game game, final Seat seat) {
+        final var declaration = game.declaration();
         return declaration != null && declaration.isOuvert() && seat == game.declarer()
                 && (game.phase() == Phase.PLAYING || game.phase() == Phase.TRICK_COMPLETE);
     }
 
     /** Returns the side of a computer player as seen by the human player. */
-    private TableScreen.Team team(Game game, PlayerId player) {
+    private TableScreen.Team team(final Game game, final PlayerId player) {
         if (game.declarer() == null) {
             return TableScreen.Team.NONE;
         }
-        PlayerId declarer = session.playerAt(game.declarer());
+        final var declarer = this.session.playerAt(game.declarer());
         if (declarer == PlayerId.HUMAN) {
             return TableScreen.Team.OPPONENT;
         }
         return player == declarer ? TableScreen.Team.DECLARER : TableScreen.Team.PARTNER;
     }
 
-    private String teamText(TableScreen.Team team) {
+    private String teamText(final TableScreen.Team team) {
         switch (team) {
             case DECLARER:
-                return texts.get("team.declarer");
+                return this.texts.get("team.declarer");
             case PARTNER:
-                return texts.get("team.partner");
+                return this.texts.get("team.partner");
             case OPPONENT:
-                return texts.get("team.opponent");
+                return this.texts.get("team.opponent");
             default:
                 return null;
         }
     }
 
-    private void renderCenter(Game game) {
-        screen.clearCenter();
+    private void renderCenter(final Game game) {
+        this.screen.clearCenter();
         switch (game.phase()) {
             case BIDDING:
             case SKAT_DECISION:
-                screen.setSkatBacks(texts.get("table.skat"));
+                this.screen.setSkatBacks(this.texts.get("table.skat"));
                 break;
             case DISCARD:
                 if (game.declarer() == humanSeat()) {
-                    screen.setDiscardSlots(texts.get("table.discardSlots"), selectedView(0), selectedView(1));
+                    this.screen.setDiscardSlots(this.texts.get("table.discardSlots"), selectedView(0), selectedView(1));
                 }
                 break;
             case PLAYING:
@@ -577,42 +577,46 @@ final class GameController {
         }
     }
 
-    private Node selectedView(int index) {
-        return index < discardSelection.size() ? cardView(discardSelection.get(index), TableScreen.TRICK_CARD) : null;
+    private Node selectedView(final int index) {
+        return index < this.discardSelection.size()
+                ? cardView(this.discardSelection.get(index), TableScreen.TRICK_CARD)
+                : null;
     }
 
     /** Shows the trick; the labels carry the playing order ("1. Ludwig") once a card lies there. */
-    private void renderTrick(Game game) {
-        Map<PlayerId, Node> cards = new EnumMap<>(PlayerId.class);
-        Map<PlayerId, Integer> order = new EnumMap<>(PlayerId.class);
-        Seat seat = game.trickLeader();
-        for (Card card : game.currentTrick()) {
-            PlayerId player = session.playerAt(seat);
-            CardView view = cardView(card, TableScreen.TRICK_CARD);
+    private void renderTrick(final Game game) {
+        final var cards = new EnumMap<PlayerId, Node>(PlayerId.class);
+        final var order = new EnumMap<PlayerId, Integer>(PlayerId.class);
+        var seat = game.trickLeader();
+        for (final var card : game.currentTrick()) {
+            final var player = this.session.playerAt(seat);
+            final var view = cardView(card, TableScreen.TRICK_CARD);
             view.setRotate(trickTilt(player, game.tricks().size()));
             cards.put(player, view);
             order.put(player, order.size() + 1);
             seat = seat.next();
         }
-        boolean humanToPlay = game.phase() == Phase.PLAYING && game.actingSeat() == humanSeat();
-        String emptyText = texts.get(humanToPlay ? "table.ownTurn" : "table.ownCard");
-        for (PlayerId player : PlayerId.values()) {
-            Integer position = order.get(player);
-            String label = position == null ? name(player) : texts.get("table.trickOrder", position, name(player));
-            screen.setTrickSpot(spot(player), label, cards.get(player), emptyText, humanToPlay);
+        final var humanToPlay = game.phase() == Phase.PLAYING && game.actingSeat() == humanSeat();
+        final var emptyText = this.texts.get(humanToPlay ? "table.ownTurn" : "table.ownCard");
+        for (final var player : PlayerId.values()) {
+            final var position = order.get(player);
+            final var label = position == null
+                    ? name(player)
+                    : this.texts.get("table.trickOrder", position, name(player));
+            this.screen.setTrickSpot(spot(player), label, cards.get(player), emptyText, humanToPlay);
         }
-        if (animated && justPlayed != null && cards.containsKey(justPlayed)) {
-            screen.animateArrival(spot(justPlayed));
+        if (this.animated && this.justPlayed != null && cards.containsKey(this.justPlayed)) {
+            this.screen.animateArrival(spot(this.justPlayed));
         }
-        justPlayed = null;
+        this.justPlayed = null;
     }
 
     /**
      * A card in the trick lies slightly askew, as if just put down: each player a little to their
      * own side, varying from trick to trick, but never so much that the card is hard to read.
      */
-    private static double trickTilt(PlayerId player, int trickNumber) {
-        double variation = ((trickNumber * 7 + player.ordinal() * 3) % 5 - 2) * 1.5;
+    private static double trickTilt(final PlayerId player, final int trickNumber) {
+        final var variation = ((trickNumber * 7 + player.ordinal() * 3) % 5 - 2) * 1.5;
         switch (player) {
             case LEFT:
                 return -5 + variation;
@@ -623,7 +627,7 @@ final class GameController {
         }
     }
 
-    private static TableScreen.Spot spot(PlayerId player) {
+    private static TableScreen.Spot spot(final PlayerId player) {
         switch (player) {
             case LEFT:
                 return TableScreen.Spot.LEFT;
@@ -634,25 +638,25 @@ final class GameController {
         }
     }
 
-    private void renderHand(Game game) {
-        Seat human = humanSeat();
-        List<Card> hand = game.phase() == Phase.FINISHED ? Collections.emptyList() : game.hand(human);
-        GameType type = game.declaration() == null ? null : game.declaration().type();
-        boolean playing = game.phase() == Phase.PLAYING && game.actingSeat() == human;
-        boolean discarding = game.phase() == Phase.DISCARD && game.declarer() == human;
-        List<Card> playable = playing ? game.playableCards() : Collections.emptyList();
-        Card tipCard = playing && tip != null && tip.cards().size() == 1 ? tip.card() : null;
+    private void renderHand(final Game game) {
+        final var human = humanSeat();
+        final List<Card> hand = game.phase() == Phase.FINISHED ? List.of() : game.hand(human);
+        final var type = game.declaration() == null ? null : game.declaration().type();
+        final var playing = game.phase() == Phase.PLAYING && game.actingSeat() == human;
+        final var discarding = game.phase() == Phase.DISCARD && game.declarer() == human;
+        final List<Card> playable = playing ? game.playableCards() : List.of();
+        final var tipCard = playing && this.tip != null && this.tip.cards().size() == 1 ? this.tip.card() : null;
 
-        double cardWidth = hand.size() > GameResult.TRICKS ? TableScreen.SMALL_HAND_CARD : TableScreen.HAND_CARD;
-        List<String> labels = new ArrayList<>();
-        List<List<CardView>> groups = new ArrayList<>();
-        for (HandGrouping.CardGroup group : HandGrouping.group(hand, type)) {
-            labels.add(describe.groupLabel(group, type));
-            List<CardView> views = new ArrayList<>();
-            for (Card card : group.cards()) {
-                CardView view = cardView(card, cardWidth);
+        final var cardWidth = hand.size() > GameResult.TRICKS ? TableScreen.SMALL_HAND_CARD : TableScreen.HAND_CARD;
+        final var labels = new ArrayList<String>();
+        final var groups = new ArrayList<List<CardView>>();
+        for (final var group : HandGrouping.group(hand, type)) {
+            labels.add(this.describe.groupLabel(group, type));
+            final var views = new ArrayList<CardView>();
+            for (final var card : group.cards()) {
+                final var view = cardView(card, cardWidth);
                 if (playing) {
-                    boolean canPlay = playable.contains(card);
+                    final var canPlay = playable.contains(card);
                     if (card == tipCard) {
                         view.setState(CardView.State.TIP);
                     } else {
@@ -662,69 +666,71 @@ final class GameController {
                         makeClickable(view);
                     }
                 } else if (discarding) {
-                    view.setState(discardSelection.contains(card) ? CardView.State.SELECTED : CardView.State.NORMAL);
+                    view.setState(this.discardSelection.contains(card) ? CardView.State.SELECTED
+                            : CardView.State.NORMAL);
                     makeClickable(view);
                 }
                 views.add(view);
             }
             groups.add(views);
         }
-        screen.setHand(labels, groups);
+        this.screen.setHand(labels, groups);
     }
 
-    private void makeClickable(CardView view) {
+    private void makeClickable(final CardView view) {
         view.getStyleClass().add("clickable");
         view.setOnMouseClicked(event -> onCard(view.card()));
     }
 
-    private void renderPanelAndHint(Game game) {
-        Seat human = humanSeat();
-        Seat acting = game.actingSeat();
-        boolean humanActs = acting == human;
-        String actingName = acting == null ? "" : name(session.playerAt(acting));
+    private void renderPanelAndHint(final Game game) {
+        final var human = humanSeat();
+        final var acting = game.actingSeat();
+        final var humanActs = acting == human;
+        final var actingName = acting == null ? "" : name(this.session.playerAt(acting));
         Node panel = null;
         String hint;
-        List<Button> buttons = new ArrayList<>();
+        final var buttons = new ArrayList<Button>();
         switch (game.phase()) {
             case BIDDING:
                 if (humanActs) {
                     panel = biddingPanel(game);
-                    hint = texts.get(game.isAskingToSay() ? "hint.bid.say" : "hint.bid.hold", game.pendingBidValue());
+                    hint = this.texts.get(game.isAskingToSay() ? "hint.bid.say" : "hint.bid.hold",
+                            game.pendingBidValue());
                 } else {
-                    hint = texts.get("hint.thinking", actingName);
+                    hint = this.texts.get("hint.thinking", actingName);
                 }
                 break;
             case SKAT_DECISION:
                 if (humanActs) {
                     panel = skatPanel(game);
-                    hint = texts.get("hint.skat");
+                    hint = this.texts.get("hint.skat");
                 } else {
-                    hint = texts.get("hint.computerWonBidding", actingName, game.bid());
+                    hint = this.texts.get("hint.computerWonBidding", actingName, game.bid());
                 }
                 break;
             case DISCARD:
                 if (humanActs) {
                     hint = discardHint();
-                    Button discard = button(texts.get("button.discard"), event -> onDiscard(), "go");
-                    discard.setDisable(discardSelection.size() != 2);
+                    final var discard = button(this.texts.get("button.discard"), event -> onDiscard(), "go");
+                    discard.setDisable(this.discardSelection.size() != 2);
                     buttons.add(discard);
-                    if (!discardSelection.isEmpty()) {
-                        buttons.add(button(texts.get("button.clearSelection"), event -> {
-                            tip = null;
-                            discardSelection.clear();
+                    if (!this.discardSelection.isEmpty()) {
+                        buttons.add(button(this.texts.get("button.clearSelection"), event -> {
+                            this.tip = null;
+                            this.discardSelection.clear();
                             refresh();
                         }));
                     }
                 } else {
-                    hint = texts.get("hint.computerDiscards", actingName);
+                    hint = this.texts.get("hint.computerDiscards", actingName);
                 }
                 break;
             case DECLARATION:
                 if (humanActs) {
                     panel = declarationPanel(game);
-                    hint = texts.get("hint.declare", game.bid());
+                    hint = this.texts.get("hint.declare", game.bid());
                 } else {
-                    hint = texts.get("hint.computerDeclares", actingName);
+                    hint = this.texts.get("hint.computerDeclares", actingName);
                 }
                 break;
             case PLAYING:
@@ -743,214 +749,216 @@ final class GameController {
                 break;
         }
         if (humanActs) {
-            buttons.add(button(texts.get("button.tip"), event -> onTip()));
-            if (tip != null) {
+            buttons.add(button(this.texts.get("button.tip"), event -> onTip()));
+            if (this.tip != null) {
                 hint = tipText(game);
             }
         }
-        buttons.add(button(texts.get("button.why"), event -> onWhy()));
+        buttons.add(button(this.texts.get("button.why"), event -> onWhy()));
         if (game.phase() == Phase.PLAYING || game.phase() == Phase.TRICK_COMPLETE) {
             addPlayButtons(game, buttons);
         }
-        screen.setPanel(panel);
-        screen.setHint(hint, buttons);
+        this.screen.setPanel(panel);
+        this.screen.setHint(hint, buttons);
     }
 
     /** Returns the tip as a sentence, e.g. "Tipp: Leg das Rot-Ass. Ein Ass bringt oft gleich 11 Augen." */
-    private String tipText(Game game) {
-        String action;
+    private String tipText(final Game game) {
+        final String action;
         switch (game.phase()) {
             case BIDDING:
-                if (!tip.accept()) {
-                    action = texts.get("tip.bid.pass");
+                if (!this.tip.accept()) {
+                    action = this.texts.get("tip.bid.pass");
                 } else {
-                    action = texts.get(game.isAskingToSay() ? "tip.bid.say" : "tip.bid.hold", game.pendingBidValue());
+                    action = this.texts.get(game.isAskingToSay() ? "tip.bid.say" : "tip.bid.hold",
+                            game.pendingBidValue());
                 }
                 break;
             case SKAT_DECISION:
-                action = texts.get(tip.accept() ? "tip.skat.take" : "tip.skat.hand");
+                action = this.texts.get(this.tip.accept() ? "tip.skat.take" : "tip.skat.hand");
                 break;
             case DISCARD:
-                action = texts.get("tip.discard", texts.cardWithArticle(tip.cards().get(0)),
-                        texts.cardWithArticle(tip.cards().get(1)));
+                action = this.texts.get("tip.discard", this.texts.cardWithArticle(this.tip.cards().get(0)),
+                        this.texts.cardWithArticle(this.tip.cards().get(1)));
                 break;
             case DECLARATION:
-                action = texts.get("tip.declare", describe.gameName(tip.declaration()));
+                action = this.texts.get("tip.declare", this.describe.gameName(this.tip.declaration()));
                 break;
             default:
-                action = texts.get("tip.play", texts.cardWithArticle(tip.card()));
+                action = this.texts.get("tip.play", this.texts.cardWithArticle(this.tip.card()));
                 break;
         }
-        String partner = "";
-        if (game.declarer() != null && session.playerAt(game.declarer()) != PlayerId.HUMAN) {
-            partner = name(partnerOfHuman(session.playerAt(game.declarer())));
+        var partner = "";
+        if (game.declarer() != null && this.session.playerAt(game.declarer()) != PlayerId.HUMAN) {
+            partner = name(partnerOfHuman(this.session.playerAt(game.declarer())));
         }
-        return action + " " + describe.tipReason(tip, partner);
+        return action + " " + this.describe.tipReason(this.tip, partner);
     }
 
     /** Marks the button the tip suggests with a glow. */
-    private void markTip(Button button, boolean suggested) {
-        if (tip != null && suggested) {
+    private void markTip(final Button button, final boolean suggested) {
+        if (this.tip != null && suggested) {
             button.getStyleClass().add("tip");
         }
     }
 
     /** Buttons that help while playing: take back the own card and look at the last trick. */
-    private void addPlayButtons(Game game, List<Button> buttons) {
+    private void addPlayButtons(final Game game, final List<Button> buttons) {
         if (game.canTakeBack(humanSeat())) {
-            buttons.add(button(texts.get("button.takeBack"), event -> onTakeBack()));
+            buttons.add(button(this.texts.get("button.takeBack"), event -> onTakeBack()));
         }
         if (!game.tricks().isEmpty()) {
-            buttons.add(button(texts.get("button.lastTrick"), event -> onLastTrick()));
+            buttons.add(button(this.texts.get("button.lastTrick"), event -> onLastTrick()));
         }
     }
 
-    private String playingHint(Game game, boolean humanActs, String actingName) {
-        String prefix = "";
+    private String playingHint(final Game game, final boolean humanActs, final String actingName) {
+        var prefix = "";
         if (game.tricks().isEmpty() && game.currentTrick().isEmpty()) {
-            PlayerId declarer = session.playerAt(game.declarer());
-            String gameName = describe.gameName(game.declaration());
-            prefix = declarer == PlayerId.HUMAN ? texts.get("hint.youPlay", gameName) + " "
-                    : texts.get("hint.declarerPlays", name(declarer), gameName, name(partnerOfHuman(declarer))) + " ";
+            final var declarer = this.session.playerAt(game.declarer());
+            final var gameName = this.describe.gameName(game.declaration());
+            prefix = declarer == PlayerId.HUMAN ? this.texts.get("hint.youPlay", gameName) + " "
+                    : this.texts.get("hint.declarerPlays", name(declarer), gameName,
+                            name(partnerOfHuman(declarer))) + " ";
         }
         if (!humanActs) {
-            return prefix + texts.get("hint.turn", actingName);
+            return prefix + this.texts.get("hint.turn", actingName);
         }
-        return prefix + texts.get("hint.yourTurn") + " "
-                + describe.playHint(game.hand(humanSeat()), game.currentTrick(), game.declaration().type());
+        return prefix + this.texts.get("hint.yourTurn") + " "
+                + this.describe.playHint(game.hand(humanSeat()), game.currentTrick(), game.declaration().type());
     }
 
-    private String trickHint(Game game) {
-        PlayerId winner = session.playerAt(game.currentTrickWinner());
-        String sum = describe.trickSum(game.currentTrick());
+    private String trickHint(final Game game) {
+        final var winner = this.session.playerAt(game.currentTrickWinner());
+        final var sum = this.describe.trickSum(game.currentTrick());
         if (winner == PlayerId.HUMAN) {
-            return texts.get("hint.trick.you", sum);
+            return this.texts.get("hint.trick.you", sum);
         }
-        return texts.get("hint.trick.other", name(winner), sum);
+        return this.texts.get("hint.trick.other", name(winner), sum);
     }
 
     private String discardHint() {
-        if (discardSelection.size() < 2) {
-            return texts.get("hint.discard.choose");
+        if (this.discardSelection.size() < 2) {
+            return this.texts.get("hint.discard.choose");
         }
-        String first = texts.card(discardSelection.get(0));
-        String second = texts.card(discardSelection.get(1));
-        return texts.get("hint.discard.selected", first, second, Card.totalPoints(discardSelection));
+        final var first = this.texts.card(this.discardSelection.get(0));
+        final var second = this.texts.card(this.discardSelection.get(1));
+        return this.texts.get("hint.discard.selected", first, second, Card.totalPoints(this.discardSelection));
     }
 
     private String nextGameHint() {
-        PlayerId nextDealer = session.dealer().next();
-        return nextDealer == PlayerId.HUMAN ? texts.get("hint.nextGame.you")
-                : texts.get("hint.nextGame.other", name(nextDealer));
+        final var nextDealer = this.session.dealer().next();
+        return nextDealer == PlayerId.HUMAN ? this.texts.get("hint.nextGame.you")
+                : this.texts.get("hint.nextGame.other", name(nextDealer));
     }
 
     // ----------------------------------------------------------------------------------------
     // Panels
 
-    private Node biddingPanel(Game game) {
-        int value = game.pendingBidValue();
-        String situation;
-        String question;
-        Button yes;
+    private Node biddingPanel(final Game game) {
+        final var value = game.pendingBidValue();
+        final String situation;
+        final String question;
+        final Button yes;
         if (game.isAskingToSay()) {
-            situation = game.currentBid() == 0 ? texts.get("bid.nobodyYet")
-                    : texts.get("bid.current", game.currentBid());
-            question = texts.get("bid.question.say", value);
-            yes = value > 0 ? button(texts.get("button.say", value), event -> onBid(true), "go", "big") : null;
+            situation = game.currentBid() == 0 ? this.texts.get("bid.nobodyYet")
+                    : this.texts.get("bid.current", game.currentBid());
+            question = this.texts.get("bid.question.say", value);
+            yes = value > 0 ? button(this.texts.get("button.say", value), event -> onBid(true), "go", "big") : null;
         } else {
-            situation = texts.get("bid.says", name(lastSayer), value);
-            question = texts.get("bid.question.hold", value);
-            yes = button(texts.get("button.hold"), event -> onBid(true), "go", "big");
+            situation = this.texts.get("bid.says", name(this.lastSayer), value);
+            question = this.texts.get("bid.question.hold", value);
+            yes = button(this.texts.get("button.hold"), event -> onBid(true), "go", "big");
         }
-        HBox answers = new HBox(18);
+        final var answers = new HBox(18);
         answers.setAlignment(Pos.CENTER);
         if (yes != null) {
-            markTip(yes, tip != null && tip.accept());
+            markTip(yes, this.tip != null && this.tip.accept());
             answers.getChildren().add(yes);
         }
-        Button pass = button(texts.get("button.pass"), event -> onBid(false), "no", "big");
-        markTip(pass, tip != null && !tip.accept());
+        final var pass = button(this.texts.get("button.pass"), event -> onBid(false), "no", "big");
+        markTip(pass, this.tip != null && !this.tip.accept());
         answers.getChildren().add(pass);
 
-        String help = biddingHelp(game.hand(humanSeat()));
+        final var help = biddingHelp(game.hand(humanSeat()));
         return panel(500, label(situation, "panel-text"), label(question, "panel-title"), answers, helpBox(help));
     }
 
     /** The bidding help; a value that only holds without the skat says so. */
-    private String biddingHelp(List<Card> hand) {
-        int withSkat = HandEvaluator.maxBid(hand);
-        int withHand = HandEvaluator.maxBidWithHand(hand);
+    private String biddingHelp(final List<Card> hand) {
+        final var withSkat = HandEvaluator.maxBid(hand);
+        final var withHand = HandEvaluator.maxBidWithHand(hand);
         if (withHand > withSkat) {
-            return withSkat > 0 ? texts.get("bid.help.reachHand", withHand, withSkat)
-                    : texts.get("bid.help.onlyHand", withHand);
+            return withSkat > 0 ? this.texts.get("bid.help.reachHand", withHand, withSkat)
+                    : this.texts.get("bid.help.onlyHand", withHand);
         }
-        return withSkat > 0 ? texts.get("bid.help.reach", withSkat) : texts.get("bid.help.weak");
+        return withSkat > 0 ? this.texts.get("bid.help.reach", withSkat) : this.texts.get("bid.help.weak");
     }
 
-    private Node skatPanel(Game game) {
-        Button take = button(texts.get("button.takeSkat"), event -> onTakeSkat(), "go", "big");
-        Button hand = button(texts.get("button.playHand"), event -> onPlayHand(), "big");
-        markTip(take, tip != null && tip.accept());
-        markTip(hand, tip != null && !tip.accept());
-        HBox answers = new HBox(18, take, hand);
+    private Node skatPanel(final Game game) {
+        final var take = button(this.texts.get("button.takeSkat"), event -> onTakeSkat(), "go", "big");
+        final var hand = button(this.texts.get("button.playHand"), event -> onPlayHand(), "big");
+        markTip(take, this.tip != null && this.tip.accept());
+        markTip(hand, this.tip != null && !this.tip.accept());
+        final var answers = new HBox(18, take, hand);
         answers.setAlignment(Pos.CENTER);
-        return panel(520, label(texts.get("skat.title"), "panel-title"),
-                label(texts.get("skat.question", game.bid()), "panel-text"), answers);
+        return panel(520, label(this.texts.get("skat.title"), "panel-title"),
+                label(this.texts.get("skat.question", game.bid()), "panel-text"), answers);
     }
 
-    private Node declarationPanel(Game game) {
-        List<Card> cards = new ArrayList<>(game.hand(humanSeat()));
-        cards.addAll(game.isHand() ? Collections.emptyList() : game.skat());
-        Label title = label(texts.get("declare.title"), "panel-heading");
-        Label bid = label(texts.get("top.bid", game.bid()), "panel-note");
+    private Node declarationPanel(final Game game) {
+        final var cards = new ArrayList<Card>(game.hand(humanSeat()));
+        cards.addAll(game.isHand() ? List.of() : game.skat());
+        final var title = label(this.texts.get("declare.title"), "panel-heading");
+        final var bid = label(this.texts.get("top.bid", game.bid()), "panel-note");
         bid.setWrapText(false);
-        Region spacer = new Region();
+        final var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox(12, title, spacer, bid);
+        final var header = new HBox(12, title, spacer, bid);
         header.setAlignment(Pos.BASELINE_LEFT);
 
-        GridPane grid = new GridPane();
+        final var grid = new GridPane();
         grid.setHgap(12);
         grid.setVgap(12);
         grid.setAlignment(Pos.CENTER);
-        GameType[] types = {GameType.ACORNS, GameType.LEAVES, GameType.HEARTS, GameType.BELLS, GameType.GRAND,
+        final GameType[] types = {GameType.ACORNS, GameType.LEAVES, GameType.HEARTS, GameType.BELLS, GameType.GRAND,
             GameType.NULL};
-        for (int i = 0; i < types.length; i++) {
+        for (var i = 0; i < types.length; i++) {
             grid.add(gameButton(game, cards, types[i]), i % 3, i / 3);
         }
         return panel(560, header, grid, announcementsBox(game));
     }
 
     /** The "Weitere Ansagen" part: a single button at first, the three announcements after a click. */
-    private Node announcementsBox(Game game) {
-        if (!showAnnouncements) {
-            Button more = button(texts.get("declare.more"), event -> onMoreAnnouncements());
-            HBox row = new HBox(more);
+    private Node announcementsBox(final Game game) {
+        if (!this.showAnnouncements) {
+            final var more = button(this.texts.get("declare.more"), event -> onMoreAnnouncements());
+            final var row = new HBox(more);
             row.setAlignment(Pos.CENTER_LEFT);
             return row;
         }
-        boolean hand = game.isHand();
-        Announcements chosen = announcements;
-        HBox toggles = new HBox(10, label(texts.get("declare.moreTitle"), "panel-text"),
-                toggle(texts.get("declare.schneider"), chosen.isSchneider(), hand, chosen::toggleSchneider),
-                toggle(texts.get("declare.schwarz"), chosen.isSchwarz(), hand, chosen::toggleSchwarz),
-                toggle(texts.get("declare.ouvert"), chosen.isOuvert(), true, chosen::toggleOuvert));
+        final var hand = game.isHand();
+        final var chosen = this.announcements;
+        final var toggles = new HBox(10, label(this.texts.get("declare.moreTitle"), "panel-text"),
+                toggle(this.texts.get("declare.schneider"), chosen.isSchneider(), hand, chosen::toggleSchneider),
+                toggle(this.texts.get("declare.schwarz"), chosen.isSchwarz(), hand, chosen::toggleSchwarz),
+                toggle(this.texts.get("declare.ouvert"), chosen.isOuvert(), true, chosen::toggleOuvert));
         toggles.setAlignment(Pos.CENTER);
-        String note;
+        final String note;
         if (!hand) {
-            note = texts.get("declare.onlyHand");
-        } else if (announcements.isOuvert()) {
-            note = texts.get("declare.ouvertNote");
+            note = this.texts.get("declare.onlyHand");
+        } else if (this.announcements.isOuvert()) {
+            note = this.texts.get("declare.ouvertNote");
         } else {
-            note = texts.get("declare.handNote");
+            note = this.texts.get("declare.handNote");
         }
-        VBox box = new VBox(6, toggles, label(note, "panel-note"));
+        final var box = new VBox(6, toggles, label(note, "panel-note"));
         box.setAlignment(Pos.CENTER);
         return box;
     }
 
-    private Button toggle(String text, boolean on, boolean enabled, Runnable change) {
-        Button toggle = button(text, event -> {
+    private Button toggle(final String text, final boolean on, final boolean enabled, final Runnable change) {
+        final var toggle = button(text, event -> {
             change.run();
             refresh();
         }, "toggle");
@@ -961,26 +969,28 @@ final class GameController {
         return toggle;
     }
 
-    private Button gameButton(Game game, List<Card> cards, GameType type) {
-        Declaration declaration = announcements.declaration(type, game.isHand());
-        Label name = label(type.isSuitGame() ? texts.suit(type.trumpSuit()) : texts.game(type), "game-name");
+    private Button gameButton(final Game game, final List<Card> cards, final GameType type) {
+        final var declaration = this.announcements.declaration(type, game.isHand());
+        final var name = label(type.isSuitGame() ? this.texts.suit(type.trumpSuit()) : this.texts.game(type),
+                "game-name");
         name.setWrapText(false);
         name.setGraphic(gameSymbol(type));
         name.setContentDisplay(ContentDisplay.LEFT);
         name.setGraphicTextGap(8);
-        Label valueLabel;
-        boolean reaches = false;
+        final Label valueLabel;
+        var reaches = false;
         if (declaration == null) {
-            valueLabel = label(texts.get("declare.notPossible"), "game-value");
+            valueLabel = label(this.texts.get("declare.notPossible"), "game-value");
         } else {
-            int value = HandEvaluator.value(cards, declaration);
+            final var value = HandEvaluator.value(cards, declaration);
             reaches = value >= game.bid();
-            valueLabel = label(reaches ? texts.get("declare.value", value) : texts.get("declare.tooLow", value),
-                    "game-value");
+            valueLabel = label(reaches
+                    ? this.texts.get("declare.value", value)
+                    : this.texts.get("declare.tooLow", value), "game-value");
         }
-        VBox content = new VBox(4, name, valueLabel);
+        final var content = new VBox(4, name, valueLabel);
         content.setAlignment(Pos.CENTER);
-        Button button = new Button();
+        final var button = new Button();
         button.setGraphic(content);
         button.getStyleClass().add("game-button");
         if (!reaches) {
@@ -988,21 +998,21 @@ final class GameController {
         }
         button.setDisable(declaration == null || !game.canDeclare(declaration));
         button.setOnAction(event -> onDeclare(declaration));
-        markTip(button, tip != null && declaration != null && declaration.equals(tip.declaration()));
+        markTip(button, this.tip != null && declaration != null && declaration.equals(this.tip.declaration()));
         return button;
     }
 
-    private Node gameSymbol(GameType type) {
+    private Node gameSymbol(final GameType type) {
         if (type.isSuitGame()) {
-            return SuitSymbol.create(type.trumpSuit(), 0, 0, 28, settings.deck().isFrench());
+            return SuitSymbol.create(type.trumpSuit(), 0, 0, 28, this.settings.deck().isFrench());
         }
         if (type == GameType.GRAND) {
-            GridPane four = new GridPane();
+            final var four = new GridPane();
             four.setHgap(1);
             four.setVgap(1);
-            Suit[] suits = Suit.values();
-            for (int i = 0; i < suits.length; i++) {
-                four.add(SuitSymbol.create(suits[i], 0, 0, 14, settings.deck().isFrench()), i % 2, i / 2);
+            final var suits = Suit.values();
+            for (var i = 0; i < suits.length; i++) {
+                four.add(SuitSymbol.create(suits[i], 0, 0, 14, this.settings.deck().isFrench()), i % 2, i / 2);
             }
             return four;
         }
@@ -1010,60 +1020,61 @@ final class GameController {
     }
 
     /** Tells whether the human player's side won the finished game. */
-    private boolean humanWon(Game game) {
-        boolean declarerWon = game.result().isWon();
-        return session.playerAt(game.declarer()) == PlayerId.HUMAN ? declarerWon : !declarerWon;
+    private boolean humanWon(final Game game) {
+        final var declarerWon = game.result().isWon();
+        return this.session.playerAt(game.declarer()) == PlayerId.HUMAN ? declarerWon : !declarerWon;
     }
 
-    private Node resultPanel(Game game) {
-        GameResult result = game.result();
-        PlayerId declarer = session.playerAt(game.declarer());
-        Label title = humanWon(game)
-                ? label(texts.get("result.won"), "result-won")
-                : label(texts.get("result.lost"), "result-lost");
-        String gameName = describe.gameName(result.declaration());
-        String outcome = declarer == PlayerId.HUMAN
-                ? texts.get(result.isWon() ? "result.you.won" : "result.you.lost", gameName)
-                : texts.get(result.isWon() ? "result.other.won" : "result.other.lost", name(declarer), gameName);
-        List<Node> lines = new ArrayList<>();
+    private Node resultPanel(final Game game) {
+        final var result = game.result();
+        final var declarer = this.session.playerAt(game.declarer());
+        final var title = humanWon(game)
+                ? label(this.texts.get("result.won"), "result-won")
+                : label(this.texts.get("result.lost"), "result-lost");
+        final var gameName = this.describe.gameName(result.declaration());
+        final var outcome = declarer == PlayerId.HUMAN
+                ? this.texts.get(result.isWon() ? "result.you.won" : "result.you.lost", gameName)
+                : this.texts.get(result.isWon() ? "result.other.won" : "result.other.lost", name(declarer), gameName);
+        final var lines = new ArrayList<Node>();
         lines.add(title);
         lines.add(label(outcome, "panel-text"));
-        lines.add(label(describe.calculation(result), "panel-text"));
+        lines.add(label(this.describe.calculation(result), "panel-text"));
         if (result.declaration().type() != GameType.NULL) {
-            lines.add(label(texts.get("result.points", result.declarerPoints(), TOTAL_POINTS - result.declarerPoints()),
+            lines.add(label(this.texts.get("result.points", result.declarerPoints(),
+                    TOTAL_POINTS - result.declarerPoints()),
                     "panel-note"));
         }
-        HBox next = new HBox(18, button(texts.get("button.nextGame"), event -> onNextGame(), "go", "big"),
-                button(texts.get("button.allTricks"), event -> onAllTricks(), "big"));
+        final var next = new HBox(18, button(this.texts.get("button.nextGame"), event -> onNextGame(), "go", "big"),
+                button(this.texts.get("button.allTricks"), event -> onAllTricks(), "big"));
         next.setAlignment(Pos.CENTER);
         lines.add(next);
-        return panel(600, lines.toArray(new Node[0]));
+        return panel(600, lines.toArray(Node[]::new));
     }
 
     /** All tricks of the game in playing order, three per row, and the skat at the end. */
     private Node allTricksPanel() {
-        Game game = game();
-        GridPane grid = new GridPane();
+        final var game = game();
+        final var grid = new GridPane();
         grid.setHgap(30);
         grid.setVgap(10);
         grid.setAlignment(Pos.CENTER);
-        List<CompletedTrick> tricks = game.tricks();
-        for (int i = 0; i < tricks.size(); i++) {
-            CompletedTrick trick = tricks.get(i);
-            PlayerId winner = session.playerAt(trick.winner());
-            String text = winner == PlayerId.HUMAN ? texts.get("allTricks.you", i + 1)
-                    : texts.get("allTricks.other", i + 1, name(winner));
+        final var tricks = game.tricks();
+        for (var i = 0; i < tricks.size(); i++) {
+            final var trick = tricks.get(i);
+            final var winner = this.session.playerAt(trick.winner());
+            final var text = winner == PlayerId.HUMAN ? this.texts.get("allTricks.you", i + 1)
+                    : this.texts.get("allTricks.other", i + 1, name(winner));
             grid.add(cardRow(text, trick.cards()), i % ALL_TRICKS_COLUMNS, i / ALL_TRICKS_COLUMNS);
         }
-        String skat = texts.get("allTricks.skat", Card.totalPoints(game.skat()));
-        int index = tricks.size();
+        final var skat = this.texts.get("allTricks.skat", Card.totalPoints(game.skat()));
+        final var index = tricks.size();
         grid.add(cardRow(skat, game.skat()), index % ALL_TRICKS_COLUMNS, index / ALL_TRICKS_COLUMNS);
-        return panel(820, label(texts.get("allTricks.title"), "panel-title"), grid, closeButton());
+        return panel(820, label(this.texts.get("allTricks.title"), "panel-title"), grid, closeButton());
     }
 
-    private Node cardRow(String text, List<Card> cards) {
-        HBox row = new HBox(4);
-        for (Card card : cards) {
+    private Node cardRow(final String text, final List<Card> cards) {
+        final var row = new HBox(4);
+        for (final var card : cards) {
             row.getChildren().add(cardView(card, SMALL_CARD));
         }
         return new VBox(4, label(text, "panel-note"), row);
@@ -1072,37 +1083,39 @@ final class GameController {
     // ----------------------------------------------------------------------------------------
     // Menu and windows in front of the table
 
-    private void showOverlay(Node node, Pos position) {
-        overlay = node;
-        overlayPosition = position;
+    private void showOverlay(final Node node, final Pos position) {
+        this.overlay = node;
+        this.overlayPosition = position;
         refresh();
     }
 
     void closeOverlay() {
-        overlay = null;
+        this.overlay = null;
         refresh();
     }
 
     private Node menuPanel() {
-        List<Node> items = new ArrayList<>();
-        items.add(menuItem(texts.get("menu.newGame"), event -> {
-            if (session.isGameRunning()) {
-                showOverlay(confirmPanel(texts.get("confirm.newGame.title"), texts.get("confirm.newGame.text"),
-                        texts.get("confirm.newGame.yes"), this::newGame), Pos.CENTER);
+        final var items = new ArrayList<Node>();
+        items.add(menuItem(this.texts.get("menu.newGame"), event -> {
+            if (this.session.isGameRunning()) {
+                showOverlay(confirmPanel(this.texts.get("confirm.newGame.title"),
+                        this.texts.get("confirm.newGame.text"),
+                        this.texts.get("confirm.newGame.yes"), this::newGame), Pos.CENTER);
             } else {
                 newGame();
             }
         }));
         if (!game().tricks().isEmpty()) {
-            items.add(menuItem(texts.get("menu.lastTrick"), event -> onLastTrick()));
+            items.add(menuItem(this.texts.get("menu.lastTrick"), event -> onLastTrick()));
         }
-        items.add(menuItem(texts.get("menu.settings"), event -> onSettings()));
-        items.add(menuItem(texts.get("menu.rules"), event -> onRules()));
-        items.add(menuItem(texts.get("menu.quit"), event -> showOverlay(confirmPanel(texts.get("confirm.quit.title"),
-                session.isGameRunning() ? texts.get("confirm.quit.text") : "", texts.get("confirm.quit.yes"),
-                Platform::exit), Pos.CENTER)));
-        items.add(menuItem(texts.get("menu.back"), event -> closeOverlay()));
-        VBox menu = new VBox(8);
+        items.add(menuItem(this.texts.get("menu.settings"), event -> onSettings()));
+        items.add(menuItem(this.texts.get("menu.rules"), event -> onRules()));
+        items.add(menuItem(this.texts.get("menu.quit"), event -> showOverlay(confirmPanel(
+                this.texts.get("confirm.quit.title"),
+                this.session.isGameRunning() ? this.texts.get("confirm.quit.text") : "",
+                this.texts.get("confirm.quit.yes"), Platform::exit), Pos.CENTER)));
+        items.add(menuItem(this.texts.get("menu.back"), event -> closeOverlay()));
+        final var menu = new VBox(8);
         menu.getChildren().addAll(items);
         menu.getStyleClass().add("menu-panel");
         menu.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -1111,66 +1124,66 @@ final class GameController {
 
     /** The settings window: strength of the computer players and sound; changes count at once. */
     private Node settingsPanel() {
-        VBox strengths = new VBox(8);
-        for (Strength strength : Strength.values()) {
+        final var strengths = new VBox(8);
+        for (final var strength : Strength.values()) {
             // Wrapping labels inside a button are measured too tall, so these short texts stay on one line.
-            Label name = label(texts.get("strength." + strength.name()), "panel-heading");
-            Label note = label(texts.get("strength.text." + strength.name()), "panel-note");
+            final var name = label(this.texts.get("strength." + strength.name()), "panel-heading");
+            final var note = label(this.texts.get("strength.text." + strength.name()), "panel-note");
             name.setWrapText(false);
             note.setWrapText(false);
-            VBox text = new VBox(2, name, note);
-            Button choice = new Button();
+            final var text = new VBox(2, name, note);
+            final var choice = new Button();
             choice.setGraphic(text);
             choice.getStyleClass().add("strength-choice");
-            if (strength == settings.strength()) {
+            if (strength == this.settings.strength()) {
                 choice.getStyleClass().add("on");
             }
             choice.setMaxWidth(Double.MAX_VALUE);
             choice.setOnAction(event -> {
-                settings.setStrength(strength);
-                computer = strength.create(seeds.nextLong());
+                this.settings.setStrength(strength);
+                this.computer = strength.create(this.seeds.nextLong());
                 onSettings();
             });
             strengths.getChildren().add(choice);
         }
-        Button sound = button(texts.get(settings.isSoundOn() ? "sound.on" : "sound.off"), event -> {
-            settings.setSoundOn(!settings.isSoundOn());
+        final var sound = button(this.texts.get(this.settings.isSoundOn() ? "sound.on" : "sound.off"), event -> {
+            this.settings.setSoundOn(!this.settings.isSoundOn());
             onSettings();
         }, "toggle");
-        if (settings.isSoundOn()) {
+        if (this.settings.isSoundOn()) {
             sound.getStyleClass().add("on");
         }
-        HBox soundRow = new HBox(14, label(texts.get("settings.sound"), "panel-heading"), sound);
+        final var soundRow = new HBox(14, label(this.texts.get("settings.sound"), "panel-heading"), sound);
         soundRow.setAlignment(Pos.CENTER_LEFT);
-        VBox panel = panel(640, label(texts.get("settings.title"), "panel-title"),
-                label(texts.get("settings.strength"), "panel-heading"), strengths,
-                label(texts.get("settings.deck"), "panel-heading"), deckChoice(), soundRow, closeButton());
+        final var panel = panel(640, label(this.texts.get("settings.title"), "panel-title"),
+                label(this.texts.get("settings.strength"), "panel-heading"), strengths,
+                label(this.texts.get("settings.deck"), "panel-heading"), deckChoice(), soundRow, closeButton());
         panel.setAlignment(Pos.TOP_LEFT);
         return panel;
     }
 
     /** One button per card deck with an Ober and an ace as samples; the chosen deck is framed green. */
     private Node deckChoice() {
-        HBox decks = new HBox(10);
-        for (CardDeck deck : CardDeck.values()) {
-            HBox samples = new HBox(4,
-                    new CardView(Card.of(Suit.LEAVES, Rank.OBER), SAMPLE_CARD, texts, deck),
-                    new CardView(Card.of(Suit.HEARTS, Rank.ACE), SAMPLE_CARD, texts, deck));
+        final var decks = new HBox(10);
+        for (final var deck : CardDeck.values()) {
+            final var samples = new HBox(4,
+                    new CardView(Card.of(Suit.LEAVES, Rank.OBER), SAMPLE_CARD, this.texts, deck),
+                    new CardView(Card.of(Suit.HEARTS, Rank.ACE), SAMPLE_CARD, this.texts, deck));
             samples.setAlignment(Pos.CENTER);
-            Label name = label(texts.get("deck." + deck.name()), "panel-text");
+            final var name = label(this.texts.get("deck." + deck.name()), "panel-text");
             name.setWrapText(false);
-            VBox content = new VBox(6, samples, name);
+            final var content = new VBox(6, samples, name);
             content.setAlignment(Pos.CENTER);
-            Button choice = new Button();
+            final var choice = new Button();
             choice.setGraphic(content);
             choice.getStyleClass().add("strength-choice");
-            if (deck == settings.deck()) {
+            if (deck == this.settings.deck()) {
                 choice.getStyleClass().add("on");
             }
             choice.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(choice, Priority.ALWAYS);
             choice.setOnAction(event -> {
-                settings.setDeck(deck);
+                this.settings.setDeck(deck);
                 useDeck(deck);
                 onSettings();
             });
@@ -1180,81 +1193,82 @@ final class GameController {
     }
 
     /** Draws the cards of {@code deck} and names them accordingly from now on. */
-    private void useDeck(CardDeck deck) {
-        texts.setFrench(deck.isFrench());
-        screen.setDeck(deck);
+    private void useDeck(final CardDeck deck) {
+        this.texts.setFrench(deck.isFrench());
+        this.screen.setDeck(deck);
     }
 
-    private static Button menuItem(String text, EventHandler<ActionEvent> action) {
-        Button item = button(text, action, "menu-item");
+    private static Button menuItem(final String text, final EventHandler<ActionEvent> action) {
+        final var item = button(text, action, "menu-item");
         item.setMaxWidth(Double.MAX_VALUE);
         return item;
     }
 
-    private Node confirmPanel(String title, String text, String yes, Runnable action) {
-        HBox answers = new HBox(18,
+    private Node confirmPanel(final String title, final String text, final String yes, final Runnable action) {
+        final var answers = new HBox(18,
                 button(yes, event -> action.run(), "go", "big"),
-                button(texts.get("confirm.keepPlaying"), event -> closeOverlay(), "big"));
+                button(this.texts.get("confirm.keepPlaying"), event -> closeOverlay(), "big"));
         answers.setAlignment(Pos.CENTER);
-        List<Node> lines = new ArrayList<>();
+        final var lines = new ArrayList<Node>();
         lines.add(label(title, "panel-title"));
         if (!text.isEmpty()) {
             lines.add(label(text, "panel-text"));
         }
         lines.add(answers);
-        return panel(520, lines.toArray(new Node[0]));
+        return panel(520, lines.toArray(Node[]::new));
     }
 
     private Node lastTrickPanel() {
-        List<CompletedTrick> tricks = game().tricks();
+        final var tricks = game().tricks();
         if (tricks.isEmpty()) {
-            return panel(520, label(texts.get("lastTrick.title"), "panel-title"),
-                    label(texts.get("lastTrick.none"), "panel-text"), closeButton());
+            return panel(520, label(this.texts.get("lastTrick.title"), "panel-title"),
+                    label(this.texts.get("lastTrick.none"), "panel-text"), closeButton());
         }
-        CompletedTrick trick = tricks.get(tricks.size() - 1);
-        HBox cards = new HBox(24);
+        final var trick = tricks.get(tricks.size() - 1);
+        final var cards = new HBox(24);
         cards.setAlignment(Pos.CENTER);
-        for (int i = 0; i < trick.cards().size(); i++) {
-            Label who = label(texts.get("table.trickOrder", i + 1, name(session.playerAt(trick.playerOf(i)))),
+        for (var i = 0; i < trick.cards().size(); i++) {
+            final var who = label(this.texts.get("table.trickOrder", i + 1,
+                    name(this.session.playerAt(trick.playerOf(i)))),
                     "panel-note");
-            VBox column = new VBox(6, who, cardView(trick.cards().get(i), TableScreen.TRICK_CARD));
+            final var column = new VBox(6, who, cardView(trick.cards().get(i), TableScreen.TRICK_CARD));
             column.setAlignment(Pos.CENTER);
             cards.getChildren().add(column);
         }
-        PlayerId winner = session.playerAt(trick.winner());
-        String sum = describe.trickSum(trick.cards());
-        String text = winner == PlayerId.HUMAN ? texts.get("lastTrick.you", sum)
-                : texts.get("lastTrick.other", name(winner), sum);
-        return panel(620, label(texts.get("lastTrick.title"), "panel-title"), cards, label(text, "panel-text"),
+        final var winner = this.session.playerAt(trick.winner());
+        final var sum = this.describe.trickSum(trick.cards());
+        final var text = winner == PlayerId.HUMAN ? this.texts.get("lastTrick.you", sum)
+                : this.texts.get("lastTrick.other", name(winner), sum);
+        return panel(620, label(this.texts.get("lastTrick.title"), "panel-title"), cards, label(text, "panel-text"),
                 closeButton());
     }
 
     private Node closeButton() {
-        HBox row = new HBox(button(texts.get("button.close"), event -> closeOverlay(), "go", "big"));
+        final var row = new HBox(button(this.texts.get("button.close"), event -> closeOverlay(), "go", "big"));
         row.setAlignment(Pos.CENTER);
         return row;
     }
 
     private Node passedInPanel() {
-        HBox next = new HBox(button(texts.get("button.nextGame"), event -> onNextGame(), "go", "big"));
+        final var next = new HBox(button(this.texts.get("button.nextGame"), event -> onNextGame(), "go", "big"));
         next.setAlignment(Pos.CENTER);
-        return panel(520, label(texts.get("passedIn.title"), "panel-title"),
-                label(texts.get("passedIn.text"), "panel-text"), next);
+        return panel(520, label(this.texts.get("passedIn.title"), "panel-title"),
+                label(this.texts.get("passedIn.text"), "panel-text"), next);
     }
 
     // ----------------------------------------------------------------------------------------
     // Small helpers
 
-    private String name(PlayerId player) {
-        return texts.player(player);
+    private String name(final PlayerId player) {
+        return this.texts.player(player);
     }
 
-    private CardView cardView(Card card, double width) {
-        return new CardView(card, width, texts, settings.deck());
+    private CardView cardView(final Card card, final double width) {
+        return new CardView(card, width, this.texts, this.settings.deck());
     }
 
-    private static VBox panel(double width, Node... children) {
-        VBox panel = new VBox(12, children);
+    private static VBox panel(final double width, final Node... children) {
+        final var panel = new VBox(12, children);
         panel.getStyleClass().add("panel");
         panel.setAlignment(Pos.CENTER);
         panel.setMaxWidth(width);
@@ -1262,26 +1276,27 @@ final class GameController {
         return panel;
     }
 
-    private static Label label(String text, String styleClass) {
-        Label label = new Label(text);
+    private static Label label(final String text, final String styleClass) {
+        final var label = new Label(text);
         label.getStyleClass().add(styleClass);
         label.setWrapText(true);
         return label;
     }
 
-    private static Node helpBox(String text) {
-        Label icon = new Label("?");
+    private static Node helpBox(final String text) {
+        final var icon = new Label("?");
         icon.getStyleClass().add("help-icon");
-        Label sentence = new Label(text);
+        final var sentence = new Label(text);
         sentence.setWrapText(true);
-        HBox box = new HBox(10, icon, sentence);
+        final var box = new HBox(10, icon, sentence);
         box.getStyleClass().add("help-box");
         box.setAlignment(Pos.CENTER_LEFT);
         return box;
     }
 
-    private static Button button(String text, EventHandler<ActionEvent> action, String... styleClasses) {
-        Button button = new Button(text);
+    private static Button button(final String text, final EventHandler<ActionEvent> action,
+            final String... styleClasses) {
+        final var button = new Button(text);
         button.getStyleClass().addAll(styleClasses);
         button.setOnAction(action);
         return button;

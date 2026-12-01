@@ -25,22 +25,22 @@ final class SuitSymbol {
     }
 
     /** Creates the German symbol of a suit with its top-left corner at (x, y). */
-    static Node create(Suit suit, double x, double y, double size) {
+    static Node create(final Suit suit, final double x, final double y, final double size) {
         return create(suit, x, y, size, false);
     }
 
     /** Creates the German or French ({@code french}) symbol of a suit with its top-left corner at (x, y). */
-    static Node create(Suit suit, double x, double y, double size, boolean french) {
-        Group group = new Group(french ? frenchShapes(suit) : shapes(suit));
+    static Node create(final Suit suit, final double x, final double y, final double size, final boolean french) {
+        final var group = new Group(french ? frenchShapes(suit) : shapes(suit));
         group.getTransforms().add(new Scale(size / DESIGN_SIZE, size / DESIGN_SIZE, 0, 0));
-        Group placed = new Group(group);
+        final var placed = new Group(group);
         placed.setLayoutX(x);
         placed.setLayoutY(y);
         return placed;
     }
 
     /** Returns the colour used for texts of a suit (corner index). */
-    static Color textColor(Suit suit) {
+    static Color textColor(final Suit suit) {
         switch (suit) {
             case ACORNS:
                 return Color.web("#5b3a1a");
@@ -54,7 +54,7 @@ final class SuitSymbol {
     }
 
     /** Returns the clothing colour of the court figures of a suit. */
-    static Color bodyColor(Suit suit) {
+    static Color bodyColor(final Suit suit) {
         switch (suit) {
             case ACORNS:
                 return Color.web("#7a4b22");
@@ -67,7 +67,7 @@ final class SuitSymbol {
         }
     }
 
-    private static Node[] shapes(Suit suit) {
+    private static Node[] shapes(final Suit suit) {
         switch (suit) {
             case ACORNS:
                 return new Node[] {
@@ -97,9 +97,9 @@ final class SuitSymbol {
     }
 
     /** Clubs, spades, hearts and diamonds, which stand for acorns, leaves, hearts and bells. */
-    private static Node[] frenchShapes(Suit suit) {
-        String black = "#1a1a1a";
-        String red = "#d0021b";
+    private static Node[] frenchShapes(final Suit suit) {
+        final var black = "#1a1a1a";
+        final var red = "#d0021b";
         switch (suit) {
             case ACORNS:
                 return new Node[] {
@@ -124,34 +124,35 @@ final class SuitSymbol {
         }
     }
 
-    private static SVGPath path(String content, String color) {
-        SVGPath path = new SVGPath();
+    private static SVGPath path(final String content, final String color) {
+        final var path = new SVGPath();
         path.setContent(content);
         path.setFill(Color.web(color));
         return path;
     }
 
-    private static SVGPath strokePath(String content, String color, double width) {
-        SVGPath path = new SVGPath();
+    private static SVGPath strokePath(final String content, final String color, final double width) {
+        final var path = new SVGPath();
         path.setContent(content);
         return outline(path, color, width);
     }
 
-    private static Line line(double x1, double y1, double x2, double y2, String color, double width) {
+    private static Line line(final double x1, final double y1, final double x2, final double y2, final String color,
+            final double width) {
         return stroke(new Line(x1, y1, x2, y2), color, width);
     }
 
-    private static <T extends Shape> T fill(T shape, String color) {
+    private static <T extends Shape> T fill(final T shape, final String color) {
         shape.setFill(Color.web(color));
         return shape;
     }
 
-    private static <T extends Shape> T outline(T shape, String color, double width) {
+    private static <T extends Shape> T outline(final T shape, final String color, final double width) {
         shape.setFill(Color.TRANSPARENT);
         return stroke(shape, color, width);
     }
 
-    private static <T extends Shape> T stroke(T shape, String color, double width) {
+    private static <T extends Shape> T stroke(final T shape, final String color, final double width) {
         shape.setStroke(Color.web(color));
         shape.setStrokeWidth(width);
         return shape;

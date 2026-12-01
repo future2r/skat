@@ -17,7 +17,7 @@ class HandGroupingTest {
 
     @Test
     void suitGameShowsTrumpThenPlainSuits() {
-        List<HandGrouping.CardGroup> groups = HandGrouping.group(HAND, GameType.LEAVES);
+        final var groups = HandGrouping.group(HAND, GameType.LEAVES);
         assertEquals(3, groups.size());
         assertEquals(HandGrouping.Kind.TRUMP, groups.get(0).kind());
         assertEquals(cards("aU hU lA l10 lK"), groups.get(0).cards());
@@ -28,7 +28,7 @@ class HandGroupingTest {
 
     @Test
     void beforeTheAnnouncementUnterFormTheirOwnGroup() {
-        List<HandGrouping.CardGroup> groups = HandGrouping.group(HAND, null);
+        final var groups = HandGrouping.group(HAND, null);
         assertEquals(HandGrouping.Kind.UNTER, groups.get(0).kind());
         assertEquals(cards("aU hU"), groups.get(0).cards());
         assertEquals(cards("lA l10 lK"), groups.get(1).cards());
@@ -36,7 +36,7 @@ class HandGroupingTest {
 
     @Test
     void nullHasNoTrumpAndUnterBetweenOberAndTen() {
-        List<HandGrouping.CardGroup> groups = HandGrouping.group(cards("h10 hU hO aU"), GameType.NULL);
+        final var groups = HandGrouping.group(cards("h10 hU hO aU"), GameType.NULL);
         assertEquals(2, groups.size());
         assertEquals(cards("aU"), groups.get(0).cards());
         assertEquals(cards("hO hU h10"), groups.get(1).cards());

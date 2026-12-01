@@ -27,45 +27,45 @@ final class RulesView {
     private final Label text = new Label();
     private final VBox panel;
 
-    RulesView(Texts texts, Node closeButton) {
+    RulesView(final Texts texts, final Node closeButton) {
         this.texts = texts;
-        VBox chapters = new VBox(6);
-        for (RuleTopic topic : RuleTopic.values()) {
-            Button button = new Button(texts.get("rules.title." + topic.name()));
+        final var chapters = new VBox(6);
+        for (final var topic : RuleTopic.values()) {
+            final var button = new Button(texts.get("rules.title." + topic.name()));
             button.getStyleClass().add("rules-chapter");
             button.setMaxWidth(Double.MAX_VALUE);
             button.setOnAction(event -> show(topic));
-            buttons.put(topic, button);
+            this.buttons.put(topic, button);
             chapters.getChildren().add(button);
         }
-        heading.getStyleClass().add("panel-heading");
-        text.getStyleClass().add("rules-text");
-        text.setWrapText(true);
-        text.setPrefWidth(TEXT_WIDTH);
-        text.setMinHeight(Region.USE_PREF_SIZE);
-        VBox page = new VBox(10, heading, text);
+        this.heading.getStyleClass().add("panel-heading");
+        this.text.getStyleClass().add("rules-text");
+        this.text.setWrapText(true);
+        this.text.setPrefWidth(TEXT_WIDTH);
+        this.text.setMinHeight(Region.USE_PREF_SIZE);
+        final var page = new VBox(10, this.heading, this.text);
         HBox.setHgrow(page, Priority.ALWAYS);
-        HBox body = new HBox(22, chapters, page);
+        final var body = new HBox(22, chapters, page);
 
-        Label title = new Label(texts.get("rules.title"));
+        final var title = new Label(texts.get("rules.title"));
         title.getStyleClass().add("panel-title");
-        panel = new VBox(14, title, body, closeButton);
-        panel.getStyleClass().add("panel");
-        panel.setAlignment(Pos.TOP_LEFT);
-        panel.setMaxWidth(WIDTH);
-        panel.setMaxHeight(Region.USE_PREF_SIZE);
+        this.panel = new VBox(14, title, body, closeButton);
+        this.panel.getStyleClass().add("panel");
+        this.panel.setAlignment(Pos.TOP_LEFT);
+        this.panel.setMaxWidth(WIDTH);
+        this.panel.setMaxHeight(Region.USE_PREF_SIZE);
     }
 
     /** Returns the window showing {@code topic}. */
-    Node node(RuleTopic topic) {
+    Node node(final RuleTopic topic) {
         show(topic);
-        return panel;
+        return this.panel;
     }
 
-    private void show(RuleTopic topic) {
-        heading.setText(texts.get("rules.title." + topic.name()));
-        text.setText(texts.get("rules.text." + topic.name()));
-        for (Map.Entry<RuleTopic, Button> entry : buttons.entrySet()) {
+    private void show(final RuleTopic topic) {
+        this.heading.setText(this.texts.get("rules.title." + topic.name()));
+        this.text.setText(this.texts.get("rules.text." + topic.name()));
+        for (final var entry : this.buttons.entrySet()) {
             entry.getValue().getStyleClass().remove("on");
             if (entry.getKey() == topic) {
                 entry.getValue().getStyleClass().add("on");

@@ -7,24 +7,69 @@
     <groupId>name.ulbricht</groupId>
     <artifactId>skat</artifactId>
     <version>1.0.0</version>
-    <packaging>jar</packaging>
+
     <name>Skat</name>
     <description>Skat for Windows 7: one player against two computer players</description>
-    <inceptionYear>2026</inceptionYear>
-    <organization>
-        <name>Skat</name>
-    </organization>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/license/mit</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
 
+    <!--
+        All projects share this POM layout; only the "Project" properties and the dependencies
+        differ. Commands:
+          mvnw verify                  compile, Checkstyle, tests, Javadoc check
+          mvnw compile exec:exec       start the application
+          mvnw -Ppackage package       Windows 7 package (differs from the other projects, see below)
+        Maven must run on JDK 27 (JAVA_HOME): maven-jar-plugin uses the jar tool of Maven's own
+        JDK to write module descriptors. Compiling, testing, running and packaging use the JDK
+        from ~/.m2/toolchains.xml that matches java.toolchain.
+    -->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.release>11</maven.compiler.release>
-        <main.class>name.ulbricht.skat.Launcher</main.class>
+        <project.build.outputTimestamp>2026-12-01T00:00:00Z</project.build.outputTimestamp>
 
+        <!-- Java: Skat stays on Java 11, the last Java that runs on Windows 7 -->
+        <maven.compiler.release>11</maven.compiler.release>
+        <java.toolchain>[11,12)</java.toolchain>
+
+        <!-- Libraries: JavaFX 11 and JUnit 5 (JUnit 6 needs Java 17) -->
         <javafx.version>11.0.2</javafx.version>
-        <junit.version>5.14.4</junit.version>
-        <checkstyle.version>14.3.0</checkstyle.version>
-        <spotbugs.version>4.10.5</spotbugs.version>
+        <junit.version>5.14.5</junit.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
+
+        <!-- Plugins -->
+        <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+        <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+        <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+        <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <maven-toolchains-plugin.version>3.3.0</maven-toolchains-plugin.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <maven-wrapper-plugin.version>3.3.4</maven-wrapper-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+        <versions-maven-plugin.version>2.25.3</versions-maven-plugin.version>
+        <launch4j-maven-plugin.version>2.7.0</launch4j-maven-plugin.version>
+
+        <!-- Project -->
+        <main.module>name.ulbricht.skat</main.module>
+        <!-- a plain main class, so that Skat.exe can start the JAR from the class path -->
+        <main.class>name.ulbricht.skat.Main</main.class>
+        <!-- JVM options for tests and exec:exec (may be empty) -->
+        <jvm.options/>
+        <!-- additional JVM options for the tests only (may be empty) -->
+        <test.jvm.options>-Djava.util.prefs.PreferencesFactory=name.ulbricht.skat.ui.InMemoryPreferencesFactory --add-opens name.ulbricht.skat/name.ulbricht.skat.ui=java.prefs</test.jvm.options>
     </properties>
 
     <dependencyManagement>
@@ -45,6 +90,7 @@
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
         </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -53,40 +99,147 @@
     </dependencies>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>${maven-clean-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${maven-resources-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven-jar-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>${maven-install-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${maven-deploy-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>${maven-site-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-enforcer-plugin</artifactId>
+                    <version>${maven-enforcer-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-toolchains-plugin</artifactId>
+                    <version>${maven-toolchains-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-checkstyle-plugin</artifactId>
+                    <version>${maven-checkstyle-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-antrun-plugin</artifactId>
+                    <version>${maven-antrun-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>${maven-javadoc-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-wrapper-plugin</artifactId>
+                    <version>${maven-wrapper-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${exec-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>versions-maven-plugin</artifactId>
+                    <version>${versions-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>com.akathist.maven.plugins.launch4j</groupId>
+                    <artifactId>launch4j-maven-plugin</artifactId>
+                    <version>${launch4j-maven-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.16.0</version>
-                <configuration>
-                    <release>${maven.compiler.release}</release>
-                    <compilerArgs>
-                        <arg>-Xlint:all</arg>
-                        <arg>-Werror</arg>
-                    </compilerArgs>
-                </configuration>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>require-maven</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireMavenVersion>
+                                    <version>[3.10.2,)</version>
+                                </requireMavenVersion>
+                                <requireJavaVersion>
+                                    <version>[27,)</version>
+                                    <message>Run Maven on JDK 27 or newer (set JAVA_HOME).</message>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
+            <!-- Selects the JDK for compiling, testing and exec:exec. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.5.1</version>
+                <artifactId>maven-toolchains-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>toolchain</goal>
+                        </goals>
+                    </execution>
+                </executions>
                 <configuration>
-                    <archive>
-                        <manifest>
-                            <mainClass>${main.class}</mainClass>
-                        </manifest>
-                    </archive>
+                    <toolchains>
+                        <jdk>
+                            <version>${java.toolchain}</version>
+                        </jdk>
+                    </toolchains>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.6.0</version>
                 <dependencies>
                     <dependency>
                         <groupId>com.puppycrawl.tools</groupId>
@@ -112,37 +265,72 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>com.github.spotbugs</groupId>
-                <artifactId>spotbugs-maven-plugin</artifactId>
-                <version>${spotbugs.version}.0</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.github.spotbugs</groupId>
-                        <artifactId>spotbugs</artifactId>
-                        <version>${spotbugs.version}</version>
-                    </dependency>
-                </dependencies>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <effort>Max</effort>
-                    <threshold>Medium</threshold>
-                    <excludeFilterFile>config/spotbugs/exclude.xml</excludeFilterFile>
+                    <compilerArgs>
+                        <arg>-Xlint:all</arg>
+                        <arg>-Werror</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>${jvm.options} ${test.jvm.options}</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${main.class}</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <!--
+                Javadoc completeness and correctness: doclint checks every public and protected
+                element of the main code; any warning fails the build. The API documentation
+                lands in target/reports/apidocs.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <doclint>all</doclint>
+                    <failOnWarnings>true</failOnWarnings>
+                    <quiet>true</quiet>
+                    <!--
+                        Deviation from the other projects: maven-javadoc-plugin adds the javadoc
+                        option for leaving out the web fonts (JDK 23 and newer) when Maven runs on
+                        such a JDK, even though the javadoc of the JDK 11 toolchain runs here and
+                        stops with "invalid flag". This switches the automatic option off.
+                    -->
+                    <disableNoFonts>true</disableNoFonts>
                 </configuration>
                 <executions>
                     <execution>
-                        <id>spotbugs</id>
+                        <id>javadoc</id>
                         <phase>verify</phase>
                         <goals>
-                            <goal>check</goal>
+                            <goal>javadoc-no-fork</goal>
                         </goals>
                     </execution>
                 </executions>
             </plugin>
+            <!-- mvnw compile exec:exec starts the application on the module path. -->
             <plugin>
-                <groupId>org.openjfx</groupId>
-                <artifactId>javafx-maven-plugin</artifactId>
-                <version>0.0.8</version>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>${main.class}</mainClass>
+                    <!-- a plain name: exec-maven-plugin looks it up in the JDK toolchain -->
+                    <executable>java</executable>
+                    <!-- one string, so that ${jvm.options} may hold several options or none -->
+                    <commandlineArgs>${jvm.options} --module-path %modulepath --module ${main.module}/${main.class}</commandlineArgs>
                 </configuration>
             </plugin>
         </plugins>
@@ -150,24 +338,49 @@
 
     <profiles>
         <!--
-            The package for Windows 7: mvnw.cmd -P windows package
-            Builds target/dist/Skat (Skat.exe, lib/skat.jar, a 32-bit Java 11 runtime with JavaFX made
-            by jlink) and zips it to target/Skat-<version>.zip. Needs a 32-bit JDK 11 that includes
-            JavaFX, e.g. Liberica JDK 11 Full for Windows x86; set its folder with -Djdk.x86=...
+            mvnw -Ppackage package
+            Unlike the other projects (jlink + jpackage of JDK 27), Skat is delivered for Windows 7:
+            target/dist/Skat (Skat.exe, lib/skat.jar, a 32-bit Java 11 runtime with JavaFX made by
+            jlink, Liesmich.txt), zipped to target/Skat-<version>.zip. jpackage does not exist in
+            JDK 11, and a launcher made by a newer jpackage would be 64-bit only.
+            Needs a 32-bit JDK 11 that includes JavaFX (Liberica JDK 11.0.20.1 Full for Windows x86)
+            in .tools/jdk-x86/jdk-11.0.20.1-full or given with -Djdk.x86=...
+            Skat.exe starts skat.jar from the class path; module-info is ignored there.
         -->
         <profile>
-            <id>windows</id>
+            <id>package</id>
             <properties>
                 <jdk.x86>${project.basedir}/.tools/jdk-x86/jdk-11.0.20.1-full</jdk.x86>
                 <dist.dir>${project.build.directory}/dist/Skat</dist.dir>
-                <runtime.modules>java.base,java.desktop,javafx.controls,jdk.unsupported,jdk.localedata</runtime.modules>
+                <runtime.modules>java.base,java.desktop,java.prefs,javafx.controls,jdk.unsupported,jdk.localedata</runtime.modules>
             </properties>
             <build>
                 <plugins>
                     <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>require-platform</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireFilesExist>
+                                            <files>
+                                                <file>${jdk.x86}/bin/jlink.exe</file>
+                                            </files>
+                                            <message>The 32-bit JDK 11 with JavaFX is missing; put it into .tools/jdk-x86 or set -Djdk.x86=...</message>
+                                        </requireFilesExist>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
                         <groupId>com.akathist.maven.plugins.launch4j</groupId>
                         <artifactId>launch4j-maven-plugin</artifactId>
-                        <version>2.7.0</version>
                         <executions>
                             <execution>
                                 <id>exe</id>
@@ -180,7 +393,7 @@
                                     <outfile>${dist.dir}/Skat.exe</outfile>
                                     <dontWrapJar>true</dontWrapJar>
                                     <jar>lib/skat.jar</jar>
-                                    <icon>${project.basedir}/src/packaging/skat.ico</icon>
+                                    <icon>${project.basedir}/src/packaging/windows/skat.ico</icon>
                                     <errTitle>Skat</errTitle>
                                     <chdir>.</chdir>
                                     <classPath>
@@ -221,7 +434,6 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-antrun-plugin</artifactId>
-                        <version>3.1.0</version>
                         <executions>
                             <execution>
                                 <id>runtime</id>

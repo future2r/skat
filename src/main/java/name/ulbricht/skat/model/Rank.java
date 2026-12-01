@@ -27,7 +27,7 @@ public enum Rank {
 
     private final int points;
 
-    Rank(int points) {
+    Rank(final int points) {
         this.points = points;
     }
 
@@ -37,6 +37,6 @@ public enum Rank {
      * @return the points (0 to 11)
      */
     public int points() {
-        return points;
+        return this.points;
     }
 }

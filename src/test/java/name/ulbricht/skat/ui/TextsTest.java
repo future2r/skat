@@ -6,17 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -40,14 +36,15 @@ class TextsTest {
 
     @Test
     void allLiteralKeysExist() throws IOException {
-        List<Path> sources;
-        try (Stream<Path> files = Files.walk(Paths.get("src/main/java"))) {
+        final List<Path> sources;
+        try (var files = Files.walk(Path.of("src/main/java"))) {
             sources = files.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList());
         }
-        for (Path source : sources) {
-            Matcher matcher = KEY.matcher(new String(Files.readAllBytes(source), StandardCharsets.UTF_8));
+        for (final var source : sources) {
+            final var matcher = KEY.matcher(Files.readString(source));
             while (matcher.find()) {
-                assertTrue(bundle.containsKey(matcher.group(1)), "Missing text " + matcher.group(1) + " in " + source);
+                assertTrue(this.bundle.containsKey(matcher.group(1)),
+                        "Missing text " + matcher.group(1) + " in " + source);
             }
         }
     }
@@ -55,19 +52,19 @@ class TextsTest {
     /** Catches keys chosen by a condition, e.g. {@code get(won ? "result.won" : "result.lost")}. */
     @Test
     void allKeyLikeLiteralsInTheUiExist() throws IOException {
-        Pattern literal = Pattern.compile("\"([a-z][a-zA-Z]*(\\.[a-zA-Z0-9]+)+)\"");
-        List<Path> sources;
-        try (Stream<Path> files = Files.walk(Paths.get("src/main/java/name/ulbricht/skat/ui"))) {
+        final var literal = Pattern.compile("\"([a-z][a-zA-Z]*(\\.[a-zA-Z0-9]+)+)\"");
+        final List<Path> sources;
+        try (var files = Files.walk(Path.of("src/main/java/name/ulbricht/skat/ui"))) {
             sources = files.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList());
         }
-        for (Path source : sources) {
-            Matcher matcher = literal.matcher(new String(Files.readAllBytes(source), StandardCharsets.UTF_8));
+        for (final var source : sources) {
+            final var matcher = literal.matcher(Files.readString(source));
             while (matcher.find()) {
-                String key = matcher.group(1);
-                boolean resource = key.endsWith(".css") || key.endsWith(".properties")
+                final var key = matcher.group(1);
+                final var resource = key.endsWith(".css") || key.endsWith(".properties")
                         || key.startsWith("name.ulbricht.skat.");
-                boolean systemProperty = key.startsWith("user.");
-                assertTrue(resource || systemProperty || bundle.containsKey(key),
+                final var systemProperty = key.startsWith("user.");
+                assertTrue(resource || systemProperty || this.bundle.containsKey(key),
                         "Missing text " + key + " in " + source);
             }
         }
@@ -75,69 +72,69 @@ class TextsTest {
 
     @Test
     void allEnumKeysExist() {
-        for (Suit suit : Suit.values()) {
-            assertTrue(bundle.containsKey("suit." + suit.name()));
+        for (final var suit : Suit.values()) {
+            assertTrue(this.bundle.containsKey("suit." + suit.name()));
         }
-        for (Rank rank : Rank.values()) {
-            assertTrue(bundle.containsKey("rank." + rank.name()));
-            assertTrue(bundle.containsKey("rank.short." + rank.name()));
+        for (final var rank : Rank.values()) {
+            assertTrue(this.bundle.containsKey("rank." + rank.name()));
+            assertTrue(this.bundle.containsKey("rank.short." + rank.name()));
         }
-        for (PlayerId player : PlayerId.values()) {
-            assertTrue(bundle.containsKey("player." + player.name()));
+        for (final var player : PlayerId.values()) {
+            assertTrue(this.bundle.containsKey("player." + player.name()));
         }
-        for (Seat seat : Seat.values()) {
-            assertTrue(bundle.containsKey("seat." + seat.name()));
+        for (final var seat : Seat.values()) {
+            assertTrue(this.bundle.containsKey("seat." + seat.name()));
         }
-        for (GameType type : GameType.values()) {
-            assertTrue(bundle.containsKey("game." + type.name()));
+        for (final var type : GameType.values()) {
+            assertTrue(this.bundle.containsKey("game." + type.name()));
         }
-        for (Rank rank : Rank.values()) {
-            assertTrue(bundle.containsKey("rank.article." + rank.name()));
+        for (final var rank : Rank.values()) {
+            assertTrue(this.bundle.containsKey("rank.article." + rank.name()));
         }
-        for (Advice.Reason reason : Advice.Reason.values()) {
-            assertTrue(bundle.containsKey("tip.reason." + reason.name()), "Missing reason " + reason);
+        for (final var reason : Advice.Reason.values()) {
+            assertTrue(this.bundle.containsKey("tip.reason." + reason.name()), "Missing reason " + reason);
         }
-        for (Strength strength : Strength.values()) {
-            assertTrue(bundle.containsKey("strength." + strength.name()));
-            assertTrue(bundle.containsKey("strength.text." + strength.name()));
+        for (final var strength : Strength.values()) {
+            assertTrue(this.bundle.containsKey("strength." + strength.name()));
+            assertTrue(this.bundle.containsKey("strength.text." + strength.name()));
         }
-        for (RuleTopic topic : RuleTopic.values()) {
-            assertTrue(bundle.containsKey("rules.title." + topic.name()));
-            assertTrue(bundle.containsKey("rules.text." + topic.name()));
+        for (final var topic : RuleTopic.values()) {
+            assertTrue(this.bundle.containsKey("rules.title." + topic.name()));
+            assertTrue(this.bundle.containsKey("rules.text." + topic.name()));
         }
-        for (CardDeck deck : CardDeck.values()) {
-            assertTrue(bundle.containsKey("deck." + deck.name()));
+        for (final var deck : CardDeck.values()) {
+            assertTrue(this.bundle.containsKey("deck." + deck.name()));
         }
-        assertTrue(bundle.containsKey("calc.matadors.with"));
-        assertTrue(bundle.containsKey("calc.matadors.without"));
+        assertTrue(this.bundle.containsKey("calc.matadors.with"));
+        assertTrue(this.bundle.containsKey("calc.matadors.without"));
     }
 
     /** Every French text replaces an existing one, and all suit, Unter, Ober and game names have one. */
     @Test
     void frenchTextsReplaceExistingOnes() {
-        for (String key : bundle.keySet()) {
+        for (final var key : this.bundle.keySet()) {
             if (key.startsWith(Texts.FRENCH_PREFIX)) {
-                String replaced = key.substring(Texts.FRENCH_PREFIX.length());
-                assertTrue(bundle.containsKey(replaced), key + " replaces no text");
+                final var replaced = key.substring(Texts.FRENCH_PREFIX.length());
+                assertTrue(this.bundle.containsKey(replaced), key + " replaces no text");
             }
         }
-        for (Suit suit : Suit.values()) {
-            assertTrue(bundle.containsKey(Texts.FRENCH_PREFIX + "suit." + suit.name()));
-            assertTrue(bundle.containsKey(Texts.FRENCH_PREFIX + "game." + GameType.suitGame(suit).name()));
+        for (final var suit : Suit.values()) {
+            assertTrue(this.bundle.containsKey(Texts.FRENCH_PREFIX + "suit." + suit.name()));
+            assertTrue(this.bundle.containsKey(Texts.FRENCH_PREFIX + "game." + GameType.suitGame(suit).name()));
         }
-        assertTrue(bundle.containsKey(Texts.FRENCH_PREFIX + "rank." + Rank.UNTER.name()));
-        assertTrue(bundle.containsKey(Texts.FRENCH_PREFIX + "rank." + Rank.OBER.name()));
+        assertTrue(this.bundle.containsKey(Texts.FRENCH_PREFIX + "rank." + Rank.UNTER.name()));
+        assertTrue(this.bundle.containsKey(Texts.FRENCH_PREFIX + "rank." + Rank.OBER.name()));
     }
 
     @Test
     void frenchDeckUsesFrenchNames() {
-        Texts texts = new Texts();
-        Describe describe = new Describe(texts);
+        final var texts = new Texts();
+        final var describe = new Describe(texts);
         texts.setFrench(true);
         assertEquals("die Pik-Dame", texts.cardWithArticle(card("lO")));
         assertEquals("Du musst Herz zugeben. Der Herz-Bube ist Trumpf und zählt nicht als Herz.",
                 describe.playHint(cards("aU hU lA hA h9"), cards("hK h8"), GameType.LEAVES));
-        HandGrouping.CardGroup trump = HandGrouping.group(cards("aU l7"), GameType.LEAVES).get(0);
+        final var trump = HandGrouping.group(cards("aU l7"), GameType.LEAVES).get(0);
         assertEquals("Trumpf: Buben und Pik", describe.groupLabel(trump, GameType.LEAVES));
         texts.setFrench(false);
         assertEquals("den Grün-Ober", texts.cardWithArticle(card("lO")));
@@ -145,12 +142,12 @@ class TextsTest {
 
     @Test
     void everyImageDeckHasAllCardsAndABack() {
-        for (CardDeck deck : CardDeck.values()) {
+        for (final var deck : CardDeck.values()) {
             if (!deck.hasImages()) {
                 continue;
             }
             assertTrue(CardView.hasImage(deck, "back"), deck + " back");
-            for (Card card : Card.all()) {
+            for (final var card : Card.all()) {
                 assertTrue(CardView.hasImage(deck, CardView.fileName(card)), deck + " " + card);
             }
         }

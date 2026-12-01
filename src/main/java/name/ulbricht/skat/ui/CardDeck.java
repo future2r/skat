@@ -14,23 +14,23 @@ enum CardDeck {
     private final String folder;
     private final boolean french;
 
-    CardDeck(String folder, boolean french) {
+    CardDeck(final String folder, final boolean french) {
         this.folder = folder;
         this.french = french;
     }
 
     /** The folder below {@code name/ulbricht/skat/ui/decks} with the card images, or {@code null} if drawn. */
     String folder() {
-        return folder;
+        return this.folder;
     }
 
     /** Tells whether the cards come from image files. */
     boolean hasImages() {
-        return folder != null;
+        return this.folder != null;
     }
 
     /** Tells whether the deck has French suits, so the texts use the French names. */
     boolean isFrench() {
-        return french;
+        return this.french;
     }
 }

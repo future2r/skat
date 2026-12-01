@@ -33,7 +33,7 @@ public final class Bidding {
      */
     public Seat toAct() {
         requireOpen();
-        return sayerToAct ? sayer : listener;
+        return this.sayerToAct ? this.sayer : this.listener;
     }
 
     /**
@@ -42,7 +42,7 @@ public final class Bidding {
      * @return {@code true} if a new value is to be said
      */
     public boolean isAskingToSay() {
-        return sayerToAct;
+        return this.sayerToAct;
     }
 
     /**
@@ -52,7 +52,7 @@ public final class Bidding {
      * @return the value in question, or -1 if no higher value exists
      */
     public int pendingValue() {
-        return sayerToAct ? BidValues.next(bid) : bid;
+        return this.sayerToAct ? BidValues.next(this.bid) : this.bid;
     }
 
     /**
@@ -61,7 +61,7 @@ public final class Bidding {
      * @return the current bid, or 0 if nothing was said yet
      */
     public int currentBid() {
-        return bid;
+        return this.bid;
     }
 
     /**
@@ -70,7 +70,7 @@ public final class Bidding {
      * @return {@code true} once a declarer is found or all passed
      */
     public boolean isDone() {
-        return stage == Stage.DONE;
+        return this.stage == Stage.DONE;
     }
 
     /**
@@ -79,7 +79,7 @@ public final class Bidding {
      * @return {@code true} if the game is passed in
      */
     public boolean isPassedIn() {
-        return stage == Stage.DONE && winner == null;
+        return this.stage == Stage.DONE && this.winner == null;
     }
 
     /**
@@ -88,7 +88,7 @@ public final class Bidding {
      * @return the declarer's seat, or {@code null} if the bidding is open or passed in
      */
     public Seat winner() {
-        return winner;
+        return this.winner;
     }
 
     /**
@@ -98,19 +98,19 @@ public final class Bidding {
      */
     public void accept() {
         requireOpen();
-        if (!sayerToAct) {
-            sayerToAct = true;
+        if (!this.sayerToAct) {
+            this.sayerToAct = true;
             return;
         }
-        int next = BidValues.next(bid);
+        final var next = BidValues.next(this.bid);
         if (next < 0) {
             throw new IllegalStateException("No higher bid exists");
         }
-        bid = next;
-        if (stage == Stage.FOREHAND_ALONE) {
-            finish(sayer);
+        this.bid = next;
+        if (this.stage == Stage.FOREHAND_ALONE) {
+            finish(this.sayer);
         } else {
-            sayerToAct = false;
+            this.sayerToAct = false;
         }
     }
 
@@ -121,20 +121,20 @@ public final class Bidding {
      */
     public void pass() {
         requireOpen();
-        Seat survivor = sayerToAct ? listener : sayer;
-        switch (stage) {
+        final var survivor = this.sayerToAct ? this.listener : this.sayer;
+        switch (this.stage) {
             case MIDDLE_TO_FORE:
-                stage = Stage.REAR_TO_SURVIVOR;
-                sayer = Seat.REARHAND;
-                listener = survivor;
-                sayerToAct = true;
+                this.stage = Stage.REAR_TO_SURVIVOR;
+                this.sayer = Seat.REARHAND;
+                this.listener = survivor;
+                this.sayerToAct = true;
                 break;
             case REAR_TO_SURVIVOR:
-                if (bid == 0) {
-                    stage = Stage.FOREHAND_ALONE;
-                    sayer = Seat.FOREHAND;
-                    listener = null;
-                    sayerToAct = true;
+                if (this.bid == 0) {
+                    this.stage = Stage.FOREHAND_ALONE;
+                    this.sayer = Seat.FOREHAND;
+                    this.listener = null;
+                    this.sayerToAct = true;
                 } else {
                     finish(survivor);
                 }
@@ -143,17 +143,17 @@ public final class Bidding {
                 finish(null);
                 break;
             default:
-                throw new IllegalStateException("Unexpected stage " + stage);
+                throw new IllegalStateException("Unexpected stage " + this.stage);
         }
     }
 
-    private void finish(Seat declarer) {
-        winner = declarer;
-        stage = Stage.DONE;
+    private void finish(final Seat declarer) {
+        this.winner = declarer;
+        this.stage = Stage.DONE;
     }
 
     private void requireOpen() {
-        if (stage == Stage.DONE) {
+        if (this.stage == Stage.DONE) {
             throw new IllegalStateException("The bidding is over");
         }
     }

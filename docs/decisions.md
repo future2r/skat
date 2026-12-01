@@ -11,6 +11,7 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 | Delivery | ZIP with the folder `Skat`: `Skat.exe`, a bundled 32-bit Java runtime (Liberica JDK 11.0.20.1 with JavaFX, reduced with jlink) and the German player instructions `Liesmich.txt`; no installation. A second double click brings the open window to the front instead of starting Skat again |
 | Screen | Designed for at least 1024×768, scaled up; in wider windows (up to 16:9) the top bar, the hint bar and the distance to Ludwig and Richard grow, the middle of the table stays the same |
 | Language | User interface and player instructions German only; code, code documentation and all other project documentation English |
+| Settings | Stored with `java.util.prefs` under the node `name/ulbricht/skat` (on Windows in the registry of the current user, `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\name\ulbricht\skat`), the same way in all projects. Settings files of older versions (`%APPDATA%\Skat\settings.properties`) are not taken over |
 
 ## Rules (ISkO, the official German Skat rules)
 | Topic | Decision |

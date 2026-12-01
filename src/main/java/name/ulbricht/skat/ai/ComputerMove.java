@@ -1,11 +1,7 @@
 package name.ulbricht.skat.ai;
 
-import java.util.List;
-
 import name.ulbricht.skat.engine.Game;
 import name.ulbricht.skat.engine.PlayerView;
-import name.ulbricht.skat.model.Card;
-import name.ulbricht.skat.model.Seat;
 
 /**
  * Performs the next action of a computer player in a game.
@@ -22,12 +18,12 @@ public final class ComputerMove {
      * @param player the computer player of the acting seat
      * @throws IllegalStateException if no seat is acting
      */
-    public static void perform(Game game, ComputerPlayer player) {
-        Seat seat = game.actingSeat();
+    public static void perform(final Game game, final ComputerPlayer player) {
+        final var seat = game.actingSeat();
         if (seat == null) {
             throw new IllegalStateException("No seat is acting in phase " + game.phase());
         }
-        PlayerView view = new PlayerView(game, seat);
+        final var view = new PlayerView(game, seat);
         switch (game.phase()) {
             case BIDDING:
                 if (player.acceptBid(view)) {
@@ -44,7 +40,7 @@ public final class ComputerMove {
                 }
                 break;
             case DISCARD:
-                List<Card> discard = player.discard(view);
+                final var discard = player.discard(view);
                 game.discard(discard.get(0), discard.get(1));
                 break;
             case DECLARATION:

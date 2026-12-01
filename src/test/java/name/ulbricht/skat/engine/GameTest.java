@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +23,7 @@ class GameTest {
 
     /** Forehand holds all leaves, the Unter of acorns and the ace of hearts: a strong leaves game. */
     private static Deal deal() {
-        Map<Seat, List<Card>> hands = new EnumMap<>(Seat.class);
+        final var hands = new EnumMap<Seat, List<Card>>(Seat.class);
         hands.put(Seat.FOREHAND, cards("aU lU lA l10 lK lO l9 l8 l7 hA"));
         hands.put(Seat.MIDDLEHAND, cards("hU bU aA a10 aK aO a9 a8 a7 h10"));
         hands.put(Seat.REARHAND, cards("bA b10 bK bO b9 b8 b7 hK hO h9"));
@@ -32,8 +31,8 @@ class GameTest {
     }
 
     /** Middlehand passes, rearhand passes, forehand plays for 18 and takes the skat. */
-    private static Game gameWithForehandDeclaring(GameType type) {
-        Game game = new Game(deal());
+    private static Game gameWithForehandDeclaring(final GameType type) {
+        final var game = new Game(deal());
         game.passBid();
         game.passBid();
         game.acceptBid();
@@ -47,7 +46,7 @@ class GameTest {
 
     @Test
     void biddingLeadsToSkatDecision() {
-        Game game = new Game(deal());
+        final var game = new Game(deal());
         assertEquals(Seat.MIDDLEHAND, game.actingSeat());
         game.passBid();
         game.passBid();
@@ -58,7 +57,7 @@ class GameTest {
 
     @Test
     void allPassedIsPassedIn() {
-        Game game = new Game(deal());
+        final var game = new Game(deal());
         game.passBid();
         game.passBid();
         game.passBid();
@@ -67,7 +66,7 @@ class GameTest {
 
     @Test
     void declarationMustMatchHandDecision() {
-        Game game = new Game(deal());
+        final var game = new Game(deal());
         game.passBid();
         game.passBid();
         game.acceptBid();
@@ -78,7 +77,7 @@ class GameTest {
 
     @Test
     void forehandLeadsAndPlayerMustZugeben() {
-        Game game = gameWithForehandDeclaring(GameType.LEAVES);
+        final var game = gameWithForehandDeclaring(GameType.LEAVES);
         assertEquals(Seat.FOREHAND, game.actingSeat());
         game.play(card("hA"));
         assertEquals(cards("h10"), game.playableCards());
@@ -87,7 +86,7 @@ class GameTest {
 
     @Test
     void trickWaitsForCollectionAndWinnerLeads() {
-        Game game = gameWithForehandDeclaring(GameType.LEAVES);
+        final var game = gameWithForehandDeclaring(GameType.LEAVES);
         game.play(card("hA"));
         game.play(card("h10"));
         game.play(card("h9"));
@@ -100,7 +99,7 @@ class GameTest {
 
     @Test
     void takeBackOnlyWhileNobodyPlayedAfterwards() {
-        Game game = gameWithForehandDeclaring(GameType.LEAVES);
+        final var game = gameWithForehandDeclaring(GameType.LEAVES);
         game.play(card("hA"));
         assertTrue(game.canTakeBack(Seat.FOREHAND));
         game.play(card("h10"));
@@ -118,7 +117,7 @@ class GameTest {
 
     @Test
     void nullEndsAsSoonAsDeclarerTakesATrick() {
-        Game game = gameWithForehandDeclaring(GameType.NULL);
+        final var game = gameWithForehandDeclaring(GameType.NULL);
         game.play(card("hA"));
         game.play(card("h10"));
         game.play(card("h9"));
@@ -130,9 +129,9 @@ class GameTest {
 
     @Test
     void nullBelowBidCannotBeDeclared() {
-        Game game = new Game(deal());
+        final var game = new Game(deal());
         game.acceptBid();
-        for (int i = 0; i < 4; i++) {
+        for (var i = 0; i < 4; i++) {
             game.acceptBid();
             game.acceptBid();
         }
@@ -140,7 +139,7 @@ class GameTest {
         game.passBid();
         assertTrue(game.bid() > 23);
         game.takeSkat();
-        List<Card> hand = new ArrayList<>(game.hand(game.declarer()));
+        final var hand = new ArrayList<Card>(game.hand(game.declarer()));
         game.discard(hand.get(0), hand.get(1));
         assertFalse(game.canDeclare(Declaration.of(GameType.NULL)));
     }

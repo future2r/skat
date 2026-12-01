@@ -21,47 +21,47 @@ final class StrongPlayer implements ComputerPlayer {
     private final SimplePlayer rules = new SimplePlayer();
     private final Random random;
 
-    StrongPlayer(long seed) {
-        random = new Random(seed);
+    StrongPlayer(final long seed) {
+        this.random = new Random(seed);
     }
 
     @Override
-    public boolean acceptBid(PlayerView view) {
-        return rules.acceptBid(view);
+    public boolean acceptBid(final PlayerView view) {
+        return this.rules.acceptBid(view);
     }
 
     @Override
-    public boolean playHand(PlayerView view) {
-        return rules.playHand(view);
+    public boolean playHand(final PlayerView view) {
+        return this.rules.playHand(view);
     }
 
     @Override
-    public List<Card> discard(PlayerView view) {
-        return rules.discard(view);
+    public List<Card> discard(final PlayerView view) {
+        return this.rules.discard(view);
     }
 
     @Override
-    public Declaration declare(PlayerView view) {
-        return rules.declare(view);
+    public Declaration declare(final PlayerView view) {
+        return this.rules.declare(view);
     }
 
     @Override
-    public Card play(PlayerView view) {
-        List<Card> playable = view.playableCards();
-        Card fallback = rules.play(view);
+    public Card play(final PlayerView view) {
+        final var playable = view.playableCards();
+        final var fallback = this.rules.play(view);
         if (playable.size() == 1) {
             return fallback;
         }
-        Sampler sampler = new Sampler(view);
-        double[] totals = new double[playable.size()];
-        long deadline = System.nanoTime() + TIME_BUDGET_NANOS;
-        int samples = 0;
+        final var sampler = new Sampler(view);
+        final var totals = new double[playable.size()];
+        final var deadline = System.nanoTime() + TIME_BUDGET_NANOS;
+        var samples = 0;
         while (samples < SAMPLES && System.nanoTime() < deadline) {
-            Sampler.World world = sampler.sample(random);
+            final var world = sampler.sample(this.random);
             if (world == null) {
                 break;
             }
-            for (int i = 0; i < playable.size(); i++) {
+            for (var i = 0; i < playable.size(); i++) {
                 totals[i] += new Playout(view, world).run(playable.get(i));
             }
             samples++;
@@ -70,8 +70,8 @@ final class StrongPlayer implements ComputerPlayer {
             return fallback;
         }
         // On a tie the rules of thumb decide.
-        int best = playable.indexOf(fallback);
-        for (int i = 0; i < playable.size(); i++) {
+        var best = playable.indexOf(fallback);
+        for (var i = 0; i < playable.size(); i++) {
             if (totals[i] > totals[best] + 1e-9) {
                 best = i;
             }

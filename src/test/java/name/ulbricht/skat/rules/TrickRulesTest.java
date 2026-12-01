@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class TrickRulesTest {
 
     @Test
     void trumpsDescending() {
-        List<Card> trumps = CardOrder.trumpsDescending(GameType.LEAVES);
+        final var trumps = CardOrder.trumpsDescending(GameType.LEAVES);
         assertEquals(cards("aU lU hU bU lA l10 lK lO l9 l8 l7"), trumps);
         assertEquals(cards("aU lU hU bU"), CardOrder.trumpsDescending(GameType.GRAND));
         assertTrue(CardOrder.trumpsDescending(GameType.NULL).isEmpty());
@@ -58,13 +57,13 @@ class TrickRulesTest {
 
     @Test
     void anyCardWhenSuitIsMissing() {
-        List<Card> hand = cards("aU lA bO b8");
+        final var hand = cards("aU lA bO b8");
         assertEquals(hand, TrickRules.playableCards(hand, cards("hK"), GameType.LEAVES));
     }
 
     @Test
     void anyCardWhenLeading() {
-        assertEquals(HAND, TrickRules.playableCards(HAND, Collections.emptyList(), GameType.LEAVES));
+        assertEquals(HAND, TrickRules.playableCards(HAND, List.of(), GameType.LEAVES));
     }
 
     @Test

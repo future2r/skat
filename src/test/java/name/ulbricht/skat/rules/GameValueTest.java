@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,14 +17,14 @@ class GameValueTest {
 
     @Test
     void matadorsWith() {
-        Matadors matadors = Matadors.of(cards("aU hU lA l10 lK hA h9 h7 bO b8 aK b10"), GameType.LEAVES);
+        final var matadors = Matadors.of(cards("aU hU lA l10 lK hA h9 h7 bO b8 aK b10"), GameType.LEAVES);
         assertTrue(matadors.isWith());
         assertEquals(1, matadors.count());
     }
 
     @Test
     void matadorsWithout() {
-        Matadors matadors = Matadors.of(cards("hU lA l10 lK hA h9 h7 bO b8 aK b10 a9"), GameType.LEAVES);
+        final var matadors = Matadors.of(cards("hU lA l10 lK hA h9 h7 bO b8 aK b10 a9"), GameType.LEAVES);
         assertFalse(matadors.isWith());
         assertEquals(2, matadors.count());
     }
@@ -32,7 +32,7 @@ class GameValueTest {
     @Test
     void matadorsInGrandCountOnlyUnter() {
         assertEquals(4, Matadors.of(cards("aU lU hU bU lA l10 lK hA h9 h7 bO b8"), GameType.GRAND).count());
-        Matadors without = Matadors.of(cards("aA a10 lA l10 lK hA h9 h7 bO b8 aK b10"), GameType.GRAND);
+        final var without = Matadors.of(cards("aA a10 lA l10 lK hA h9 h7 bO b8 aK b10"), GameType.GRAND);
         assertFalse(without.isWith());
         assertEquals(4, without.count());
     }
@@ -54,13 +54,13 @@ class GameValueTest {
 
     @Test
     void grandOuvertWithFourIsTheHighestGame() {
-        Declaration grandOuvert = new Declaration(GameType.GRAND, true, true, true, true);
+        final var grandOuvert = new Declaration(GameType.GRAND, true, true, true, true);
         assertEquals(264, GameValue.guaranteed(grandOuvert, 4));
     }
 
     @Test
     void announcedSchneiderCountsTwice() {
-        Declaration declaration = new Declaration(GameType.ACORNS, true, true, false, false);
+        final var declaration = new Declaration(GameType.ACORNS, true, true, false, false);
         assertEquals(72, GameValue.guaranteed(declaration, 2));
     }
 
@@ -86,7 +86,7 @@ class GameValueTest {
 
     @Test
     void bidValuesStartWithTheKnownSequence() {
-        assertEquals(Arrays.asList(18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55,
+        assertEquals(List.of(18, 20, 22, 23, 24, 27, 30, 33, 35, 36, 40, 44, 45, 46, 48, 50, 54, 55,
                 59, 60), BidValues.all().subList(0, 20));
         assertEquals(264, (int) BidValues.all().get(BidValues.all().size() - 1));
         assertEquals(18, BidValues.next(0));

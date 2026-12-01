@@ -1,6 +1,5 @@
 package name.ulbricht.skat.model;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -26,20 +25,20 @@ public final class Deal {
      * @param skat the two skat cards
      * @throws IllegalArgumentException if a hand or the skat has the wrong size
      */
-    public Deal(Map<Seat, List<Card>> hands, List<Card> skat) {
-        Map<Seat, List<Card>> copy = new EnumMap<>(Seat.class);
-        for (Seat seat : Seat.values()) {
-            List<Card> hand = hands.get(seat);
+    public Deal(final Map<Seat, List<Card>> hands, final List<Card> skat) {
+        final var copy = new EnumMap<Seat, List<Card>>(Seat.class);
+        for (final var seat : Seat.values()) {
+            final var hand = hands.get(seat);
             if (hand == null || hand.size() != HAND_SIZE) {
                 throw new IllegalArgumentException("Seat " + seat + " needs " + HAND_SIZE + " cards");
             }
-            copy.put(seat, Collections.unmodifiableList(new ArrayList<>(hand)));
+            copy.put(seat, List.copyOf(hand));
         }
         if (skat.size() != SKAT_SIZE) {
             throw new IllegalArgumentException("The skat needs " + SKAT_SIZE + " cards");
         }
         this.hands = Collections.unmodifiableMap(copy);
-        this.skat = Collections.unmodifiableList(new ArrayList<>(skat));
+        this.skat = List.copyOf(skat);
     }
 
     /**
@@ -48,8 +47,8 @@ public final class Deal {
      * @param seat the seat
      * @return an unmodifiable list of ten cards
      */
-    public List<Card> hand(Seat seat) {
-        return hands.get(seat);
+    public List<Card> hand(final Seat seat) {
+        return this.hands.get(seat);
     }
 
     /**
@@ -58,6 +57,6 @@ public final class Deal {
      * @return an unmodifiable list of two cards
      */
     public List<Card> skat() {
-        return skat;
+        return this.skat;
     }
 }

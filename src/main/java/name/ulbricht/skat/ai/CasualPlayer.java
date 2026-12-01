@@ -22,38 +22,38 @@ final class CasualPlayer implements ComputerPlayer {
     private final SimplePlayer rules = new SimplePlayer();
     private final Random random;
 
-    CasualPlayer(long seed) {
-        random = new Random(seed);
+    CasualPlayer(final long seed) {
+        this.random = new Random(seed);
     }
 
     /** Bids only up to the value with the skat, as this player never plays hand. */
     @Override
-    public boolean acceptBid(PlayerView view) {
-        int value = view.pendingBidValue();
-        return value > 0 && value <= HandEvaluator.maxBid(view.hand()) && random.nextDouble() >= SHY;
+    public boolean acceptBid(final PlayerView view) {
+        final var value = view.pendingBidValue();
+        return value > 0 && value <= HandEvaluator.maxBid(view.hand()) && this.random.nextDouble() >= SHY;
     }
 
     @Override
-    public boolean playHand(PlayerView view) {
+    public boolean playHand(final PlayerView view) {
         return false;
     }
 
     @Override
-    public List<Card> discard(PlayerView view) {
-        return rules.discard(view);
+    public List<Card> discard(final PlayerView view) {
+        return this.rules.discard(view);
     }
 
     @Override
-    public Declaration declare(PlayerView view) {
-        return rules.declare(view);
+    public Declaration declare(final PlayerView view) {
+        return this.rules.declare(view);
     }
 
     @Override
-    public Card play(PlayerView view) {
-        List<Card> playable = view.playableCards();
-        if (playable.size() > 1 && random.nextDouble() < CARELESS) {
-            return playable.get(random.nextInt(playable.size()));
+    public Card play(final PlayerView view) {
+        final var playable = view.playableCards();
+        if (playable.size() > 1 && this.random.nextDouble() < CARELESS) {
+            return playable.get(this.random.nextInt(playable.size()));
         }
-        return rules.play(view);
+        return this.rules.play(view);
     }
 }

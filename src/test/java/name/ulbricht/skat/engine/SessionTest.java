@@ -24,7 +24,7 @@ class SessionTest {
 
     @Test
     void forehandSitsLeftOfTheDealerAndTheDealIsPassedClockwise() {
-        Session session = new Session(1, PlayerId.RIGHT);
+        final var session = new Session(1, PlayerId.RIGHT);
         session.startGame();
         assertEquals(PlayerId.HUMAN, session.playerAt(Seat.FOREHAND));
         assertEquals(PlayerId.LEFT, session.playerAt(Seat.MIDDLEHAND));
@@ -37,7 +37,7 @@ class SessionTest {
 
     @Test
     void abandonedGameLetsTheNextPlayerDeal() {
-        Session session = new Session(1, PlayerId.RIGHT);
+        final var session = new Session(1, PlayerId.RIGHT);
         session.startGame();
         assertTrue(session.isGameRunning());
         assertThrows(IllegalStateException.class, session::startGame);
@@ -50,11 +50,11 @@ class SessionTest {
 
     @Test
     void everyTrickIsPlayedClockwiseStartingWithItsLeader() {
-        Session session = new Session(5, PlayerId.RIGHT);
-        SimplePlayer player = new SimplePlayer();
-        for (int games = 0; games < 50; games++) {
-            Game game = session.startGame();
-            List<PlayerId> order = new ArrayList<>();
+        final var session = new Session(5, PlayerId.RIGHT);
+        final var player = new SimplePlayer();
+        for (var games = 0; games < 50; games++) {
+            final var game = session.startGame();
+            final var order = new ArrayList<PlayerId>();
             while (game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN) {
                 if (game.phase() == Phase.TRICK_COMPLETE) {
                     assertClockwise(order);
@@ -70,13 +70,13 @@ class SessionTest {
         }
     }
 
-    private static void assertClockwise(List<PlayerId> order) {
+    private static void assertClockwise(final List<PlayerId> order) {
         assertEquals(3, order.size());
         assertEquals(order.get(0).next(), order.get(1));
         assertEquals(order.get(1).next(), order.get(2));
     }
 
-    private static void passIn(Game game) {
+    private static void passIn(final Game game) {
         game.passBid();
         game.passBid();
         game.passBid();

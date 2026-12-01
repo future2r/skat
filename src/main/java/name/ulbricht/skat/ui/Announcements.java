@@ -16,45 +16,45 @@ final class Announcements {
     private boolean ouvert;
 
     boolean isSchneider() {
-        return schneider;
+        return this.schneider;
     }
 
     boolean isSchwarz() {
-        return schwarz;
+        return this.schwarz;
     }
 
     boolean isOuvert() {
-        return ouvert;
+        return this.ouvert;
     }
 
     boolean isAny() {
-        return schneider || schwarz || ouvert;
+        return this.schneider || this.schwarz || this.ouvert;
     }
 
     /** Switches Schneider; switching it off also switches off Schwarz, which includes it. */
     void toggleSchneider() {
-        schneider = !schneider;
-        if (!schneider) {
-            schwarz = false;
+        this.schneider = !this.schneider;
+        if (!this.schneider) {
+            this.schwarz = false;
         }
     }
 
     /** Switches Schwarz; switching it on also switches on Schneider. */
     void toggleSchwarz() {
-        schwarz = !schwarz;
-        if (schwarz) {
-            schneider = true;
+        this.schwarz = !this.schwarz;
+        if (this.schwarz) {
+            this.schneider = true;
         }
     }
 
     void toggleOuvert() {
-        ouvert = !ouvert;
+        this.ouvert = !this.ouvert;
     }
 
     void reset() {
-        schneider = false;
-        schwarz = false;
-        ouvert = false;
+        this.schneider = false;
+        this.schwarz = false;
+        this.ouvert = false;
     }
 
     /**
@@ -64,13 +64,14 @@ final class Announcements {
      * @param hand whether the declarer plays hand
      * @return the declaration, or {@code null} if the announcements are not allowed for this game
      */
-    Declaration declaration(GameType type, boolean hand) {
+    Declaration declaration(final GameType type, final boolean hand) {
         if (type == GameType.NULL) {
-            return new Declaration(type, hand, false, false, ouvert);
+            return new Declaration(type, hand, false, false, this.ouvert);
         }
         if (!hand && isAny()) {
             return null;
         }
-        return new Declaration(type, hand, schneider || schwarz || ouvert, schwarz || ouvert, ouvert);
+        return new Declaration(type, hand, this.schneider || this.schwarz || this.ouvert,
+                this.schwarz || this.ouvert, this.ouvert);
     }
 }

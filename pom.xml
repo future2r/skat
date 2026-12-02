@@ -19,11 +19,10 @@
     </licenses>
 
     <!--
-        All projects share this POM layout; only the "Project" properties and the dependencies
-        differ. Commands:
+        Project-specific values are the "Project" properties and the dependencies. Commands:
           mvnw verify                  compile, Checkstyle, tests, Javadoc check
           mvnw compile exec:exec       start the application
-          mvnw -Ppackage package       Windows 7 package (differs from the other projects, see below)
+          mvnw -Ppackage package       Windows 7 package (see the "package" profile below)
         Maven must run on JDK 27 (JAVA_HOME): maven-jar-plugin uses the jar tool of Maven's own
         JDK to write module descriptors. Compiling, testing, running and packaging use the JDK
         from ~/.m2/toolchains.xml that matches java.toolchain.
@@ -305,10 +304,10 @@
                     <failOnWarnings>true</failOnWarnings>
                     <quiet>true</quiet>
                     <!--
-                        Deviation from the other projects: maven-javadoc-plugin adds the javadoc
-                        option for leaving out the web fonts (JDK 23 and newer) when Maven runs on
-                        such a JDK, even though the javadoc of the JDK 11 toolchain runs here and
-                        stops with "invalid flag". This switches the automatic option off.
+                        maven-javadoc-plugin adds the javadoc option for leaving out the web fonts
+                        (JDK 23 and newer) when Maven runs on such a JDK, even though the javadoc of the
+                        JDK 11 toolchain runs here and stops with "invalid flag". This switches the
+                        automatic option off.
                     -->
                     <disableNoFonts>true</disableNoFonts>
                 </configuration>
@@ -339,7 +338,7 @@
     <profiles>
         <!--
             mvnw -Ppackage package
-            Unlike the other projects (jlink + jpackage of JDK 27), Skat is delivered for Windows 7:
+            Skat is delivered for Windows 7 (jlink, but no jpackage):
             target/dist/Skat (Skat.exe, lib/skat.jar, a 32-bit Java 11 runtime with JavaFX made by
             jlink, Liesmich.txt), zipped to target/Skat-<version>.zip. jpackage does not exist in
             JDK 11, and a launcher made by a newer jpackage would be 64-bit only.

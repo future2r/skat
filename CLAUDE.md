@@ -11,12 +11,10 @@ Player-facing description: `README.md`.
   also on test code), all tests (on the module path), and javadoc with doclint on the main code
   (every public and protected element needs a complete doc comment; warnings fail the build).
 - `mvnw compile exec:exec`: starts the application.
-- `mvnw -Ppackage package`: the Windows 7 package, see "Windows package" below. Unlike the other
-  projects it does not use jpackage.
-- The POM has the same layout in all projects under `D:\private\java` (blockout, dlx, javafx-gallery,
-  locale-explorer, skat, sound, synthesizer). Keep it that way: project-specific values go into the
-  "Project" properties and the dependencies. All plugin and library versions are pinned as
-  properties ("Libraries", "Plugins"); check for updates with `mvnw versions:display-plugin-updates versions:display-property-updates`.
+- `mvnw -Ppackage package`: the Windows 7 package, see "Windows package" below; it does not use
+  jpackage.
+- Project-specific values go into the POM's "Project" properties and the dependencies. All plugin
+  and library versions are pinned as properties ("Libraries", "Plugins"); check for updates with `mvnw versions:display-plugin-updates versions:display-property-updates`.
 
 ## Rules
 
@@ -30,7 +28,7 @@ Player-facing description: `README.md`.
 - `final` wherever possible: local variables, parameters and catch parameters that are not reassigned. Every instance field is accessed with `this.` (Checkstyle enforces both).
 - Entry point: `Main` in the root package only launches the application; the JavaFX application class is `<Name>App`.
 - Settings are stored with `java.util.prefs` under the node `name/ulbricht/<artifactId>`; tests use the in-memory preferences factory.
-- Text files follow `.editorconfig` (shared by all projects).
+- Text files follow `.editorconfig`.
 
 ## Project specifics
 

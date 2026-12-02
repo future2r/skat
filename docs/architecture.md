@@ -11,7 +11,7 @@ code and code documentation are English. Product decisions are recorded in
 |---|---|
 | Language level | Java 11 (`--release 11`), one module `name.ulbricht.skat` (`src/main/java/module-info.java`) |
 | UI | JavaFX 11 (OpenJFX 11.0.2 from Maven Central for building and testing), no FXML, layouts built in code |
-| Build | Maven 3.10.2 via Maven Wrapper (`mvnw`); Maven runs on JDK 27, compiling and tests use the JDK 11 toolchain from `~/.m2/toolchains.xml`. The POM layout is shared with the other Java projects (blockout, dlx, javafx-gallery, locale-explorer, sound, synthesizer) |
+| Build | Maven 3.10.2 via Maven Wrapper (`mvnw`); Maven runs on JDK 27, compiling and tests use the JDK 11 toolchain from `~/.m2/toolchains.xml` |
 | Tests | JUnit 5 |
 | Quality gates | `mvnw verify`: javac `-Xlint:all -Werror`, Checkstyle (also test code), unit tests (on the module path), javadoc with doclint (complete doc comments on the public API) |
 | Runtime for delivery | Liberica JDK 11.0.20.1 Full, Windows x86 (32-bit, includes JavaFX; the last update whose notes list Windows 7), reduced with `jlink` to java.base, java.desktop, javafx.controls, jdk.unsupported, jdk.localedata (de, en): about 47 MB |

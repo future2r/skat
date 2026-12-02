@@ -208,7 +208,8 @@ public final class ScreenshotTool {
         throw new IllegalStateException("No Null ouvert found");
     }
 
-    private static Declaration declaration(final Game game) {
+    /** Chooses the first game whose value reaches the bid, or else the best suit game. */
+    static Declaration declaration(final Game game) {
         final var cards = new ArrayList<Card>(game.hand(game.declarer()));
         cards.addAll(game.skat());
         for (final var type : GameType.values()) {
@@ -221,7 +222,7 @@ public final class ScreenshotTool {
     }
 
     /** In-memory settings; the deck can be chosen with -Ddeck=CLEAR, ALTENBURG or FRENCH. */
-    private static Settings settings() {
+    static Settings settings() {
         final var settings = Settings.inMemory();
         final var deck = System.getProperty("deck");
         if (deck != null) {
@@ -230,17 +231,19 @@ public final class ScreenshotTool {
         return settings;
     }
 
-    private static void runComputers(final GameController controller) {
+    /** Lets the computer players move until it is the human's turn. */
+    static void runComputers(final GameController controller) {
         while (controller.isComputerTurn()) {
             controller.computerStep();
         }
     }
 
     private static void save(final Scene scene, final String name) throws IOException {
-        writePng(scene.snapshot(null), name);
+        writePng(scene.snapshot(null), new File(OUTPUT, name + ".png"));
     }
 
-    private static void writePng(final Image image, final String name) throws IOException {
+    /** Writes an image as PNG. */
+    static void writePng(final Image image, final File file) throws IOException {
         final var width = (int) image.getWidth();
         final var height = (int) image.getHeight();
         final var buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
@@ -250,6 +253,6 @@ public final class ScreenshotTool {
                 buffered.setRGB(x, y, reader.getArgb(x, y));
             }
         }
-        ImageIO.write(buffered, "png", new File(OUTPUT, name + ".png"));
+        ImageIO.write(buffered, "png", file);
     }
 }

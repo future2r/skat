@@ -3,6 +3,8 @@
 Desktop Skat for Windows 7: one player against the computer players Ludwig and Richard, following
 the official German Skat rules (ISkO). Built with Java 11 and JavaFX 11; the user interface is German.
 
+![Skat: the first trick of a game on the green table, the player's hand sorted by suit below](docs/screenshot.png)
+
 Product decisions are recorded in `docs/decisions.md`, the structure and milestones in
 `docs/architecture.md`, the UI terms in `docs/terms.md`. The player instructions shipped with the
 game are in `src/packaging/readme-player.txt` (German).
@@ -40,6 +42,9 @@ Maven itself is provided by the Maven Wrapper.
 | `./mvnw -Ppackage package` | Windows 7 package `target/dist/Skat` (`Skat.exe`, 32-bit runtime, `Liesmich.txt`) and `target/Skat-<version>.zip` |
 
 On Windows use `mvnw.cmd` instead of `./mvnw`.
+
+The picture at the top of this file is rendered without a window:
+`./mvnw test -Dtest=ReadmeScreenshotTest -Dscreenshot=docs/screenshot.png`.
 
 The package runs on 32- and 64-bit Windows 7 and newer without installation: unzip and start
 `Skat.exe`. Settings are stored with `java.util.prefs` under the node `name/ulbricht/skat`; on Windows

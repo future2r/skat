@@ -97,7 +97,8 @@ Dependencies point downwards only: `ui → ai → engine → rules → model`, a
 engine and the computer players are testable and simulate whole games headless.
 
 Tools in the test sources (run by hand, not unit tests): `ScreenshotTool`
-(renders every phase to PNG without a window), `StrengthDuel` (compares the
+(renders every phase to PNG without a window), `ReadmeScreenshotTest` (renders
+`docs/screenshot.png`, runs only with `-Dscreenshot=...`), `StrengthDuel` (compares the
 strengths). Outside the build, `tools/IconGenerator.java` (single-file program, JDK 27)
 draws the application icon with Java2D and writes the window icons and `src/packaging/windows/skat.ico`.
 

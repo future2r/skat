@@ -54,7 +54,7 @@ public final class PlayerView {
      * @return the known skat cards; empty otherwise
      */
     public List<Card> knownSkat() {
-        if (this.seat == this.game.declarer() && !this.game.isHand()) {
+        if (isDeclarer() && !this.game.isHand() && this.game.phase() != Phase.SKAT_DECISION) {
             return new ArrayList<>(this.game.skat());
         }
         return List.of();
@@ -184,8 +184,12 @@ public final class PlayerView {
      * Returns the cards this player may play now.
      *
      * @return the playable cards
+     * @throws IllegalStateException if it is not this player's turn to play a card
      */
     public List<Card> playableCards() {
+        if (this.game.actingSeat() != this.seat) {
+            throw new IllegalStateException("Not on turn: " + this.seat);
+        }
         return this.game.playableCards();
     }
 }

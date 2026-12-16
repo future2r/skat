@@ -20,11 +20,11 @@ public final class MainWindow {
      * Creates the scene, shows the window maximized and deals the first game.
      *
      * @param stage the primary stage
-     * @param title the window title
      */
-    public static void show(final Stage stage, final String title) {
-        final var controller = new GameController(System.nanoTime(), Settings.forUser(), SoundPlayer.create());
-        stage.setTitle(title);
+    public static void show(final Stage stage) {
+        final var controller = new GameController(System.nanoTime(), Settings.forUser(),
+                SoundPlayer.create()::play);
+        stage.setTitle(new Texts().get("app.title"));
         AppIcons.apply(stage);
         stage.setScene(createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT));
         stage.setMinWidth(MIN_WIDTH);

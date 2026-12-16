@@ -29,8 +29,7 @@ public enum PlayerId {
      * @return the player on that seat
      */
     public PlayerId onSeatWhenDealing(final Seat seat) {
-        final var forehand = next();
-        var result = forehand;
+        var result = next();
         for (var i = 0; i < seat.ordinal(); i++) {
             result = result.next();
         }

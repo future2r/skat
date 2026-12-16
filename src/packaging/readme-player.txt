@@ -26,8 +26,8 @@ Danach startet ein Doppelklick auf "Skat" auf dem Desktop das Spiel.
 Einstellungen
 -------------
 
-Spielstärke und Ton stellt man im Spiel ein: oben rechts auf "Menü"
-klicken, dann "Einstellungen ...". Sie werden in der Windows-Registrierung
+Spielstärke, Karten und Ton stellt man im Spiel ein: oben rechts auf
+"Menü" klicken, dann "Einstellungen ...". Sie werden in der Windows-Registrierung
 des Benutzers gespeichert.
 
 

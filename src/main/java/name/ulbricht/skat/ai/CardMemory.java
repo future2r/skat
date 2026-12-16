@@ -23,6 +23,8 @@ final class CardMemory {
 
     private final GameType type;
     private final List<Card> unseen = new ArrayList<>();
+    /** The unseen cards and the declarer's open cards: everything the others may still play. */
+    private final List<Card> outstanding = new ArrayList<>();
     private final Map<Seat, Set<Suit>> suitVoids = new EnumMap<>(Seat.class);
     private final Set<Seat> trumpVoids = EnumSet.noneOf(Seat.class);
 
@@ -45,11 +47,30 @@ final class CardMemory {
                 memory.unseen.add(card);
             }
         }
+        memory.outstanding.addAll(memory.unseen);
+        memory.outstanding.addAll(view.openHand());
+        if (!view.openHand().isEmpty()) {
+            memory.noteOpenHand(view.declarer(), view.openHand());
+        }
         for (final var trick : view.tricks()) {
             memory.noteVoids(trick.cards(), trick.leader());
         }
         memory.noteVoids(view.currentTrick(), view.trickLeader());
         return memory;
+    }
+
+    /** Open cards show at once which suits the declarer does not hold. */
+    private void noteOpenHand(final Seat declarer, final List<Card> openHand) {
+        final var suits = this.suitVoids.get(declarer);
+        suits.addAll(EnumSet.allOf(Suit.class));
+        this.trumpVoids.add(declarer);
+        for (final var card : openHand) {
+            if (CardOrder.isTrump(card, this.type)) {
+                this.trumpVoids.remove(declarer);
+            } else {
+                suits.remove(card.suit());
+            }
+        }
     }
 
     private void noteVoids(final List<Card> trick, final Seat leader) {
@@ -89,27 +110,26 @@ final class CardMemory {
     }
 
     /**
-     * Tells whether an opponent of {@code player} may still hold a trump: some trump is unseen and
+     * Tells whether an opponent of the declarer may still hold a trump: some trump is outstanding and
      * not every opponent has shown to have none. In a hand game unseen trumps may also lie in the
      * skat, so only the opponents' voids settle it.
      */
-    boolean opponentMayHoldTrump(final Seat player, final Seat declarer) {
-        if (unseenTrumps() == 0) {
+    boolean opponentMayHoldTrump(final Seat declarer) {
+        if (outstandingTrumps() == 0) {
             return false;
         }
         for (final var seat : Seat.values()) {
-            final var opponent = player == declarer ? seat != player : seat == declarer;
-            if (opponent && !this.trumpVoids.contains(seat)) {
+            if (seat != declarer && !this.trumpVoids.contains(seat)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Counts the unseen trumps. */
-    int unseenTrumps() {
+    /** Counts the trumps that are unseen or in the declarer's open hand. */
+    int outstandingTrumps() {
         var count = 0;
-        for (final var card : this.unseen) {
+        for (final var card : this.outstanding) {
             if (CardOrder.isTrump(card, this.type)) {
                 count++;
             }
@@ -117,9 +137,9 @@ final class CardMemory {
         return count;
     }
 
-    /** Tells whether no unseen card of the same group beats {@code card}. */
+    /** Tells whether no card of the same group that is still to come beats {@code card}. */
     boolean isHighest(final Card card) {
-        for (final var other : this.unseen) {
+        for (final var other : this.outstanding) {
             if (CardOrder.follows(card, other, this.type) && CardOrder.beats(other, card, this.type)) {
                 return false;
             }

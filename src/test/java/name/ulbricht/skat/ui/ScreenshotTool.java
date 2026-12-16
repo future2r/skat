@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Consumer;
 
 import javax.imageio.ImageIO;
 
@@ -18,13 +19,16 @@ import name.ulbricht.skat.engine.Phase;
 import name.ulbricht.skat.model.Card;
 import name.ulbricht.skat.model.Declaration;
 import name.ulbricht.skat.model.GameType;
-import name.ulbricht.skat.sound.SoundPlayer;
+import name.ulbricht.skat.sound.Sound;
 
 /**
  * Plays one game off-screen and saves a screenshot of every phase to {@code target/screenshots}.
  * No window is opened. Run manually with the test class path; not part of the unit tests.
  */
 public final class ScreenshotTool {
+
+    /** Plays no sound. */
+    static final Consumer<Sound> SILENT = sound -> { };
 
     private static final File OUTPUT = new File("target/screenshots");
 
@@ -55,10 +59,7 @@ public final class ScreenshotTool {
     }
 
     private static void run(final long seed) throws IOException {
-        if (!OUTPUT.isDirectory() && !OUTPUT.mkdirs()) {
-            throw new IOException("Cannot create " + OUTPUT);
-        }
-        final var controller = new GameController(seed, settings(), SoundPlayer.silent());
+        final var controller = new GameController(seed, settings(), SILENT);
         controller.setAnimated(false);
         final var scene = MainWindow.createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT);
         controller.start();
@@ -147,10 +148,7 @@ public final class ScreenshotTool {
      * Rendered in a 16:9 window to check the wide layout.
      */
     private static void runAsPartner(final long seed) throws IOException {
-        if (!OUTPUT.isDirectory() && !OUTPUT.mkdirs()) {
-            throw new IOException("Cannot create " + OUTPUT);
-        }
-        final var controller = new GameController(seed, settings(), SoundPlayer.silent());
+        final var controller = new GameController(seed, settings(), SILENT);
         controller.setAnimated(false);
         final var scene = MainWindow.createScene(controller, TableScreen.MAX_WIDTH, TableScreen.HEIGHT);
         controller.start();
@@ -185,11 +183,8 @@ public final class ScreenshotTool {
      * announces Null ouvert, and shows the table with the open cards.
      */
     private static void runOuvert(final long seed) throws IOException {
-        if (!OUTPUT.isDirectory() && !OUTPUT.mkdirs()) {
-            throw new IOException("Cannot create " + OUTPUT);
-        }
         for (var candidate = seed; candidate < seed + 20_000; candidate++) {
-            final var controller = new GameController(candidate, settings(), SoundPlayer.silent());
+            final var controller = new GameController(candidate, settings(), SILENT);
             controller.setAnimated(false);
             final var scene = MainWindow.createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT);
             controller.start();
@@ -223,7 +218,7 @@ public final class ScreenshotTool {
 
     /** In-memory settings; the deck can be chosen with -Ddeck=CLEAR, ALTENBURG or FRENCH. */
     static Settings settings() {
-        final var settings = Settings.inMemory();
+        final var settings = new Settings(new InMemoryPreferences(null, ""));
         final var deck = System.getProperty("deck");
         if (deck != null) {
             settings.setDeck(CardDeck.valueOf(deck));
@@ -242,8 +237,12 @@ public final class ScreenshotTool {
         writePng(scene.snapshot(null), new File(OUTPUT, name + ".png"));
     }
 
-    /** Writes an image as PNG. */
+    /** Writes an image as PNG and creates the folder of {@code file} if needed. */
     static void writePng(final Image image, final File file) throws IOException {
+        final var folder = file.getAbsoluteFile().getParentFile();
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            throw new IOException("Cannot create " + folder);
+        }
         final var width = (int) image.getWidth();
         final var height = (int) image.getHeight();
         final var buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);

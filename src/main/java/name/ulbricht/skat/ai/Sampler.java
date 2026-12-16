@@ -9,6 +9,7 @@ import java.util.Random;
 
 import name.ulbricht.skat.engine.PlayerView;
 import name.ulbricht.skat.model.Card;
+import name.ulbricht.skat.model.Deal;
 import name.ulbricht.skat.model.GameType;
 import name.ulbricht.skat.model.Seat;
 import name.ulbricht.skat.rules.CardOrder;
@@ -41,7 +42,6 @@ final class Sampler {
 
     private static final int ATTEMPTS = 30;
     private static final int DECLARER_TRUMP_WEIGHT = 3;
-    private static final int SKAT_SIZE = 2;
 
     private final Seat me;
     private final Seat declarer;
@@ -58,7 +58,7 @@ final class Sampler {
         this.type = view.declaration().type();
         this.memory = CardMemory.of(view);
         this.knownSkat = view.knownSkat();
-        this.skatCapacity = this.knownSkat.isEmpty() ? SKAT_SIZE : 0;
+        this.skatCapacity = this.knownSkat.isEmpty() ? Deal.SKAT_SIZE : 0;
         final var open = view.openHand();
         for (final var seat : Seat.values()) {
             final var cards = new ArrayList<Card>();

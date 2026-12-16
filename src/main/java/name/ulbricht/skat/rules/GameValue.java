@@ -78,8 +78,8 @@ public final class GameValue {
     }
 
     /**
-     * Computes the value the declarer reaches for sure, i.e. without Schneider or Schwarz.
-     * This is what the declaration dialog shows.
+     * Computes the value with the given matadors that needs neither Schneider nor Schwarz to be
+     * reached beyond what is announced. This is what the declaration dialog shows.
      *
      * @param declaration the declared game
      * @param matadors the number of matadors (ignored for Null)

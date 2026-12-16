@@ -35,7 +35,6 @@ final class Playout {
     private Seat toPlay;
     private int declarerPoints;
     private int declarerTricks;
-    private int opponentTricks;
     private boolean over;
 
     Playout(final PlayerView view, final Sampler.World world) {
@@ -53,8 +52,6 @@ final class Playout {
             if (done.winner() == this.declarer) {
                 this.declarerPoints += done.points();
                 this.declarerTricks++;
-            } else {
-                this.opponentTricks++;
             }
         }
     }
@@ -84,8 +81,6 @@ final class Playout {
         if (winner == this.declarer) {
             this.declarerPoints += Card.totalPoints(this.trick);
             this.declarerTricks++;
-        } else {
-            this.opponentTricks++;
         }
         this.trick.clear();
         this.leader = winner;
@@ -98,13 +93,7 @@ final class Playout {
             return this.declarerTricks == 0 ? 1 : 0;
         }
         final var points = this.declarerPoints + this.skatPoints;
-        var won = points >= GameResult.WINNING_POINTS;
-        if (this.declaration.isSchneiderAnnounced()) {
-            won = won && points >= GameResult.SCHNEIDER_POINTS;
-        }
-        if (this.declaration.isSchwarzAnnounced()) {
-            won = won && this.opponentTricks == 0;
-        }
+        final var won = GameResult.isGoalReached(this.declaration, points, this.declarerTricks);
         var value = (won ? 1 : 0) + points * POINTS_WEIGHT;
         if (points >= GameResult.SCHNEIDER_POINTS) {
             value += SCHNEIDER_BONUS;
@@ -124,10 +113,16 @@ final class Playout {
             return playable.get(0);
         }
         if (this.type == GameType.NULL) {
-            return SimplePlayer.nullRule(playable, this.trick, this.type, seat == this.declarer).card();
+            return SimplePlayer.nullRule(playable, this.trick, this.leader, seat, this.declarer, List.of())
+                    .card();
         }
         if (!this.trick.isEmpty()) {
-            return SimplePlayer.followRule(playable, this.trick, this.type, this.leader, seat, this.declarer).card();
+            // Good enough for a guess: a partner's trump or ace usually holds the trick.
+            final var lead = this.trick.get(0);
+            final var partnerHolds = lead.rank() == Rank.ACE || CardOrder.isTrump(lead, this.type);
+            return SimplePlayer
+                    .followRule(playable, this.trick, this.type, this.leader, seat, this.declarer, partnerHolds)
+                    .card();
         }
         final var trumps = SimplePlayer.filter(playable, this.type, true);
         if (seat == this.declarer && !trumps.isEmpty()) {

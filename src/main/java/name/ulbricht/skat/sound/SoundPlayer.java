@@ -38,23 +38,12 @@ public final class SoundPlayer {
     }
 
     /**
-     * Creates a player that never makes a sound, e.g. for screenshots.
-     *
-     * @return the silent player
-     */
-    public static SoundPlayer silent() {
-        return new SoundPlayer(null);
-    }
-
-    /**
      * Plays a sound without waiting for it.
      *
      * @param sound the sound
      */
     public void play(final Sound sound) {
-        if (this.worker != null) {
-            this.worker.execute(() -> playNow(sound));
-        }
+        this.worker.execute(() -> playNow(sound));
     }
 
     /** Runs on the sound thread only. */

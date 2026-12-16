@@ -2,16 +2,11 @@ package name.ulbricht.skat.ui;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-
-import javafx.application.Platform;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import name.ulbricht.skat.engine.Phase;
-import name.ulbricht.skat.sound.SoundPlayer;
 
 /**
  * Renders the picture at the top of {@code README.md} without opening a window:
@@ -25,26 +20,15 @@ class ReadmeScreenshotTest {
 
     @Test
     void renderReadmeScreenshot() throws Exception {
-        final var file = new File(System.getProperty("screenshot")).getAbsoluteFile();
-        final var dir = file.getParentFile();
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            throw new IOException("Cannot create " + dir);
-        }
-        final var done = new CompletableFuture<Void>();
-        Platform.startup(() -> {
-            try {
-                shootFirstTrick(file);
-                done.complete(null);
-            } catch (final Throwable t) {
-                done.completeExceptionally(t);
-            }
+        FxToolkit.call(() -> {
+            shootFirstTrick(new File(System.getProperty("screenshot")));
+            return null;
         });
-        done.get(60, TimeUnit.SECONDS);
     }
 
     /** Plays the deal up to the first complete trick and saves the table at that moment. */
     private static void shootFirstTrick(final File file) throws IOException {
-        final var controller = new GameController(SEED, ScreenshotTool.settings(), SoundPlayer.silent());
+        final var controller = new GameController(SEED, ScreenshotTool.settings(), ScreenshotTool.SILENT);
         controller.setAnimated(false);
         final var scene = MainWindow.createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT);
         controller.start();

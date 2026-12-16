@@ -68,13 +68,7 @@ public final class GameResult {
         }
         final var schneider = declarerPoints >= SCHNEIDER_POINTS || declarerPoints <= SCHNEIDER_LIMIT;
         final var schwarz = declarerTricks == TRICKS || declarerTricks == 0;
-        var won = declarerPoints >= WINNING_POINTS;
-        if (declaration.isSchneiderAnnounced()) {
-            won = won && declarerPoints >= SCHNEIDER_POINTS;
-        }
-        if (declaration.isSchwarzAnnounced()) {
-            won = won && declarerTricks == TRICKS;
-        }
+        var won = isGoalReached(declaration, declarerPoints, declarerTricks);
         final var matadors = Matadors.of(declarerCards, declaration.type());
         var value = GameValue.of(declaration, matadors.count(), schneider, schwarz);
         final var overbid = value < bid;
@@ -83,6 +77,21 @@ public final class GameResult {
             value = GameValue.overbidValue(declaration.type(), bid);
         }
         return new GameResult(declaration, won, overbid, schneider, schwarz, declarerPoints, matadors, value);
+    }
+
+    /**
+     * Tells whether the declarer of a suit game or Grand has the points and tricks to win, including
+     * everything announced. The bid is not checked.
+     *
+     * @param declaration the declared game, not Null
+     * @param declarerPoints the declarer's card points including the skat
+     * @param declarerTricks the number of tricks the declarer took
+     * @return {@code true} if the declarer reached the goal
+     */
+    public static boolean isGoalReached(final Declaration declaration, final int declarerPoints,
+            final int declarerTricks) {
+        return declarerPoints >= (declaration.isSchneiderAnnounced() ? SCHNEIDER_POINTS : WINNING_POINTS)
+                && (!declaration.isSchwarzAnnounced() || declarerTricks == TRICKS);
     }
 
     private static GameResult evaluateNull(final Declaration declaration, final int bid, final int declarerPoints,

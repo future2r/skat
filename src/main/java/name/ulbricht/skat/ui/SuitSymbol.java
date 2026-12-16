@@ -99,7 +99,6 @@ final class SuitSymbol {
     /** Clubs, spades, hearts and diamonds, which stand for acorns, leaves, hearts and bells. */
     private static Node[] frenchShapes(final Suit suit) {
         final var black = "#1a1a1a";
-        final var red = "#d0021b";
         switch (suit) {
             case ACORNS:
                 return new Node[] {
@@ -115,12 +114,9 @@ final class SuitSymbol {
                             + "C13.3 17.6 14.4 18.5 16 18.7 18.5 19 21 17.4 21 14.2 21 9.5 15 6 12 1.5Z", black),
                 };
             case HEARTS:
-                return new Node[] {
-                    path("M12 21.5C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.3 3c2 0 3.7 1.1 4.7 2.8"
-                            + "C13 4.1 14.7 3 16.7 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 13z", red),
-                };
+                return shapes(suit);
             default:
-                return new Node[] {path("M12 1 L20.5 12 L12 23 L3.5 12 Z", red)};
+                return new Node[] {path("M12 1 L20.5 12 L12 23 L3.5 12 Z", "#d0021b")};
         }
     }
 

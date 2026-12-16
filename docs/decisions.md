@@ -27,6 +27,7 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 |---|---|
 | Playable cards | Always highlighted; the others are dimmed and cannot be clicked |
 | Last trick | Can always be looked at |
+| Mouse and keyboard | Cards react to the left mouse button only; the second click of a double click does nothing, as another button may have appeared under the mouse. The button chosen with the Tab key has a blue glow; after every change on the table none is chosen, and Tab goes on with the panel in the middle. While a window is open, the keyboard only reaches its buttons; while a trick slides to its winner, the table takes no input |
 | Tip button ("Tipp") | Yes (bidding, skat, discarding, announcement, card): names the move with a short reason and marks it (the button or card glows; when discarding, the cards are already selected); nothing is played automatically |
 | "Warum?" | Opens the rules at the chapter that fits the situation (bidding, skat and discarding, game value, following suit and trumping, winning) |
 | Rules ("Spielregeln") | In the menu; eight short chapters, shown as big buttons on the left |
@@ -36,11 +37,12 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 | Teams | Coloured label next to the name ("spielt allein" red, "dein Partner" blue, "dein Gegner" grey) and the top bar line "Du und Ludwig gegen Richard" |
 | Top bar | Game name, who plays with whom, trick, bid, points, "Ton an/aus", "Menü". If there is not enough room, the bid is left out first, then the trick counter; texts are never cut short |
 | Counting points | Yes, running display |
-| Computer strength | Chosen in the menu under "Einstellungen …": "Gemütlich" (casual) / "Normal" (default) / "Stark" (strong); applies at once and is stored. Casual now and then plays a careless card, sometimes stops bidding early and never plays hand; Normal remembers the played cards; Strong plays out many possible distributions before every card. From Normal on, the computer players play hand with very strong cards, and Null ouvert hand with a safe Null. The tip always follows the rules of Normal |
+| Computer strength | Chosen in the menu under "Einstellungen …": "Gemütlich" (casual) / "Normal" (default) / "Stark" (strong); applies at once and is stored. Casual now and then plays a careless card, sometimes stops bidding early and never plays hand; Normal remembers the played cards and follows the rules of thumb below; Strong plays out many possible distributions before every card. From Normal on, the computer players play hand with very strong cards, and Null ouvert hand with a safe Null. The tip always follows the rules of Normal |
+| Rules of thumb (Normal and the tips) | The game is chosen once, for the bid, and the skat is put away for it; Null stays possible if two high cards can be put away. The declarer draws trumps with the highest one, or else with a cheap one, never with an ace or ten that could be lost. Opponents give many points only if the trick is safe from the declarer by the cards known so far. An Unter is kept as long as another cheap card will do. Against Null, high cards are thrown away when the card does not matter. Open cards (Ouvert) are taken into account |
 | Collecting a trick | Automatically: a complete trick stays on the table for 2 seconds (2.5 seconds if the own card may still be taken back), then slides to its winner; there is no "Weiter" button, the last trick can be looked at any time. The computer players lay their cards slowly one after another |
 | Bidding | A single plain question with "Ja, halte ich" / "Passe" (or "22 sagen") |
 | Announcement | Big buttons with symbol and game value, a note whether the bid is reached; "Weitere Ansagen …" |
-| Sound | Quiet sounds computed by the program: laying a card, collecting a trick, "your turn", a short tune for won or lost. Switch "Ton an/aus" at the top right and in the settings; the choice is stored |
+| Sound | Quiet sounds computed by the program: laying a card, collecting a trick, "your turn", a short tune for won or lost. "Your turn" only sounds after a move of a computer player, not after an own trick or when the player bids first in a new game. Switch "Ton an/aus" at the top right and in the settings; the choice is stored |
 
 ## Language and names
 | Topic | Decision |

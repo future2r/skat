@@ -5,7 +5,7 @@ Player-facing description: `README.md`.
 
 ## Build
 
-- Maven Wrapper (Maven 3.10.2). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests and `exec:exec`
+- Maven Wrapper (Maven 3.10.3). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests and `exec:exec`
   use the JDK 11 toolchain from `~/.m2/toolchains.xml`.
 - `mvnw verify`: compiles with `-Xlint:all -Werror` (main code also with doclint), runs Checkstyle
   (`config/checkstyle/checkstyle.xml`, also on test code), all tests (on the module path), and javadoc.

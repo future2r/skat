@@ -2,12 +2,15 @@ package name.ulbricht.skat.engine;
 
 import static name.ulbricht.skat.TestCards.card;
 import static name.ulbricht.skat.TestCards.cards;
+import static name.ulbricht.skat.TestCards.nullDeal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -18,6 +21,7 @@ import name.ulbricht.skat.model.Deal;
 import name.ulbricht.skat.model.Declaration;
 import name.ulbricht.skat.model.GameType;
 import name.ulbricht.skat.model.Seat;
+import name.ulbricht.skat.rules.CardOrder;
 
 class GameTest {
 
@@ -142,5 +146,88 @@ class GameTest {
         final var hand = new ArrayList<Card>(game.hand(game.declarer()));
         game.discard(hand.get(0), hand.get(1));
         assertFalse(game.canDeclare(Declaration.of(GameType.NULL)));
+    }
+
+    /** Plays the first playable card for everybody until the game is over. */
+    private static void playToTheEnd(final Game game) {
+        while (game.phase() != Phase.FINISHED) {
+            if (game.phase() == Phase.TRICK_COMPLETE) {
+                game.collectTrick();
+            } else {
+                game.play(game.playableCards().get(0));
+            }
+        }
+    }
+
+    @Test
+    void theSkatCountsForTheHandDeclarer() {
+        // The skat holds the Unter of hearts: forehand is "with 3" and gets its two points.
+        final var hands = new EnumMap<Seat, List<Card>>(Seat.class);
+        hands.put(Seat.FOREHAND, cards("aU lU lA l10 lK lO l9 l8 l7 hA"));
+        hands.put(Seat.MIDDLEHAND, cards("h8 bU aA a10 aK aO a9 a8 a7 h10"));
+        hands.put(Seat.REARHAND, cards("bA b10 bK bO b9 b8 b7 hK hO h9"));
+        final var game = new Game(new Deal(hands, cards("hU h7")));
+        game.passBid();
+        game.passBid();
+        game.acceptBid();
+        game.playHand();
+        game.declare(Declaration.hand(GameType.LEAVES));
+        playToTheEnd(game);
+        final var result = game.result();
+        assertEquals(10, game.tricks().size());
+        assertEquals(3, result.matadors());
+        assertTrue(result.isWon());
+        assertTrue(result.isSchwarz());
+        assertEquals(120, result.declarerPoints());
+        // With 3, game 4, hand 5, Schneider 6, Schwarz 7.
+        assertEquals(77, result.value());
+    }
+
+    @Test
+    void nullIsWonAfterTenTricksWithoutATrick() {
+        final var game = new Game(nullDeal());
+        game.passBid();
+        game.passBid();
+        game.acceptBid();
+        game.playHand();
+        game.declare(new Declaration(GameType.NULL, true, false, false, true));
+        while (game.phase() != Phase.FINISHED) {
+            if (game.phase() == Phase.TRICK_COMPLETE) {
+                game.collectTrick();
+            } else {
+                final var playable = new ArrayList<Card>(game.playableCards());
+                final var byStrength = Comparator.comparingInt((Card c) -> CardOrder.strength(c, GameType.NULL));
+                final var lowest = Collections.min(playable, byStrength);
+                game.play(lowest);
+            }
+        }
+        assertEquals(10, game.tricks().size());
+        assertTrue(game.result().isWon());
+        assertEquals(59, game.result().value());
+    }
+
+    @Test
+    void onlyTwoDifferentOwnCardsCanBePutAway() {
+        final var game = new Game(deal());
+        game.passBid();
+        game.passBid();
+        game.acceptBid();
+        game.takeSkat();
+        assertThrows(IllegalArgumentException.class, () -> game.discard(card("h8"), card("h8")));
+        assertThrows(IllegalArgumentException.class, () -> game.discard(card("h8"), card("bA")));
+        assertEquals(Phase.DISCARD, game.phase());
+        assertEquals(12, game.hand(Seat.FOREHAND).size());
+    }
+
+    @Test
+    void actionsOfAnotherPhaseAreRejected() {
+        final var bidding = new Game(deal());
+        assertThrows(IllegalStateException.class, () -> bidding.play(card("aU")));
+        assertThrows(IllegalStateException.class, bidding::takeSkat);
+        final var playing = gameWithForehandDeclaring(GameType.LEAVES);
+        assertThrows(IllegalStateException.class, playing::acceptBid);
+        assertThrows(IllegalStateException.class, playing::takeSkat);
+        playing.play(card("hA"));
+        assertThrows(IllegalStateException.class, playing::collectTrick);
     }
 }

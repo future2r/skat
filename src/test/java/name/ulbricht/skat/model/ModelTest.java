@@ -2,11 +2,14 @@ package name.ulbricht.skat.model;
 
 import static name.ulbricht.skat.TestCards.card;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -33,12 +36,6 @@ class ModelTest {
     }
 
     @Test
-    void seatsRotateClockwise() {
-        assertEquals(Seat.MIDDLEHAND, Seat.FOREHAND.next());
-        assertEquals(Seat.FOREHAND, Seat.REARHAND.next());
-    }
-
-    @Test
     void playerLeftOfDealerIsForehandAndDealerIsRearhand() {
         assertEquals(PlayerId.LEFT, PlayerId.HUMAN.onSeatWhenDealing(Seat.FOREHAND));
         assertEquals(PlayerId.RIGHT, PlayerId.HUMAN.onSeatWhenDealing(Seat.MIDDLEHAND));
@@ -51,13 +48,20 @@ class ModelTest {
         assertEquals(GameType.LEAVES, GameType.suitGame(Suit.LEAVES));
         assertEquals(11, GameType.LEAVES.baseValue());
         assertTrue(GameType.GRAND.hasTrump());
+        assertThrows(IllegalArgumentException.class, () -> GameType.suitGame(null));
     }
 
     @Test
     void validDeclarations() {
-        new Declaration(GameType.NULL, false, false, false, true);
-        new Declaration(GameType.GRAND, true, true, true, true);
-        new Declaration(GameType.ACORNS, true, true, false, false);
+        final var nullOuvert = new Declaration(GameType.NULL, false, false, false, true);
+        assertFalse(nullOuvert.isHand());
+        assertTrue(nullOuvert.isOuvert());
+        final var schneider = new Declaration(GameType.ACORNS, true, true, false, false);
+        assertTrue(schneider.isHand());
+        assertTrue(schneider.isSchneiderAnnounced());
+        assertFalse(schneider.isSchwarzAnnounced());
+        assertFalse(schneider.isOuvert());
+        assertTrue(new Declaration(GameType.GRAND, true, true, true, true).isSchwarzAnnounced());
     }
 
     @Test
@@ -70,5 +74,19 @@ class ModelTest {
                 () -> new Declaration(GameType.GRAND, true, false, false, true));
         assertThrows(IllegalArgumentException.class,
                 () -> new Declaration(GameType.NULL, true, true, false, false));
+    }
+
+    @Test
+    void aDealNeedsTenCardsPerSeatAndTwoInTheSkat() {
+        final var all = Card.all();
+        final var hands = new EnumMap<Seat, List<Card>>(Seat.class);
+        hands.put(Seat.FOREHAND, all.subList(0, 10));
+        hands.put(Seat.MIDDLEHAND, all.subList(10, 20));
+        assertThrows(IllegalArgumentException.class, () -> new Deal(hands, all.subList(30, 32)));
+        hands.put(Seat.REARHAND, all.subList(20, 29));
+        assertThrows(IllegalArgumentException.class, () -> new Deal(hands, all.subList(30, 32)));
+        hands.put(Seat.REARHAND, all.subList(20, 30));
+        assertThrows(IllegalArgumentException.class, () -> new Deal(hands, all.subList(29, 32)));
+        assertEquals(all.subList(20, 30), new Deal(hands, all.subList(30, 32)).hand(Seat.REARHAND));
     }
 }

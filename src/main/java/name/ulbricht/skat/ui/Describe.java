@@ -65,7 +65,7 @@ final class Describe {
         final var base = type.isSuitGame() ? this.texts.suit(type.trumpSuit()) : this.texts.game(type);
         final var line = this.texts.get("calc.suit", levels, base, type.baseValue(), reached);
         if (result.isOverbid()) {
-            return line + " " + this.texts.get("calc.overbid", result.value());
+            return this.texts.get("calc.overbid", line, result.value());
         }
         return line;
     }
@@ -101,7 +101,7 @@ final class Describe {
         return String.join(", ", parts);
     }
 
-    /** Returns the sum of a trick, e.g. "König 4 + Acht 0 + Ass 11 = 15". */
+    /** Returns the sum of a trick, e.g. "König 4 + Acht 0 + Ass 11 = 15 Augen". */
     String trickSum(final List<Card> cards) {
         final var parts = new ArrayList<String>();
         for (final var card : cards) {
@@ -161,7 +161,7 @@ final class Describe {
         if (trumpLed) {
             return this.texts.get("hint.play.noTrump");
         }
-        if (!type.hasTrump()) {
+        if (hand.stream().noneMatch(card -> CardOrder.isTrump(card, type))) {
             return this.texts.get("hint.play.free", suitName);
         }
         return this.texts.get("hint.play.trumpOrDiscard", suitName);

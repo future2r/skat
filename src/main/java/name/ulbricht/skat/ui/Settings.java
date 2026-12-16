@@ -1,7 +1,5 @@
 package name.ulbricht.skat.ui;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
@@ -22,15 +20,16 @@ final class Settings {
     private static final String DECK = "deck";
 
     private final Preferences node;
-    private final Map<String, String> memory = new HashMap<>();
+    private boolean soundOn;
+    private Strength strength;
+    private CardDeck deck;
 
-    /**
-     * Creates settings stored in {@code node}.
-     *
-     * @param node the preferences node, or {@code null} for settings that live only in memory
-     */
+    /** Reads the settings stored in {@code node}; later changes are stored there as well. */
     Settings(final Preferences node) {
         this.node = node;
+        this.soundOn = !"false".equals(node.get(SOUND, "true"));
+        this.strength = read(STRENGTH, Strength.values(), Strength.NORMAL);
+        this.deck = read(DECK, CardDeck.values(), CardDeck.ALTENBURG);
     }
 
     /** Settings of the current user, in the preferences node {@value #NODE}. */
@@ -38,72 +37,53 @@ final class Settings {
         return new Settings(Preferences.userRoot().node(NODE));
     }
 
-    /** Settings that live only in memory, e.g. for screenshots. */
-    static Settings inMemory() {
-        return new Settings(null);
-    }
-
+    /** Tells whether the sound is on; it is unless switched off. */
     boolean isSoundOn() {
-        return Boolean.parseBoolean(get(SOUND, "true"));
+        return this.soundOn;
     }
 
     void setSoundOn(final boolean on) {
-        put(SOUND, String.valueOf(on));
+        this.soundOn = on;
+        write(SOUND, String.valueOf(on));
     }
 
     /** The computer players' strength; "Normal" unless chosen otherwise. */
     Strength strength() {
-        final var name = get(STRENGTH, Strength.NORMAL.name());
-        for (final var strength : Strength.values()) {
-            if (strength.name().equals(name)) {
-                return strength;
-            }
-        }
-        return Strength.NORMAL;
+        return this.strength;
     }
 
-    void setStrength(final Strength strength) {
-        put(STRENGTH, strength.name());
+    void setStrength(final Strength newStrength) {
+        this.strength = newStrength;
+        write(STRENGTH, newStrength.name());
     }
 
     /** The card deck; the Altenburg deck unless chosen otherwise. */
     CardDeck deck() {
-        final var name = get(DECK, CardDeck.ALTENBURG.name());
-        for (final var deck : CardDeck.values()) {
-            if (deck.name().equals(name)) {
-                return deck;
+        return this.deck;
+    }
+
+    void setDeck(final CardDeck newDeck) {
+        this.deck = newDeck;
+        write(DECK, newDeck.name());
+    }
+
+    /** Reads the stored constant; a missing or unknown one counts as {@code fallback}. */
+    private <E extends Enum<E>> E read(final String key, final E[] constants, final E fallback) {
+        final var name = this.node.get(key, fallback.name());
+        for (final var constant : constants) {
+            if (constant.name().equals(name)) {
+                return constant;
             }
         }
-        return CardDeck.ALTENBURG;
+        return fallback;
     }
 
-    void setDeck(final CardDeck deck) {
-        put(DECK, deck.name());
-    }
-
-    /** Writes the settings to the backing store; returns {@code false} if that was not possible. */
-    boolean save() {
-        if (this.node == null) {
-            return false;
-        }
+    private void write(final String key, final String value) {
+        this.node.put(key, value);
         try {
             this.node.flush();
-            return true;
         } catch (final BackingStoreException e) {
-            return false;
-        }
-    }
-
-    private String get(final String key, final String defaultValue) {
-        return this.node != null ? this.node.get(key, defaultValue) : this.memory.getOrDefault(key, defaultValue);
-    }
-
-    private void put(final String key, final String value) {
-        if (this.node == null) {
-            this.memory.put(key, value);
-        } else {
-            this.node.put(key, value);
-            save();
+            // The choice then lasts until the program ends.
         }
     }
 }

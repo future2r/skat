@@ -58,9 +58,9 @@ final class Texts {
         return get("card.name", suit(card.suit()), rank(card.rank()));
     }
 
-    /** Returns the card name with the article for "Leg ...", e.g. "das Rot-Ass" or "den Grün-König". */
+    /** Returns the card name in the accusative for "Leg ...", e.g. "das Rot-Ass" or "den Herz-Buben". */
     String cardWithArticle(final Card card) {
-        return get("rank.article." + card.rank().name()) + " " + card(card);
+        return get("card.accusative." + card.rank().name(), suit(card.suit()));
     }
 
     String player(final PlayerId player) {

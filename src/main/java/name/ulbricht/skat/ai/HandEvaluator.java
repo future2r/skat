@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 import name.ulbricht.skat.model.Card;
@@ -53,8 +54,7 @@ public final class HandEvaluator {
         for (final var card : cards) {
             if (CardOrder.isTrump(card, type)) {
                 strength += 1;
-                final var fullTrump = card.rank() == Rank.ACE || card.rank() == Rank.TEN;
-                if (fullTrump && !card.isUnter()) {
+                if (card.rank() == Rank.ACE || card.rank() == Rank.TEN) {
                     strength += FULL_TRUMP_BONUS;
                 }
             } else if (card.rank() == Rank.ACE) {
@@ -74,7 +74,7 @@ public final class HandEvaluator {
     }
 
     /**
-     * Returns the suit game with the most trumps, preferring the higher base value on ties.
+     * Returns the strongest suit game, preferring the higher base value on ties.
      *
      * @param cards the cards to rate
      * @return the best suit game
@@ -116,9 +116,10 @@ public final class HandEvaluator {
     }
 
     /**
-     * Tells whether a hand cannot take a single trick in a Null game, whatever the others hold:
-     * in every suit the k-th lowest card is at most the (2k-1)-th lowest of the suit, so there is
-     * always a lower card of the own to answer with.
+     * Tells whether a hand cannot take a single trick in a Null game, whatever the others hold,
+     * as long as it only has to follow: in every suit the k-th lowest card is at most the (2k-1)-th
+     * lowest of the suit, so there is always a lower card of the own to answer with. Leading a suit
+     * may still expose a higher card of it.
      *
      * @param cards the cards to rate
      * @return {@code true} if Null ouvert is safe
@@ -152,13 +153,7 @@ public final class HandEvaluator {
         if (isSafeNull(cards)) {
             return new Declaration(GameType.NULL, true, false, false, true);
         }
-        var unter = 0;
-        for (final var card : cards) {
-            if (card.isUnter()) {
-                unter++;
-            }
-        }
-        if (unter >= GRAND_HAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_HAND_THRESHOLD) {
+        if (countUnter(cards) >= GRAND_HAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_HAND_THRESHOLD) {
             return Declaration.hand(GameType.GRAND);
         }
         final var suit = bestSuitGame(cards);
@@ -175,23 +170,52 @@ public final class HandEvaluator {
      * @return the preferred game type, or {@code null} if no game is strong enough
      */
     public static GameType preferredGame(final Collection<Card> cards) {
-        var unter = 0;
-        for (final var card : cards) {
-            if (card.isUnter()) {
-                unter++;
-            }
-        }
-        if (unter >= GRAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_BID_THRESHOLD) {
+        final var trumpGame = preferredTrumpGame(cards);
+        return trumpGame == null && isNullCandidate(cards) ? GameType.NULL : trumpGame;
+    }
+
+    /** Chooses a Grand or suit game that is strong enough, or {@code null}. */
+    static GameType preferredTrumpGame(final Collection<Card> cards) {
+        if (countUnter(cards) >= GRAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_BID_THRESHOLD) {
             return GameType.GRAND;
         }
         final var suit = bestSuitGame(cards);
-        if (strength(cards, suit) >= SUIT_BID_THRESHOLD) {
-            return suit;
+        return strength(cards, suit) >= SUIT_BID_THRESHOLD ? suit : null;
+    }
+
+    /**
+     * Finds the two highest cards whose removal leaves a hand for Null ({@link #isNullCandidate}).
+     *
+     * @param cards the declarer's twelve cards
+     * @return the two cards to put away, or an empty list if Null is not possible
+     */
+    static List<Card> nullDiscard(final List<Card> cards) {
+        List<Card> best = List.of();
+        var bestStrength = 0;
+        for (var i = 0; i < cards.size(); i++) {
+            for (var j = i + 1; j < cards.size(); j++) {
+                final var rest = new ArrayList<Card>(cards);
+                final var pair = List.of(cards.get(i), cards.get(j));
+                rest.removeAll(pair);
+                final var strength = CardOrder.strength(pair.get(0), GameType.NULL)
+                        + CardOrder.strength(pair.get(1), GameType.NULL);
+                if (strength > bestStrength && isNullCandidate(rest)) {
+                    best = pair;
+                    bestStrength = strength;
+                }
+            }
         }
-        if (isNullCandidate(cards)) {
-            return GameType.NULL;
+        return best;
+    }
+
+    private static int countUnter(final Collection<Card> cards) {
+        var count = 0;
+        for (final var card : cards) {
+            if (card.isUnter()) {
+                count++;
+            }
         }
-        return null;
+        return count;
     }
 
     /**
@@ -219,7 +243,8 @@ public final class HandEvaluator {
     }
 
     /**
-     * Returns the guaranteed value of a declaration with the given cards.
+     * Returns the value of a declaration with the given cards. In a hand game the unknown skat may
+     * still change the matadors and with them the value.
      *
      * @param cards the declarer's cards (matadors are counted from them)
      * @param declaration the game

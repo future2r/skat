@@ -30,10 +30,11 @@ public enum GameType {
      *
      * @param suit the trump suit
      * @return the matching suit game
+     * @throws IllegalArgumentException if no suit is given
      */
     public static GameType suitGame(final Suit suit) {
         for (final var type : values()) {
-            if (type.trumpSuit == suit) {
+            if (type.isSuitGame() && type.trumpSuit == suit) {
                 return type;
             }
         }

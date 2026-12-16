@@ -11,6 +11,7 @@ import name.ulbricht.skat.model.GameType;
  */
 final class Announcements {
 
+    /** Also on whenever {@link #schwarz} is on. */
     private boolean schneider;
     private boolean schwarz;
     private boolean ouvert;
@@ -28,7 +29,7 @@ final class Announcements {
     }
 
     boolean isAny() {
-        return this.schneider || this.schwarz || this.ouvert;
+        return this.schneider || this.ouvert;
     }
 
     /** Switches Schneider; switching it off also switches off Schwarz, which includes it. */
@@ -71,7 +72,6 @@ final class Announcements {
         if (!hand && isAny()) {
             return null;
         }
-        return new Declaration(type, hand, this.schneider || this.schwarz || this.ouvert,
-                this.schwarz || this.ouvert, this.ouvert);
+        return new Declaration(type, hand, this.schneider || this.ouvert, this.schwarz || this.ouvert, this.ouvert);
     }
 }

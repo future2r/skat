@@ -7,7 +7,7 @@ import java.util.prefs.AbstractPreferences;
 /**
  * A {@link java.util.prefs.Preferences} node that lives only in memory, for tests.
  */
-public final class InMemoryPreferences extends AbstractPreferences {
+public class InMemoryPreferences extends AbstractPreferences {
 
     private final Map<String, String> store = new HashMap<>();
     private final Map<String, InMemoryPreferences> children = new HashMap<>();

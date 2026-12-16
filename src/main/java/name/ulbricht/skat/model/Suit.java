@@ -7,27 +7,12 @@ package name.ulbricht.skat.model;
  * highest trump) and the suit games by their base value.
  */
 public enum Suit {
-    /** Acorns, base value 12. */
-    ACORNS(12),
-    /** Leaves, base value 11. */
-    LEAVES(11),
-    /** Hearts, base value 10. */
-    HEARTS(10),
-    /** Bells, base value 9. */
-    BELLS(9);
-
-    private final int baseValue;
-
-    Suit(final int baseValue) {
-        this.baseValue = baseValue;
-    }
-
-    /**
-     * Returns the base value of a suit game with this suit as trump.
-     *
-     * @return the base value (9 to 12)
-     */
-    public int baseValue() {
-        return this.baseValue;
-    }
+    /** Acorns ("Eichel"). */
+    ACORNS,
+    /** Leaves ("Grün"). */
+    LEAVES,
+    /** Hearts ("Rot"). */
+    HEARTS,
+    /** Bells ("Schellen"). */
+    BELLS
 }

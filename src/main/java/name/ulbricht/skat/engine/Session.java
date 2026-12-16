@@ -34,10 +34,10 @@ public final class Session {
      * @throws IllegalStateException if the current game is still running
      */
     public Game startGame() {
+        if (isGameRunning()) {
+            throw new IllegalStateException("The current game is not finished");
+        }
         if (this.game != null) {
-            if (!isOver(this.game) && !this.abandoned) {
-                throw new IllegalStateException("The current game is not finished");
-            }
             this.dealer = this.dealer.next();
         }
         this.game = new Game(Dealer.deal(Dealer.shuffledDeck(this.random)));

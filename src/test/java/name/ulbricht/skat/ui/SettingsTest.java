@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -53,17 +54,39 @@ class SettingsTest {
     }
 
     @Test
+    void unknownSoundAndDeckValuesFallBackToTheDefaults() {
+        this.node.put("sound", "UNKNOWN");
+        this.node.put("deck", "UNKNOWN");
+        assertTrue(new Settings(this.node).isSoundOn());
+        assertEquals(CardDeck.ALTENBURG, new Settings(this.node).deck());
+    }
+
+    @Test
     void userSettingsUseTheSkatNode() {
         assertInstanceOf(InMemoryPreferences.class, Preferences.userRoot());
         Settings.forUser().setDeck(CardDeck.CLEAR);
         assertEquals("CLEAR", Preferences.userRoot().node("name/ulbricht/skat").get("deck", null));
     }
 
+    /** The Windows registry ignores a value it cannot write, so it never comes back from the node. */
     @Test
-    void inMemorySettingsAreNotSaved() {
-        final var settings = Settings.inMemory();
+    void choicesThatCannotBeStoredLastUntilTheProgramEnds() {
+        final var settings = new Settings(new InMemoryPreferences(null, "") {
+            @Override
+            protected void putSpi(final String key, final String value) {
+                // not writable
+            }
+
+            @Override
+            public void flush() throws BackingStoreException {
+                throw new BackingStoreException("Not writable");
+            }
+        });
         settings.setSoundOn(false);
+        settings.setStrength(Strength.STRONG);
+        settings.setDeck(CardDeck.FRENCH);
         assertFalse(settings.isSoundOn());
-        assertFalse(settings.save());
+        assertEquals(Strength.STRONG, settings.strength());
+        assertEquals(CardDeck.FRENCH, settings.deck());
     }
 }

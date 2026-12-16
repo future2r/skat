@@ -93,4 +93,55 @@ class GameResultTest {
         assertTrue(result.isOverbid());
         assertFalse(result.isWon());
     }
+
+    @Test
+    void announcedSchneiderReached() {
+        final var declaration = new Declaration(GameType.LEAVES, true, true, false, false);
+        final var result = GameResult.evaluate(declaration, 55, WITH_ONE, 90, 8);
+        assertTrue(result.isWon());
+        assertEquals(55, result.value());
+    }
+
+    @Test
+    void announcedSchwarzNeedsAllTricks() {
+        final var declaration = new Declaration(GameType.LEAVES, true, true, true, false);
+        // With 1, game 2, hand 3, Schneider 4, announced 5, Schwarz 6, announced 7.
+        final var won = GameResult.evaluate(declaration, 22, WITH_ONE, 120, 10);
+        assertTrue(won.isWon());
+        assertEquals(77, won.value());
+        final var lost = GameResult.evaluate(declaration, 22, WITH_ONE, 120, 9);
+        assertFalse(lost.isWon());
+        assertEquals(77, lost.value());
+    }
+
+    @Test
+    void ouvertNeedsAllTricks() {
+        final var declaration = new Declaration(GameType.GRAND, true, true, true, true);
+        // With 1, game 2, hand to announced Schwarz 7, ouvert 8.
+        final var won = GameResult.evaluate(declaration, 18, cards("aU hU aA lA hA bA a10 l10 h10 b10 aK lK"), 120, 10);
+        assertTrue(won.isWon());
+        assertEquals(192, won.value());
+        assertFalse(GameResult.evaluate(declaration, 18, cards("aU hU aA lA hA bA a10 l10 h10 b10 aK lK"), 116, 9)
+                .isWon());
+    }
+
+    @Test
+    void schneiderMayLiftTheValueToTheBid() {
+        final var reached = GameResult.evaluate(LEAVES, 33, WITH_ONE, 90, 8);
+        assertTrue(reached.isWon());
+        assertFalse(reached.isOverbid());
+        final var missed = GameResult.evaluate(LEAVES, 33, WITH_ONE, 89, 8);
+        assertFalse(missed.isWon());
+        assertTrue(missed.isOverbid());
+        assertEquals(33, missed.value());
+    }
+
+    @Test
+    void aDeclarerWithoutATrickIsSchwarz() {
+        // With 1, game 2, Schneider 3, Schwarz 4.
+        final var result = GameResult.evaluate(LEAVES, 22, WITH_ONE, 4, 0);
+        assertFalse(result.isWon());
+        assertTrue(result.isSchwarz());
+        assertEquals(44, result.value());
+    }
 }

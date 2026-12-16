@@ -20,6 +20,8 @@ public final class Advice {
         BID_REACHES_HAND,
         /** Pass: the hand only reaches {@link #number()}. */
         BID_TOO_HIGH,
+        /** Pass: the hand only reaches {@link #number()}, and that only without the skat. */
+        BID_TOO_HIGH_HAND,
         /** Pass: the hand is too weak for any game. */
         BID_WEAK,
         /** Take up the skat: two more cards make the game safer. */
@@ -38,34 +40,46 @@ public final class Advice {
         DECLARE_GRAND,
         /** Null with low cards. */
         DECLARE_NULL,
-        /** Null ouvert: no card can take a trick, whatever the others hold. */
+        /** Null ouvert: a hand that always has a lower card to follow with, whatever the others hold. */
         DECLARE_NULL_OUVERT,
-        /** No game safely reaches the bid; the suit game with the most trumps ({@link #number()}). */
+        /** No game safely reaches the bid; the strongest suit game, with {@link #number()} trumps. */
         DECLARE_FALLBACK,
         /** Only one card may be played. */
         ONLY_CARD,
-        /** The declarer draws the opponents' trumps. */
+        /** The declarer draws the opponents' trumps, with the highest trump or a cheap one. */
         DRAW_TRUMPS,
         /** Lead an ace for 11 points. */
         LEAD_ACE,
-        /** Lead a ten whose ace has already been played. */
+        /** Lead a ten that no unseen card of its suit beats. */
         LEAD_TEN_HIGH,
         /** Lead a card that costs little. */
         LEAD_LOW,
-        /** The partner surely wins the trick: give many points. */
+        /** Lead an ace or ten that may be lost, as no better lead is left. */
+        LEAD_COSTLY,
+        /** The partner surely wins the trick: give many points, but no Unter. */
         SMEAR,
+        /** The partner surely wins the trick, but there are no points to spare. */
+        NOTHING_TO_SMEAR,
         /** The partner is ahead, but the trick is not safe yet: give little. */
         PARTNER_AHEAD,
-        /** Win the trick with the cheapest card that does it. */
+        /** The last player wins the trick with the cheapest card that does it. */
         WIN_CHEAPLY,
+        /** Go ahead with the cheapest card that does it; a player after this one may still go higher. */
+        GO_AHEAD,
         /** The trick is worth little: keep the strong cards. */
         NOT_WORTH,
-        /** The trick cannot be won: give as few points as possible. */
+        /** The trick cannot be won: give a card that costs little. */
         CANNOT_WIN,
         /** Null declarer leads: the lowest card. */
         NULL_LEAD_LOW,
         /** Null opponent: play low so that the declarer may have to go over. */
         NULL_OPPONENT_LOW,
+        /** Null opponent, declarer's cards open: the declarer must follow and cannot stay below. */
+        NULL_OPPONENT_FORCE,
+        /** Null opponent: stay below the declarer's card, so that the declarer gets the trick. */
+        NULL_OPPONENT_STAY_BELOW,
+        /** Null opponent: the card does not affect the declarer, so get rid of the highest one. */
+        NULL_OPPONENT_DISCARD,
         /** Null declarer: get rid of the highest card that still stays below the trick. */
         NULL_STAY_BELOW,
         /** Null declarer cannot stay below: play the lowest card. */

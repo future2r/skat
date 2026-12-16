@@ -83,7 +83,7 @@ reference for choosing words.
 | German deck | French deck |
 |---|---|
 | Eichel, Grün, Rot, Schellen | Kreuz, Pik, Herz, Karo |
-| Unter (die Unter) | Bube (die Buben), e.g. "Trumpf: Buben und Herz" |
+| Unter (die Unter) | Bube (die Buben), e.g. "Trumpf: Buben und Herz", "Leg den Pik-Buben" |
 | Ober | Dame (article "die": "Leg die Pik-Dame") |
 | Eichel-Spiel … Schellen-Spiel | Kreuz-Spiel, Pik-Spiel, Herz-Spiel, Karo-Spiel |
 
@@ -117,7 +117,7 @@ All other terms (Ass, Zehn, König, Trumpf, Grand, Null, Hand …) stay the same
 
 ## Example tips
 - Tipp: Leg das Rot-Ass. Ein Ass bringt oft gleich 11 Augen.
-- Tipp: Leg den Grün-König. Richard bekommt den Stich sicher. Gib ihm möglichst viele Augen mit.
+- Tipp: Leg den Grün-König. Richard bekommt den Stich sicher. Gib ihm Augen mit, die du entbehren kannst.
 - Tipp: Drück die Rot-Zehn und die Eichel-Zehn. Ihre 20 Augen zählen dann sicher für dich.
 - Tipp: Sag „Grün-Spiel“ an. Dafür hast du 8 Trümpfe.
 - Tipp: Passe. Deine Karten sind für ein eigenes Spiel zu schwach.

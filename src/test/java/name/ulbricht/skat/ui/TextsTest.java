@@ -3,6 +3,7 @@ package name.ulbricht.skat.ui;
 import static name.ulbricht.skat.TestCards.card;
 import static name.ulbricht.skat.TestCards.cards;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -30,26 +31,9 @@ import name.ulbricht.skat.model.Suit;
  */
 class TextsTest {
 
-    /** A complete key literal; prefixes like {@code "suit." + name} are covered by {@link #allEnumKeysExist}. */
-    private static final Pattern KEY = Pattern.compile("get\\(\"([a-zA-Z0-9.]+)\"\\s*[,)]");
     private final ResourceBundle bundle = ResourceBundle.getBundle(Texts.BUNDLE, Locale.GERMAN);
 
-    @Test
-    void allLiteralKeysExist() throws IOException {
-        final List<Path> sources;
-        try (var files = Files.walk(Path.of("src/main/java"))) {
-            sources = files.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList());
-        }
-        for (final var source : sources) {
-            final var matcher = KEY.matcher(Files.readString(source));
-            while (matcher.find()) {
-                assertTrue(this.bundle.containsKey(matcher.group(1)),
-                        "Missing text " + matcher.group(1) + " in " + source);
-            }
-        }
-    }
-
-    /** Catches keys chosen by a condition, e.g. {@code get(won ? "result.won" : "result.lost")}. */
+    /** Complete key literals only; prefixes like {@code "suit." + name} are covered by {@link #allEnumKeysExist}. */
     @Test
     void allKeyLikeLiteralsInTheUiExist() throws IOException {
         final var literal = Pattern.compile("\"([a-z][a-zA-Z]*(\\.[a-zA-Z0-9]+)+)\"");
@@ -63,9 +47,26 @@ class TextsTest {
                 final var key = matcher.group(1);
                 final var resource = key.endsWith(".css") || key.endsWith(".properties")
                         || key.startsWith("name.ulbricht.skat.");
-                final var systemProperty = key.startsWith("user.");
-                assertTrue(resource || systemProperty || this.bundle.containsKey(key),
+                assertTrue(resource || this.bundle.containsKey(key),
                         "Missing text " + key + " in " + source);
+            }
+        }
+    }
+
+    /** Every text is used: by its complete key, or by a prefix like {@code "suit."} with a name after it. */
+    @Test
+    void noTextIsUnused() throws IOException {
+        final var code = new StringBuilder();
+        try (var files = Files.walk(Path.of("src/main/java/name/ulbricht/skat/ui"))) {
+            for (final var source : files.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList())) {
+                code.append(Files.readString(source));
+            }
+        }
+        for (final var key : this.bundle.keySet()) {
+            if (!key.startsWith(Texts.FRENCH_PREFIX)) {
+                final var prefix = key.substring(0, key.lastIndexOf('.') + 1);
+                assertTrue(code.indexOf('"' + key + '"') >= 0 || code.indexOf('"' + prefix + '"') >= 0,
+                        "Unused text " + key);
             }
         }
     }
@@ -89,7 +90,7 @@ class TextsTest {
             assertTrue(this.bundle.containsKey("game." + type.name()));
         }
         for (final var rank : Rank.values()) {
-            assertTrue(this.bundle.containsKey("rank.article." + rank.name()));
+            assertTrue(this.bundle.containsKey("card.accusative." + rank.name()));
         }
         for (final var reason : Advice.Reason.values()) {
             assertTrue(this.bundle.containsKey("tip.reason." + reason.name()), "Missing reason " + reason);
@@ -132,6 +133,7 @@ class TextsTest {
         final var describe = new Describe(texts);
         texts.setFrench(true);
         assertEquals("die Pik-Dame", texts.cardWithArticle(card("lO")));
+        assertEquals("den Kreuz-Buben", texts.cardWithArticle(card("aU")));
         assertEquals("Du musst Herz zugeben. Der Herz-Bube ist Trumpf und zählt nicht als Herz.",
                 describe.playHint(cards("aU hU lA hA h9"), cards("hK h8"), GameType.LEAVES));
         final var trump = HandGrouping.group(cards("aU l7"), GameType.LEAVES).get(0);
@@ -140,15 +142,25 @@ class TextsTest {
         assertEquals("den Grün-Ober", texts.cardWithArticle(card("lO")));
     }
 
+    /** The drawn deck is German-suited, also while the French deck is in use (sample in the settings). */
+    @Test
+    void theDrawnDeckKeepsItsCornerIndices() {
+        final var texts = new Texts();
+        texts.setFrench(true);
+        assertEquals("O", texts.rankShort(Rank.OBER));
+        assertEquals("U", texts.rankShort(Rank.UNTER));
+    }
+
     @Test
     void everyImageDeckHasAllCardsAndABack() {
         for (final var deck : CardDeck.values()) {
             if (!deck.hasImages()) {
                 continue;
             }
-            assertTrue(CardView.hasImage(deck, "back"), deck + " back");
+            assertNotNull(CardView.class.getResource(CardView.imagePath(deck, "back")), deck + " back");
             for (final var card : Card.all()) {
-                assertTrue(CardView.hasImage(deck, CardView.fileName(card)), deck + " " + card);
+                assertNotNull(CardView.class.getResource(CardView.imagePath(deck, CardView.fileName(card))),
+                        deck + " " + card);
             }
         }
     }

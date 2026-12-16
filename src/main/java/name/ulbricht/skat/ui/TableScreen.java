@@ -19,6 +19,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -26,6 +28,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Scale;
 import javafx.util.Duration;
 
@@ -45,10 +48,11 @@ final class TableScreen {
     static final double MAX_WIDTH = 1312;
     static final double HEIGHT = 738;
 
-    /** Card width in the hand and in the trick. */
+    /** Card width in the hand. */
     static final double HAND_CARD = 86;
     /** Card width while the declarer holds twelve cards. */
     static final double SMALL_HAND_CARD = 70;
+    /** Card width in the trick. */
     static final double TRICK_CARD = 100;
 
     private static final double TOP_BAR_HEIGHT = 46;
@@ -100,6 +104,7 @@ final class TableScreen {
     private final StackPane overlayLayer = new StackPane();
     private final Rectangle clip = new Rectangle(WIDTH, HEIGHT);
     private double width = WIDTH;
+    private boolean inputBlocked;
     /** The deck whose backs are shown for the hidden cards. */
     private CardDeck deck = CardDeck.ALTENBURG;
     /** Draws the top bar again, so a changed width can show more or fewer items. */
@@ -148,14 +153,65 @@ final class TableScreen {
         this.viewport.getChildren().add(scaled);
         this.viewport.widthProperty().addListener((obs, old, value) -> rescale(scale));
         this.viewport.heightProperty().addListener((obs, old, value) -> rescale(scale));
+
+        this.viewport.addEventFilter(MouseEvent.ANY, TableScreen::ignoreDoubleClick);
+        this.viewport.addEventFilter(KeyEvent.ANY, event -> {
+            if (this.inputBlocked) {
+                event.consume();
+            }
+        });
+        this.viewport.sceneProperty().addListener((obs, old, scene) -> {
+            if (scene != null) {
+                scene.focusOwnerProperty().addListener((owner, before, focused) -> keepFocusInOverlay(focused));
+            }
+        });
+    }
+
+    /**
+     * Only the first click of a double click counts: after it another button may lie under the
+     * mouse, which the second click must not press.
+     */
+    private static void ignoreDoubleClick(final MouseEvent event) {
+        final var type = event.getEventType();
+        final var click = type == MouseEvent.MOUSE_PRESSED || type == MouseEvent.MOUSE_RELEASED
+                || type == MouseEvent.MOUSE_CLICKED;
+        if (click && event.getClickCount() > 1) {
+            event.consume();
+        }
+    }
+
+    /**
+     * Keeps the keyboard inside a window in front of the table: when the focus would move to the
+     * table behind it, the first button of the window gets it instead.
+     */
+    private void keepFocusInOverlay(final Node focused) {
+        if (!this.overlayLayer.isVisible() || focused == null || isInOverlay(focused)) {
+            return;
+        }
+        for (final var node : this.overlayLayer.lookupAll(".button")) {
+            if (node.isFocusTraversable() && !node.isDisabled()) {
+                node.requestFocus();
+                return;
+            }
+        }
+    }
+
+    private boolean isInOverlay(final Node node) {
+        for (var current = node; current != null; current = current.getParent()) {
+            if (current == this.overlayLayer) {
+                return true;
+            }
+        }
+        return false;
     }
 
     Parent node() {
         return this.viewport;
     }
 
-    /** While blocked, the table takes no mouse clicks, e.g. while a trick slides to its winner. */
+    /** While blocked, the table takes no clicks and keys, e.g. while a trick slides to its winner. */
     void setInputBlocked(final boolean blocked) {
+        this.inputBlocked = blocked;
         this.design.setMouseTransparent(blocked);
     }
 
@@ -194,19 +250,24 @@ final class TableScreen {
     }
 
     /**
-     * Shows a window-like panel in front of the darkened table, which blocks clicks on the table,
-     * or removes it when {@code content} is {@code null}.
+     * Shows a window-like panel in front of the darkened table, which blocks clicks and keys on the
+     * table, or removes it when {@code content} is {@code null}.
      */
     void setOverlay(final Node content, final Pos position) {
         if (content == null) {
             this.overlayLayer.getChildren().clear();
             this.overlayLayer.setVisible(false);
+            // The buttons were drawn again, so the one pressed last is gone. Without this JavaFX would choose
+            // the first button of the table, the sound. The Tab key goes on with the panel in the middle.
+            this.middle.requestFocus();
             return;
         }
         StackPane.setAlignment(content, position);
         StackPane.setMargin(content, position == Pos.TOP_RIGHT ? new Insets(TOP_BAR_HEIGHT + 6, 12, 0, 0) : null);
         this.overlayLayer.getChildren().setAll(content);
         this.overlayLayer.setVisible(true);
+        // No button of the window looks chosen until the player uses the keyboard.
+        this.overlayLayer.requestFocus();
     }
 
     /**
@@ -475,6 +536,10 @@ final class TableScreen {
         for (var i = 0; i < groups.size(); i++) {
             final var label = new Label(labels.get(i));
             label.getStyleClass().add("group-label");
+            // A long label above a single card takes two lines if the hand needs the whole width.
+            label.setWrapText(true);
+            label.setTextAlignment(TextAlignment.CENTER);
+            label.setMinHeight(Region.USE_PREF_SIZE);
             final var cards = new HBox(6);
             cards.getChildren().addAll(groups.get(i));
             final var group = new VBox(26, label, cards);

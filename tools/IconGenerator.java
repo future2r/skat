@@ -27,8 +27,8 @@ import javax.imageio.ImageIO;
 /// Run from the project root with JDK 27: `java tools/IconGenerator.java`. It overwrites the window
 /// icons `src/main/resources/name/ulbricht/skat/icons/app-<size>.png` and the Windows icon
 /// `src/packaging/windows/skat.ico`, which Launch4j puts into `Skat.exe`. Skat is packaged with
-/// Launch4j for Windows only, not with jpackage, so the Linux PNG and the macOS ICNS of the other
-/// projects are not needed here. Every size is drawn separately with Java2D; commit the output.
+/// Launch4j for Windows only, not with jpackage, so no Linux PNG and no macOS
+/// ICNS are needed. Every size is drawn separately with Java2D; commit the output.
 public final class IconGenerator {
 
     private static final Path WINDOW_ICONS = Path.of("src/main/resources/name/ulbricht/skat/icons");

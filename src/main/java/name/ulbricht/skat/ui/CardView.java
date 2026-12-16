@@ -60,7 +60,7 @@ final class CardView extends Pane {
      * on larger screens.
      */
     private static final double SHARPNESS = 2;
-    /** Decoded card images by deck, name and size; only the current deck is kept. */
+    /** Decoded card images by deck, name and size; a change of the deck drops those of the others. */
     private static final Map<String, Image> IMAGES = new HashMap<>();
 
     private final Card card;
@@ -98,15 +98,16 @@ final class CardView extends Pane {
     /** Creates the back of a card of the given deck. */
     static Pane back(final double width, final CardDeck deck) {
         final var height = width * RATIO;
-        if (deck.hasImages()) {
-            final var pane = new Pane(imageView(deck, "back", width));
-            pane.setPrefSize(width, height);
-            pane.setMinSize(width, height);
-            pane.setMaxSize(width, height);
-            pane.setEffect(shadow(width));
-            return pane;
-        }
-        // Dark red with fine diagonal stripes and a cream border, like a classic card back.
+        final var pane = new Pane(deck.hasImages() ? imageView(deck, "back", width) : drawnBack(width, height));
+        pane.setPrefSize(width, height);
+        pane.setMinSize(width, height);
+        pane.setMaxSize(width, height);
+        pane.setEffect(shadow(width));
+        return pane;
+    }
+
+    /** Dark red with fine diagonal stripes and a cream border, like a classic card back. */
+    private static Rectangle drawnBack(final double width, final double height) {
         final var back = new Rectangle(width, height);
         back.setArcWidth(width / 6);
         back.setArcHeight(width / 6);
@@ -116,12 +117,7 @@ final class CardView extends Pane {
                 new Stop(0.5, Color.web("#93303c")), new Stop(1, Color.web("#93303c"))));
         back.setStroke(Color.web("#f3ead8"));
         back.setStrokeWidth(Math.max(2, width / 15));
-        final var pane = new Pane(back);
-        pane.setPrefSize(width, height);
-        pane.setMinSize(width, height);
-        pane.setMaxSize(width, height);
-        pane.setEffect(shadow(width));
-        return pane;
+        return back;
     }
 
     Card card() {
@@ -138,12 +134,8 @@ final class CardView extends Pane {
         return card.suit().name().toLowerCase(Locale.ROOT) + "-" + card.rank().name().toLowerCase(Locale.ROOT);
     }
 
-    /** Tells whether the image file of a card or of the back ("back") exists in a deck. */
-    static boolean hasImage(final CardDeck deck, final String name) {
-        return CardView.class.getResource(imagePath(deck, name)) != null;
-    }
-
-    private static String imagePath(final CardDeck deck, final String name) {
+    /** The image file of a card or of the back ("back") in a deck, relative to this class. */
+    static String imagePath(final CardDeck deck, final String name) {
         return "decks/" + deck.folder() + "/" + name + ".png";
     }
 
@@ -155,6 +147,11 @@ final class CardView extends Pane {
         return view;
     }
 
+    /** Drops the decoded images of all other decks, which are not needed once the player has switched. */
+    static void keepImagesOf(final CardDeck deck) {
+        IMAGES.keySet().removeIf(key -> !key.startsWith(deck.name() + "/"));
+    }
+
     private static Image image(final CardDeck deck, final String name, final double width) {
         final var decodedWidth = (int) Math.ceil(width * SHARPNESS);
         final var key = deck.name() + "/" + name + "@" + decodedWidth;
@@ -162,8 +159,6 @@ final class CardView extends Pane {
         if (cached != null) {
             return cached;
         }
-        // Images of another deck are no longer needed once the player has switched.
-        IMAGES.keySet().removeIf(other -> !other.startsWith(deck.name() + "/"));
         final var url = CardView.class.getResource(imagePath(deck, name));
         if (url == null) {
             throw new IllegalStateException("Missing card image " + imagePath(deck, name));

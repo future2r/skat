@@ -7,9 +7,9 @@ Player-facing description: `README.md`.
 
 - Maven Wrapper (Maven 3.10.2). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests and `exec:exec`
   use the JDK 11 toolchain from `~/.m2/toolchains.xml`.
-- `mvnw verify`: compiles with `-Xlint:all -Werror`, runs Checkstyle (`config/checkstyle/checkstyle.xml`,
-  also on test code), all tests (on the module path), and javadoc with doclint on the main code
-  (every public and protected element needs a complete doc comment; warnings fail the build).
+- `mvnw verify`: compiles with `-Xlint:all -Werror` (main code also with doclint), runs Checkstyle
+  (`config/checkstyle/checkstyle.xml`, also on test code), all tests (on the module path), and javadoc.
+  Every public and protected element of the main code needs a complete doc comment; warnings fail the build.
 - `mvnw compile exec:exec`: starts the application.
 - `mvnw -Ppackage package`: the Windows 7 package, see "Windows package" below; it does not use
   jpackage.

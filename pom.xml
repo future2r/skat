@@ -272,6 +272,20 @@
                         <arg>-Werror</arg>
                     </compilerArgs>
                 </configuration>
+                <executions>
+                    <!--
+                        Main code only: javac checks every public and protected element for a complete doc
+                        comment, because the javadoc of JDK 11 reports no doclint warnings in this build.
+                    -->
+                    <execution>
+                        <id>default-compile</id>
+                        <configuration>
+                            <compilerArgs combine.children="append">
+                                <arg>-Xdoclint:all/protected</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -292,9 +306,8 @@
                 </configuration>
             </plugin>
             <!--
-                Javadoc completeness and correctness: doclint checks every public and protected
-                element of the main code; any warning fails the build. The API documentation
-                lands in target/reports/apidocs.
+                The API documentation, in target/reports/apidocs. The compiler checks the doc comments
+                (see maven-compiler-plugin).
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

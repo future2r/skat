@@ -31,6 +31,7 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 | Tip button ("Tipp") | Yes (bidding, skat, discarding, announcement, card): names the move with a short reason and marks it (the button or card glows; when discarding, the cards are already selected); nothing is played automatically |
 | "Warum?" | Opens the rules at the chapter that fits the situation (bidding, skat and discarding, game value, following suit and trumping, winning) |
 | Rules ("Spielregeln") | In the menu; eight short chapters, shown as big buttons on the left |
+| About ("Über Skat") | In the menu after "Spielregeln"; a window in front of the table like the settings: the application icon, "Skat", "Version 1.0.0", one sentence about the game, then the Java, JavaFX and operating system ("Betriebssystem": name, version, architecture) in use; a value that cannot be found reads "unbekannt". No copyright line. "Schließen" goes back to the game. The version is the project version of the POM, written by Maven into `version.properties` |
 | All tricks ("Alle Stiche ansehen") | At the end of a game: all tricks with their winner, and the skat |
 | Bidding help ("Reiz-Hilfe") | Yes, shows the reachable bid; if a higher value only holds in a hand game, it names both values ("… bis 22. Wenn du Hand spielst …, reichen sie bis 33.") |
 | Taking back a card | Yes, the own card, but only as long as nobody has played after it; the next computer player waits 2.5 seconds for that |

@@ -46,6 +46,7 @@ final class MenuView {
         }
         items.add(menuItem(this.texts.get("menu.settings"), event -> this.controller.onSettings()));
         items.add(menuItem(this.texts.get("menu.rules"), event -> this.controller.onRules()));
+        items.add(menuItem(this.texts.get("menu.about"), event -> this.controller.onAbout()));
         items.add(menuItem(this.texts.get("menu.quit"), event -> this.controller.showOverlay(confirmPanel(
                 this.texts.get("confirm.quit.title"),
                 this.session.isGameRunning() ? this.texts.get("confirm.quit.text") : "",

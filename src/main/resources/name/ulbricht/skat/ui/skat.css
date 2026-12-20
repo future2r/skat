@@ -370,6 +370,27 @@
     -fx-text-fill: #555555;
 }
 
+/* "Über Skat": icon with the name and version, one sentence, the facts below a thin line */
+.about-name {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #222222;
+}
+
+.about-version {
+    -fx-font-size: 18px;
+}
+
+.about-facts {
+    -fx-border-color: #cccccc transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 10 0 4 0;
+}
+
+.about-key {
+    -fx-font-weight: bold;
+}
+
 .help-box {
     -fx-background-color: #fff6cc;
     -fx-border-color: #e0b000;

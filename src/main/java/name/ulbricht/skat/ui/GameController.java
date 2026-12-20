@@ -64,6 +64,7 @@ final class GameController {
     private final MenuView menu;
     private final SettingsView settingsView;
     private final RulesView rules;
+    private final AboutView about;
     /** The tip the player asked for; the next move clears it. */
     private Advice tip;
     /** Set once the sound for the end of the game has been played. */
@@ -97,6 +98,7 @@ final class GameController {
         this.menu = new MenuView(this, this.texts, this.session);
         this.settingsView = new SettingsView(this, this.texts, settings);
         this.rules = new RulesView(this.texts, Controls.closeButton(this.texts, this::closeOverlay));
+        this.about = new AboutView(this, this.texts);
         useDeck(settings.deck());
         this.computerTimer.setOnFinished(event -> computerStep());
         this.collectTimer.setOnFinished(event -> onCollect());
@@ -354,6 +356,11 @@ final class GameController {
 
     void onSettings() {
         showOverlay(this.settingsView.node(), Pos.CENTER);
+    }
+
+    /** Opens the window "Über Skat" with the version and the Java, JavaFX and operating system in use. */
+    void onAbout() {
+        showOverlay(this.about.node(), Pos.CENTER);
     }
 
     void onAllTricks() {

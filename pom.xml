@@ -98,6 +98,27 @@
     </dependencies>
 
     <build>
+        <!--
+            Only version.properties is filtered: Maven writes the project version into it, and the window
+            "Über Skat" reads it. This works on the class path (Skat.exe), on the module path (tests,
+            exec:exec) and needs no JAR manifest. All other resources are copied unchanged.
+        -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>name/ulbricht/skat/version.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>name/ulbricht/skat/version.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>

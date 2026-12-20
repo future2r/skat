@@ -315,6 +315,30 @@ class GameControllerTest {
         });
     }
 
+    /** The menu opens "Über Skat" with the version, Java and JavaFX; "Schließen" goes back to the game. */
+    @Test
+    void theAboutWindowShowsTheVersionsAndClosesAgain() throws Exception {
+        FxToolkit.call(() -> {
+            final var controller = humanPlays();
+            controller.onMenu();
+            button(controller, this.texts.get("menu.about")).fire();
+            final var texts = new HashSet<String>();
+            for (final var node : controller.node().lookup(".about-panel").lookupAll(".label")) {
+                texts.add(((Label) node).getText());
+            }
+            final var info = AboutInfo.current();
+            assertTrue(texts.contains(this.texts.get("about.version", info.version())), texts.toString());
+            assertTrue(texts.contains(System.getProperty("java.version")), texts.toString());
+            assertFalse(info.javaFx().isEmpty(), "JavaFX version unknown");
+            assertTrue(texts.contains(info.javaFx()), texts.toString());
+            assertTrue(texts.contains(info.operatingSystem()), texts.toString());
+            assertFalse(texts.contains(this.texts.get("about.unknown")), texts.toString());
+            button(controller, this.texts.get("button.close")).fire();
+            assertNull(controller.node().lookup(".about-panel"));
+            return null;
+        });
+    }
+
     @Test
     void anotherDeckRenamesTheRunningGameAtOnce() throws Exception {
         FxToolkit.call(() -> {

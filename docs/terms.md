@@ -73,7 +73,8 @@ reference for choosing words.
 | Nächstes Spiel · Alle Stiche ansehen | end of the game |
 | Alle Stiche · "3. Stich für Ludwig" · "Im Skat: 14 Augen" | window with all tricks at the end of the game |
 | Ton an · Ton aus · Menü | top right |
-| Neues Spiel · Letzten Stich ansehen · Einstellungen … · Spielregeln · Beenden · Zurück zum Spiel | menu |
+| Neues Spiel · Letzten Stich ansehen · Einstellungen … · Spielregeln · Über Skat · Beenden · Zurück zum Spiel | menu |
+| Über Skat: Skat · Version 1.0.0 · Java · JavaFX · Betriebssystem · unbekannt · Schließen | about window |
 | Einstellungen · "Wie gut sollen Ludwig und Richard spielen?" · Ton | settings window |
 | Spielregeln: Worum geht es? · Karten und Augen · Trumpf · Zugeben und Stechen · Reizen · Skat und Drücken · Spielwert · Gewinnen | chapters of the rules window; "Warum?" opens the fitting one |
 | Gemütlich · Normal · Stark | strengths in the settings (casual, normal, strong), each with one sentence |

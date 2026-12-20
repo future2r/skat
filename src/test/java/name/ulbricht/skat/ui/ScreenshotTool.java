@@ -126,6 +126,8 @@ public final class ScreenshotTool {
                     save(scene, "6d-rules");
                     controller.onSettings();
                     save(scene, "6e-settings");
+                    controller.onAbout();
+                    save(scene, "6f-about");
                     controller.closeOverlay();
                     savedTrick = true;
                 }

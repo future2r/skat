@@ -46,11 +46,16 @@ class TextsTest {
             while (matcher.find()) {
                 final var key = matcher.group(1);
                 final var resource = key.endsWith(".css") || key.endsWith(".properties")
-                        || key.startsWith("name.ulbricht.skat.");
+                        || key.startsWith("name.ulbricht.skat.") || isSystemProperty(key);
                 assertTrue(resource || this.bundle.containsKey(key),
                         "Missing text " + key + " in " + source);
             }
         }
+    }
+
+    /** System properties read for the window "Über Skat", e.g. {@code java.version} or {@code os.name}. */
+    private static boolean isSystemProperty(final String key) {
+        return key.startsWith("java.") || key.startsWith("javafx.") || key.startsWith("os.");
     }
 
     /** Every text is used: by its complete key, or by a prefix like {@code "suit."} with a name after it. */

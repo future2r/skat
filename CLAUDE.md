@@ -1,11 +1,10 @@
 # Skat
 
 Desktop Skat (JavaFX) for Windows 7: one player against the computer players Ludwig and Richard.
-Player-facing description: `README.md`.
 
 ## Build
 
-- Maven Wrapper (Maven 3.10.3). Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests and `exec:exec`
+- Maven Wrapper. Maven runs on JDK 27 (`JAVA_HOME`); compiling, tests and `exec:exec`
   use the JDK 11 toolchain from `~/.m2/toolchains.xml`.
 - `mvnw verify`: compiles with `-Xlint:all -Werror` (main code also with doclint), runs Checkstyle
   (`config/checkstyle/checkstyle.xml`, also on test code), all tests (on the module path), and javadoc.
@@ -32,7 +31,7 @@ Player-facing description: `README.md`.
 
 ## Project specifics
 
-- Product decisions: `docs/decisions.md`; UI terms: `docs/terms.md`; structure and milestones:
+- Product decisions: `docs/decisions.md`; UI terms: `docs/terms.md`; architecture:
   `docs/architecture.md`. Keep these three up to date with every change.
 - Languages: the user interface and the player instructions (`src/packaging/readme-player.txt`,
   shipped as `Liesmich.txt`) are German; everything else is English. German words appear in code

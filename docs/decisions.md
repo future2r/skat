@@ -1,6 +1,6 @@
 # Skat – Decisions
 
-As of 2026-10-29. German words in quotes are texts of the user interface, which is German only.
+German words in quotes are texts of the user interface, which is German only.
 
 ## Technology
 | Topic | Decision |
@@ -11,7 +11,7 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 | Delivery | ZIP with the folder `Skat`: `Skat.exe`, a bundled 32-bit Java runtime (Liberica JDK 11.0.20.1 with JavaFX, reduced with jlink) and the German player instructions `Liesmich.txt`; no installation. A second double click brings the open window to the front instead of starting Skat again |
 | Screen | Designed for at least 1024×768, scaled up; in wider windows (up to 16:9) the top bar, the hint bar and the distance to Ludwig and Richard grow, the middle of the table stays the same |
 | Language | User interface and player instructions German only; code, code documentation and all other project documentation English |
-| Settings | Stored with `java.util.prefs` under the node `name/ulbricht/skat` (on Windows in the registry of the current user, `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\name\ulbricht\skat`). Settings files of older versions (`%APPDATA%\Skat\settings.properties`) are not taken over |
+| Settings | Stored with `java.util.prefs` under the node `name/ulbricht/skat` (on Windows in the registry of the current user, `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\name\ulbricht\skat`). |
 
 ## Rules (ISkO, the official German Skat rules)
 | Topic | Decision |
@@ -57,9 +57,9 @@ As of 2026-10-29. German words in quotes are texts of the user interface, which 
 | All terms | see `terms.md` |
 
 ## GUI
-A combination of the drafts: the **learning mode with a hint bar (5)** as the basis, plus the **large, non-overlapping cards of the large-print draft (2)** and the **hand grouped by trump and suits (7)**.
+A learning mode with a hint bar, large, non-overlapping cards and the hand grouped by trump and suits.
 
-Look (visual draft "felt table with wooden frame" plus the faces of the "tavern" draft, same layout): green felt that is lighter in the middle as if lit from above, a wooden frame around the table, the top bar in dark wood, the hint bar as cream paper below a wooden edge, soft shadows under the cards, the cards in the trick lying slightly askew as if just put down, a dark red card back for the drawn deck, and drawn faces for the computer players: Ludwig with a flat cap and a moustache, Richard with grey hair and glasses.
+Look: green felt that is lighter in the middle as if lit from above, a wooden frame around the table, the top bar in dark wood, the hint bar as cream paper below a wooden edge, soft shadows under the cards, the cards in the trick lying slightly askew as if just put down, a dark red card back for the drawn deck, and drawn faces for the computer players: Ludwig with a flat cap and a moustache, Richard with grey hair and glasses.
 
 ## Card deck
 The player chooses the deck in the settings ("Mit welchen Karten möchtest du spielen?"): three big buttons, each with two sample cards (Ober/queen and ace) and the name; the chosen deck has a green frame. The choice applies at once and is stored with the other settings.

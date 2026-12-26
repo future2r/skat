@@ -21,6 +21,7 @@ Desktop Skat (JavaFX) for Windows 7: one player against the computer players Lud
 - Run `mvnw verify` before every commit and commit only if it passes. Then review the diff for
   leftovers (debug output, commented-out code, missing tests).
 - Code, identifiers, Javadoc and all documentation are in English.
+- Documentation describes the current state briefly: no history, no user manual, nothing the code already says.
 - Doc comments are classic Javadoc (`/** */`): Markdown comments need Java 23.
 - Local variables use `var` wherever the type stays exactly the same (not with `null`, lambdas,
   array initializers, numeric widening or boxing).

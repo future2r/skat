@@ -1,9 +1,10 @@
 package name.ulbricht.skat.ai;
 
 import static name.ulbricht.skat.TestCards.card;
-import static name.ulbricht.skat.TestCards.cards;
 import static name.ulbricht.skat.TestCards.deal;
-import static name.ulbricht.skat.TestCards.leavesDeal;
+import static name.ulbricht.skat.TestGames.handGame;
+import static name.ulbricht.skat.TestGames.leavesGame;
+import static name.ulbricht.skat.TestGames.playTricks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,20 +21,9 @@ class CardMemoryTest {
 
     /** Forehand plays leaves; acorns are led, then hearts, which forehand cannot follow. */
     private static Game playedTwoTricks() {
-        final var game = new Game(leavesDeal());
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
-        game.takeSkat();
-        game.discard(card("bK"), card("b7"));
-        game.declare(Declaration.of(GameType.LEAVES));
+        final var game = leavesGame();
         // The second trick is led by Middlehand (winner of the first), then Rearhand, then Forehand.
-        for (final var trick : new String[] {"a7 aK a8", "hA h7 l8"}) {
-            for (final var played : cards(trick)) {
-                game.play(played);
-            }
-            game.collectTrick();
-        }
+        playTricks(game, "a7 aK a8", "hA h7 l8");
         return game;
     }
 
@@ -53,26 +43,10 @@ class CardMemoryTest {
     /** Forehand leads trump twice; rearhand has one trump, then none. */
     @Test
     void opponentsMayHoldTrumpOnlyWhileOneIsOutstanding() {
-        final var game = new Game(leavesDeal());
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
-        game.takeSkat();
-        game.discard(card("bK"), card("b7"));
-        game.declare(Declaration.of(GameType.LEAVES));
-        for (final var played : cards("lU aU bU")) {
-            game.play(played);
-        }
-        game.collectTrick();
-        for (final var played : cards("aK a8 a7")) {
-            game.play(played);
-        }
-        game.collectTrick();
+        final var game = leavesGame();
+        playTricks(game, "lU aU bU", "aK a8 a7");
         assertTrue(CardMemory.of(new PlayerView(game, Seat.FOREHAND)).opponentMayHoldTrump(Seat.FOREHAND));
-        for (final var played : cards("hA h7 hU")) {
-            game.play(played);
-        }
-        game.collectTrick();
+        playTricks(game, "hA h7 hU");
         game.play(card("lA"));
         game.play(card("l7"));
         game.play(card("b10"));
@@ -87,12 +61,8 @@ class CardMemoryTest {
     /** The declarer's open cards can still be played, and show which suits the declarer lacks. */
     @Test
     void openCardsStillCount() {
-        final var game = new Game(deal("aU lU hU bU aA lA l10 lK hA h10", "b7 b8"));
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
-        game.playHand();
-        game.declare(new Declaration(GameType.GRAND, true, true, true, true));
+        final var game = handGame(Seat.FOREHAND, deal("aU lU hU bU aA lA l10 lK hA h10", "b7 b8"),
+                Declaration.hand(GameType.GRAND).withOuvert());
         final var memory = CardMemory.of(new PlayerView(game, Seat.MIDDLEHAND));
         assertFalse(memory.isHighest(card("a10")));
         assertTrue(memory.isHighest(card("bA")));

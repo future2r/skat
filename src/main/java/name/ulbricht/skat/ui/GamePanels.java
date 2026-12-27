@@ -15,6 +15,7 @@ import name.ulbricht.skat.engine.Session;
 import name.ulbricht.skat.model.Card;
 import name.ulbricht.skat.model.GameType;
 import name.ulbricht.skat.model.PlayerId;
+import name.ulbricht.skat.rules.GameResult;
 
 /**
  * The panels in the middle of the table for the bidding, the skat and the end of a game.
@@ -92,29 +93,32 @@ final class GamePanels {
     /** The result of a finished game, won or lost from the human player's side. */
     Node result(final Game game, final boolean humanWon) {
         final var result = game.result();
-        final var declarer = this.session.playerAt(game.declarer());
         final var title = humanWon
                 ? Controls.label(this.texts.get("result.won"), "result-won")
                 : Controls.label(this.texts.get("result.lost"), "result-lost");
-        final var gameName = this.describe.gameName(result.declaration());
-        final var outcome = declarer == PlayerId.HUMAN
-                ? this.texts.get(result.isWon() ? "result.you.won" : "result.you.lost", gameName)
-                : this.texts.get(result.isWon() ? "result.other.won" : "result.other.lost",
-                        this.texts.player(declarer), gameName);
         final var lines = new ArrayList<Node>();
         lines.add(title);
-        lines.add(Controls.label(outcome, "panel-text"));
+        lines.add(Controls.label(outcome(result, this.session.playerAt(game.declarer())), "panel-text"));
         lines.add(Controls.label(this.describe.calculation(result), "panel-text"));
         if (result.declaration().type() != GameType.NULL) {
             lines.add(Controls.label(this.texts.get("result.points", result.declarerPoints(),
-                    TOTAL_POINTS - result.declarerPoints()),
-                    "panel-note"));
+                    TOTAL_POINTS - result.declarerPoints()), "panel-note"));
         }
         final var next = new HBox(18, nextGameButton(),
                 Controls.button(this.texts.get("button.allTricks"), event -> this.controller.onAllTricks(), "big"));
         next.setAlignment(Pos.CENTER);
         lines.add(next);
         return Controls.panel(600, lines.toArray(Node[]::new));
+    }
+
+    /** Says who won or lost which game. */
+    private String outcome(final GameResult result, final PlayerId declarer) {
+        final var gameName = this.describe.gameName(result.declaration());
+        if (declarer == PlayerId.HUMAN) {
+            return this.texts.get(result.isWon() ? "result.you.won" : "result.you.lost", gameName);
+        }
+        return this.texts.get(result.isWon() ? "result.other.won" : "result.other.lost", this.texts.player(declarer),
+                gameName);
     }
 
     /** Shown when nobody wanted to play. */

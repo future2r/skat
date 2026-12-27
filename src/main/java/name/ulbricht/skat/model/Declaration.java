@@ -29,8 +29,7 @@ public final class Declaration {
      * @throws IllegalArgumentException if the combination is not allowed
      */
     public Declaration(final GameType type, final boolean hand, final boolean schneiderAnnounced,
-            final boolean schwarzAnnounced,
-            final boolean ouvert) {
+            final boolean schwarzAnnounced, final boolean ouvert) {
         if (type == null) {
             throw new IllegalArgumentException("Game type is required");
         }
@@ -71,6 +70,37 @@ public final class Declaration {
      */
     public static Declaration hand(final GameType type) {
         return new Declaration(type, true, false, false, false);
+    }
+
+    /**
+     * Returns this hand game with Schneider announced.
+     *
+     * @return the declaration with the announcement
+     * @throws IllegalArgumentException if this is no hand game or a Null game
+     */
+    public Declaration withSchneider() {
+        return new Declaration(this.type, this.hand, true, this.schwarzAnnounced, this.ouvert);
+    }
+
+    /**
+     * Returns this hand game with Schwarz and therefore also Schneider announced.
+     *
+     * @return the declaration with the announcement
+     * @throws IllegalArgumentException if this is no hand game or a Null game
+     */
+    public Declaration withSchwarz() {
+        return new Declaration(this.type, this.hand, true, true, this.ouvert);
+    }
+
+    /**
+     * Returns this game with open cards; in a suit game or Grand this includes announcing Schneider and Schwarz.
+     *
+     * @return the declaration with the announcement
+     * @throws IllegalArgumentException if this is a suit game or Grand, but no hand game
+     */
+    public Declaration withOuvert() {
+        final var allTricks = this.type != GameType.NULL;
+        return new Declaration(this.type, this.hand, allTricks, allTricks, true);
     }
 
     /**

@@ -1,9 +1,7 @@
 package name.ulbricht.skat.ui;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javafx.animation.FadeTransition;
@@ -56,10 +54,9 @@ final class TableScreen {
     static final double TRICK_CARD = 100;
 
     private static final double TOP_BAR_HEIGHT = 46;
-    /** Room kept free in the top bar, as text may come out a little wider on screen than measured. */
-    private static final double TOP_BAR_RESERVE = 12;
     private static final double HINT_HEIGHT = 110;
     private static final double HAND_BOTTOM = HEIGHT - 120;
+    private static final double HAND_HEIGHT = 230;
     private static final double OPPONENT_TOP = 62;
     private static final double OPPONENT_WIDTH = 330;
     private static final double SIDE_MARGIN = 24;
@@ -81,20 +78,13 @@ final class TableScreen {
     /** The three places around the trick, one per player. */
     enum Spot { LEFT, RIGHT, OWN }
 
-    /** Card width of a computer player's open cards in Ouvert games. */
-    static final double OPEN_CARD = 50;
-    private static final double OPEN_CARD_OVERLAP = 25;
-    /** Size of a portrait inside the 54 pixel avatar ring. */
-    private static final double PORTRAIT = 46;
-
     private final Map<Spot, Node> trickCards = new EnumMap<>(Spot.class);
-    private final Map<Spot, HBox> fans = new EnumMap<>(Spot.class);
 
     private final StackPane viewport = new StackPane();
     private final Pane design = new Pane();
-    private final HBox topBar = new HBox();
-    private final VBox leftOpponent = new VBox(10);
-    private final VBox rightOpponent = new VBox(10);
+    private final TopBar topBar = new TopBar();
+    private final OpponentView leftOpponent = new OpponentView(true);
+    private final OpponentView rightOpponent = new OpponentView(false);
     /** The middle part of fixed width, centered on the table. */
     private final Pane middle = new Pane();
     private final Pane center = new Pane();
@@ -107,13 +97,17 @@ final class TableScreen {
     private boolean inputBlocked;
     /** The deck whose backs are shown for the hidden cards. */
     private CardDeck deck = CardDeck.ALTENBURG;
-    /** Draws the top bar again, so a changed width can show more or fewer items. */
-    private Runnable topBarContent = () -> { };
 
     TableScreen() {
-        this.design.getStyleClass().add("table");
+        arrangeParts();
+        setWidth(WIDTH);
+        scaleWithTheWindow();
+        guardInput();
+    }
 
-        this.topBar.getStyleClass().add("top-bar");
+    private void arrangeParts() {
+        this.design.getStyleClass().add("table");
+        this.design.setClip(this.clip);
 
         this.leftOpponent.relocate(SIDE_MARGIN, OPPONENT_TOP);
         this.rightOpponent.setPrefWidth(OPPONENT_WIDTH);
@@ -126,10 +120,9 @@ final class TableScreen {
         this.panelLayer.relocate(0, PANEL_TOP);
         this.panelLayer.setPickOnBounds(false);
 
-        final double handHeight = 230;
         this.hand.setAlignment(Pos.BOTTOM_CENTER);
-        this.hand.setPrefSize(WIDTH, handHeight);
-        this.hand.relocate(0, HAND_BOTTOM - handHeight);
+        this.hand.setPrefSize(WIDTH, HAND_HEIGHT);
+        this.hand.relocate(0, HAND_BOTTOM - HAND_HEIGHT);
         this.hand.setPickOnBounds(false);
 
         this.hintBar.getStyleClass().add("hint-bar");
@@ -143,17 +136,19 @@ final class TableScreen {
         this.middle.getChildren().addAll(this.center, this.hand, this.panelLayer);
         this.design.getChildren().addAll(this.topBar, this.leftOpponent, this.rightOpponent, this.middle, this.hintBar,
                 this.overlayLayer);
-        this.design.setClip(this.clip);
-        setWidth(WIDTH);
+    }
 
+    private void scaleWithTheWindow() {
         final var scale = new Scale(1, 1, 0, 0);
         this.design.getTransforms().add(scale);
-        final var scaled = new Group(this.design);
         this.viewport.getStyleClass().add("viewport");
-        this.viewport.getChildren().add(scaled);
+        this.viewport.getChildren().add(new Group(this.design));
         this.viewport.widthProperty().addListener((obs, old, value) -> rescale(scale));
         this.viewport.heightProperty().addListener((obs, old, value) -> rescale(scale));
+    }
 
+    /** Filters clicks and keys the table must not react to, and keeps the focus in an open window. */
+    private void guardInput() {
         this.viewport.addEventFilter(MouseEvent.ANY, TableScreen::ignoreDoubleClick);
         this.viewport.addEventFilter(KeyEvent.ANY, event -> {
             if (this.inputBlocked) {
@@ -236,12 +231,11 @@ final class TableScreen {
         this.design.setMinSize(this.width, HEIGHT);
         this.design.setMaxSize(this.width, HEIGHT);
         this.clip.setWidth(this.width);
-        this.topBar.setPrefSize(this.width, TOP_BAR_HEIGHT);
+        this.topBar.resizeTo(this.width, TOP_BAR_HEIGHT);
         this.rightOpponent.relocate(this.width - SIDE_MARGIN - OPPONENT_WIDTH, OPPONENT_TOP);
         this.middle.relocate(middleOffset(), 0);
         this.hintBar.setPrefSize(this.width, HINT_HEIGHT);
         this.overlayLayer.setPrefSize(this.width, HEIGHT);
-        this.topBarContent.run();
     }
 
     /** Where the middle part starts on the table. */
@@ -270,120 +264,21 @@ final class TableScreen {
         this.overlayLayer.requestFocus();
     }
 
-    /**
-     * Shows the top bar: a bold title, further items, an optional points badge and buttons on the right.
-     * The items are ordered by importance; if the bar is too narrow, the last ones are left out
-     * instead of cutting every text short.
-     */
-    void setTopBar(final String title, final List<String> items, final String points, final Node... buttons) {
-        this.topBarContent = () -> fillTopBar(title, items, points, buttons);
-        this.topBarContent.run();
+    /** Shows the top bar, see {@link TopBar}; {@code points} may be {@code null}. */
+    void setTopBar(final String title, final List<String> items, final String points, final Button... buttons) {
+        this.topBar.show(title, items, points, List.of(buttons));
     }
 
-    private void fillTopBar(final String title, final List<String> items, final String points, final Node... buttons) {
-        this.topBar.getChildren().clear();
-        final var titleLabel = new Label(title);
-        titleLabel.getStyleClass().add("title");
-        titleLabel.setMinWidth(Region.USE_PREF_SIZE);
-        this.topBar.getChildren().add(titleLabel);
-        final var itemLabels = new ArrayList<Label>();
-        for (final var item : items) {
-            final var label = new Label(item);
-            label.setMinWidth(Region.USE_PREF_SIZE);
-            itemLabels.add(label);
-            this.topBar.getChildren().add(label);
+    /** The computer player on the left or right side of the table. */
+    OpponentView opponent(final Spot spot) {
+        switch (spot) {
+            case LEFT:
+                return this.leftOpponent;
+            case RIGHT:
+                return this.rightOpponent;
+            default:
+                throw new IllegalArgumentException("No computer player at " + spot);
         }
-        final var spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        this.topBar.getChildren().add(spacer);
-        if (points != null) {
-            final var pill = new Label(points);
-            pill.getStyleClass().add("pill");
-            pill.setMinWidth(Region.USE_PREF_SIZE);
-            this.topBar.getChildren().add(pill);
-        }
-        for (final var button : buttons) {
-            if (button instanceof Region) {
-                ((Region) button).setMinWidth(Region.USE_PREF_SIZE);
-            }
-        }
-        this.topBar.getChildren().addAll(buttons);
-        this.topBar.applyCss();
-        while (!itemLabels.isEmpty() && contentWidth(this.topBar) > this.topBar.getPrefWidth() - TOP_BAR_RESERVE) {
-            this.topBar.getChildren().remove(itemLabels.remove(itemLabels.size() - 1));
-        }
-    }
-
-    /** The width the children of a row need, without stretching. */
-    private static double contentWidth(final HBox row) {
-        var width = row.snappedLeftInset() + row.snappedRightInset();
-        for (final var child : row.getChildren()) {
-            width += child.prefWidth(-1);
-        }
-        return width + row.getSpacing() * Math.max(0, row.getChildren().size() - 1);
-    }
-
-    /** Which side a player is on, shown as a coloured label next to the name. */
-    enum Team { NONE, DECLARER, PARTNER, OPPONENT }
-
-    /**
-     * Shows a computer player: portrait (Ludwig on the left, Richard on the right), name with team
-     * label, role, an optional speech bubble and the backs of the cards. The player on turn gets a
-     * yellow ring around the portrait and a yellow name.
-     */
-    void setOpponent(final boolean left, final String name, final String role, final int cards, final String bubble,
-            final boolean active,
-            final Team team, final String teamText) {
-        final var box = left ? this.leftOpponent : this.rightOpponent;
-        box.getChildren().clear();
-
-        final var avatar = new StackPane(Portrait.of(left, PORTRAIT));
-        avatar.getStyleClass().add("avatar");
-        final var nameLabel = new Label(name);
-        nameLabel.getStyleClass().add("opp-name");
-        if (active) {
-            avatar.getStyleClass().add("active");
-            nameLabel.getStyleClass().add("active");
-        }
-        final var roleLabel = new Label(role);
-        roleLabel.getStyleClass().add("opp-role");
-        final var nameRow = new HBox(8, nameLabel);
-        nameRow.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        if (team != Team.NONE) {
-            final var badge = new Label(teamText);
-            badge.getStyleClass().addAll("team-badge", team.name().toLowerCase(Locale.ROOT));
-            nameRow.getChildren().add(left ? 1 : 0, badge);
-        }
-        final var text = new VBox(2, nameRow, roleLabel);
-        text.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-
-        final var who = new HBox(12);
-        who.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        if (left) {
-            who.getChildren().addAll(avatar, text);
-        } else {
-            who.getChildren().addAll(text, avatar);
-        }
-        if (bubble != null) {
-            final var bubbleLabel = new Label(bubble);
-            bubbleLabel.getStyleClass().add("bubble");
-            who.getChildren().add(left ? who.getChildren().size() : 0, bubbleLabel);
-        }
-
-        final var fan = new HBox(-30);
-        fan.setAlignment(left ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        for (var i = 0; i < cards; i++) {
-            fan.getChildren().add(CardView.back(44, this.deck));
-        }
-        this.fans.put(left ? Spot.LEFT : Spot.RIGHT, fan);
-        box.getChildren().addAll(who, fan);
-    }
-
-    /** Shows a computer player's cards face up instead of their backs (Ouvert games). */
-    void showOpenCards(final boolean left, final List<? extends Node> cards) {
-        final var fan = this.fans.get(left ? Spot.LEFT : Spot.RIGHT);
-        fan.setSpacing(-OPEN_CARD_OVERLAP);
-        fan.getChildren().setAll(cards);
     }
 
     /** Removes everything from the middle of the table. */

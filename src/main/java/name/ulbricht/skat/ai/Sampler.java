@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 import name.ulbricht.skat.engine.PlayerView;
 import name.ulbricht.skat.model.Card;
@@ -42,6 +43,9 @@ final class Sampler {
 
     private static final int ATTEMPTS = 30;
     private static final int DECLARER_TRUMP_WEIGHT = 3;
+    /** The place of the skat in the weights, after the seats. */
+    private static final int SKAT_PLACE = Seat.values().length;
+    private static final int NO_PLACE = -1;
 
     private final Seat me;
     private final Seat declarer;
@@ -96,32 +100,15 @@ final class Sampler {
         // Cards that fit into few places go first, so they do not end up without a place.
         cards.sort((a, b) -> Integer.compare(places(a), places(b)));
         for (final var card : cards) {
-            final var weights = new int[Seat.values().length + 1];
-            var total = 0;
-            for (final var seat : Seat.values()) {
-                if (seat != this.me && free.get(seat) > 0 && !this.memory.isVoid(seat, card)) {
-                    final var likely = seat == this.declarer && this.me != this.declarer
-                            && CardOrder.isTrump(card, this.type);
-                    weights[seat.ordinal()] = free.get(seat) * (likely ? DECLARER_TRUMP_WEIGHT : 1);
-                    total += weights[seat.ordinal()];
-                }
-            }
-            weights[weights.length - 1] = skatFree;
-            total += skatFree;
-            if (total == 0) {
+            final var place = drawPlace(weights(card, free, skatFree), random);
+            if (place == NO_PLACE) {
                 return null;
             }
-            var pick = random.nextInt(total);
-            var index = 0;
-            while (pick >= weights[index]) {
-                pick -= weights[index];
-                index++;
-            }
-            if (index == weights.length - 1) {
+            if (place == SKAT_PLACE) {
                 skat.add(card);
                 skatFree--;
             } else {
-                final var seat = Seat.values()[index];
+                final var seat = Seat.values()[place];
                 hands.get(seat).add(card);
                 free.put(seat, free.get(seat) - 1);
             }
@@ -129,6 +116,35 @@ final class Sampler {
         return new World(hands, skat);
     }
 
+    /** How likely a card goes to each seat and, at {@link #SKAT_PLACE}, to the skat; 0 where it does not fit. */
+    private int[] weights(final Card card, final Map<Seat, Integer> free, final int skatFree) {
+        final var weights = new int[SKAT_PLACE + 1];
+        for (final var seat : Seat.values()) {
+            if (seat != this.me && free.get(seat) > 0 && !this.memory.isVoid(seat, card)) {
+                final var likely = seat == this.declarer && CardOrder.isTrump(card, this.type);
+                weights[seat.ordinal()] = free.get(seat) * (likely ? DECLARER_TRUMP_WEIGHT : 1);
+            }
+        }
+        weights[SKAT_PLACE] = skatFree;
+        return weights;
+    }
+
+    /** Draws an index with a probability in proportion to its weight, or {@link #NO_PLACE} if all are 0. */
+    private static int drawPlace(final int[] weights, final Random random) {
+        final var total = IntStream.of(weights).sum();
+        if (total == 0) {
+            return NO_PLACE;
+        }
+        var pick = random.nextInt(total);
+        var place = 0;
+        while (pick >= weights[place]) {
+            pick -= weights[place];
+            place++;
+        }
+        return place;
+    }
+
+    /** Counts the hands and the skat a card fits into. */
     private int places(final Card card) {
         var places = this.skatCapacity > 0 ? 1 : 0;
         for (final var seat : Seat.values()) {

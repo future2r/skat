@@ -67,7 +67,7 @@ class GameResultTest {
 
     @Test
     void announcedSchneiderMissed() {
-        final var declaration = new Declaration(GameType.LEAVES, true, true, false, false);
+        final var declaration = Declaration.hand(GameType.LEAVES).withSchneider();
         final var result = GameResult.evaluate(declaration, 55, WITH_ONE, 85, 7);
         assertFalse(result.isWon());
         assertEquals(55, result.value());
@@ -96,7 +96,7 @@ class GameResultTest {
 
     @Test
     void announcedSchneiderReached() {
-        final var declaration = new Declaration(GameType.LEAVES, true, true, false, false);
+        final var declaration = Declaration.hand(GameType.LEAVES).withSchneider();
         final var result = GameResult.evaluate(declaration, 55, WITH_ONE, 90, 8);
         assertTrue(result.isWon());
         assertEquals(55, result.value());
@@ -104,7 +104,7 @@ class GameResultTest {
 
     @Test
     void announcedSchwarzNeedsAllTricks() {
-        final var declaration = new Declaration(GameType.LEAVES, true, true, true, false);
+        final var declaration = Declaration.hand(GameType.LEAVES).withSchwarz();
         // With 1, game 2, hand 3, Schneider 4, announced 5, Schwarz 6, announced 7.
         final var won = GameResult.evaluate(declaration, 22, WITH_ONE, 120, 10);
         assertTrue(won.isWon());
@@ -116,7 +116,7 @@ class GameResultTest {
 
     @Test
     void ouvertNeedsAllTricks() {
-        final var declaration = new Declaration(GameType.GRAND, true, true, true, true);
+        final var declaration = Declaration.hand(GameType.GRAND).withOuvert();
         // With 1, game 2, hand to announced Schwarz 7, ouvert 8.
         final var won = GameResult.evaluate(declaration, 18, cards("aU hU aA lA hA bA a10 l10 h10 b10 aK lK"), 120, 10);
         assertTrue(won.isWon());

@@ -34,7 +34,7 @@ class HandEvaluatorTest {
     void safeNullNeedsALowerCardForEveryCard() {
         assertTrue(HandEvaluator.isSafeNull(cards("a7 a9 aU l7 l8 h7 b7 b9 bU bK")));
         assertFalse(HandEvaluator.isSafeNull(cards("a8 a9 aU l7 l8 h7 b7 b9 bU bK")));
-        assertEquals(new Declaration(GameType.NULL, true, false, false, true),
+        assertEquals(Declaration.hand(GameType.NULL).withOuvert(),
                 HandEvaluator.handGame(cards("a7 a9 aU l7 l8 h7 b7 b9 bU bK")));
         assertNull(HandEvaluator.handGame(cards("a8 a9 aU l7 l8 h7 b7 b9 bU bK")));
     }

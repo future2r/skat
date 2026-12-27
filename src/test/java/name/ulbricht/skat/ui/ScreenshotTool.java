@@ -1,11 +1,19 @@
 package name.ulbricht.skat.ui;
 
+import static name.ulbricht.skat.ui.TableDriver.SILENT;
+import static name.ulbricht.skat.ui.TableDriver.acceptEveryBid;
+import static name.ulbricht.skat.ui.TableDriver.completeTrick;
+import static name.ulbricht.skat.ui.TableDriver.declaration;
+import static name.ulbricht.skat.ui.TableDriver.finish;
+import static name.ulbricht.skat.ui.TableDriver.passBidding;
+import static name.ulbricht.skat.ui.TableDriver.runComputers;
+import static name.ulbricht.skat.ui.TableDriver.settings;
+import static name.ulbricht.skat.ui.TableDriver.table;
+
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
-import java.util.function.Consumer;
 
 import javax.imageio.ImageIO;
 
@@ -13,22 +21,13 @@ import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 
-import name.ulbricht.skat.ai.HandEvaluator;
-import name.ulbricht.skat.engine.Game;
 import name.ulbricht.skat.engine.Phase;
-import name.ulbricht.skat.model.Card;
-import name.ulbricht.skat.model.Declaration;
-import name.ulbricht.skat.model.GameType;
-import name.ulbricht.skat.sound.Sound;
 
 /**
  * Plays one game off-screen and saves a screenshot of every phase to {@code target/screenshots}.
  * No window is opened. Run manually with the test class path; not part of the unit tests.
  */
 public final class ScreenshotTool {
-
-    /** Plays no sound. */
-    static final Consumer<Sound> SILENT = sound -> { };
 
     private static final File OUTPUT = new File("target/screenshots");
 
@@ -59,12 +58,29 @@ public final class ScreenshotTool {
     }
 
     private static void run(final long seed) throws IOException {
-        final var controller = new GameController(seed, settings(), SILENT);
-        controller.setAnimated(false);
+        final var controller = table(seed, settings(), SILENT);
         final var scene = MainWindow.createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT);
         controller.start();
 
         runComputers(controller);
+        shootBidding(controller, scene);
+        acceptEveryBid(controller);
+        if (controller.game().declarer() != controller.humanSeat()) {
+            throw new IllegalStateException("Human did not win the bidding with seed " + seed);
+        }
+        shootSkatAndDeclaration(controller, scene);
+        controller.onDeclare(declaration(controller.game()));
+        runComputers(controller);
+        shootPlaying(controller, scene);
+        completeTrick(controller);
+        save(scene, "6-trick");
+        controller.onCollect();
+        shootWindows(controller, scene);
+        finish(controller);
+        shootResult(controller, scene);
+    }
+
+    private static void shootBidding(final GameController controller, final Scene scene) throws IOException {
         save(scene, "1-bidding");
         if (controller.game().phase() == Phase.BIDDING) {
             controller.onTip();
@@ -73,17 +89,13 @@ public final class ScreenshotTool {
             save(scene, "1c-why-bidding");
             controller.closeOverlay();
         }
-        while (controller.game().phase() == Phase.BIDDING) {
-            controller.onBid(true);
-            runComputers(controller);
-        }
-        final var game = controller.game();
-        if (game.declarer() != controller.humanSeat()) {
-            throw new IllegalStateException("Human did not win the bidding with seed " + seed);
-        }
+    }
+
+    private static void shootSkatAndDeclaration(final GameController controller, final Scene scene)
+            throws IOException {
         save(scene, "2-skat");
         controller.onTakeSkat();
-        final var hand = game.hand(controller.humanSeat());
+        final var hand = controller.game().hand(controller.humanSeat());
         controller.onCard(hand.get(hand.size() - 1));
         controller.onCard(hand.get(hand.size() - 2));
         save(scene, "3-discard");
@@ -95,48 +107,40 @@ public final class ScreenshotTool {
         save(scene, "4a-tip-declaration");
         controller.onMoreAnnouncements();
         save(scene, "4b-more-announcements");
-        controller.onDeclare(declaration(game));
-        runComputers(controller);
+    }
+
+    /** The human plays a card and a computer player follows, if the human is on turn. */
+    private static void shootPlaying(final GameController controller, final Scene scene) throws IOException {
         save(scene, "5-playing");
-        if (!controller.isComputerTurn() && game.phase() == Phase.PLAYING) {
+        if (!controller.isComputerTurn() && controller.game().phase() == Phase.PLAYING) {
             controller.onTip();
             save(scene, "5a-tip-playing");
             controller.onToggleSound();
             save(scene, "5d-sound-off");
             controller.onToggleSound();
-            controller.onCard(game.playableCards().get(0));
+            controller.onCard(controller.game().playableCards().get(0));
             save(scene, "5b-order");
             controller.computerStep();
             save(scene, "5c-order");
         }
-        var savedTrick = false;
-        while (game.phase() != Phase.FINISHED) {
-            if (game.phase() == Phase.TRICK_COMPLETE) {
-                if (!savedTrick) {
-                    save(scene, "6-trick");
-                }
-                controller.onCollect();
-                if (!savedTrick) {
-                    controller.onLastTrick();
-                    save(scene, "6b-last-trick");
-                    controller.closeOverlay();
-                    controller.onMenu();
-                    save(scene, "6c-menu");
-                    controller.onRules();
-                    save(scene, "6d-rules");
-                    controller.onSettings();
-                    save(scene, "6e-settings");
-                    controller.onAbout();
-                    save(scene, "6f-about");
-                    controller.closeOverlay();
-                    savedTrick = true;
-                }
-            } else if (controller.isComputerTurn()) {
-                controller.computerStep();
-            } else {
-                controller.onCard(game.playableCards().get(0));
-            }
-        }
+    }
+
+    private static void shootWindows(final GameController controller, final Scene scene) throws IOException {
+        controller.onLastTrick();
+        save(scene, "6b-last-trick");
+        controller.closeOverlay();
+        controller.onMenu();
+        save(scene, "6c-menu");
+        controller.onRules();
+        save(scene, "6d-rules");
+        controller.onSettings();
+        save(scene, "6e-settings");
+        controller.onAbout();
+        save(scene, "6f-about");
+        controller.closeOverlay();
+    }
+
+    private static void shootResult(final GameController controller, final Scene scene) throws IOException {
         save(scene, "7-result");
         controller.onToggleSound();
         save(scene, "7c-result-sound-off");
@@ -150,16 +154,12 @@ public final class ScreenshotTool {
      * Rendered in a 16:9 window to check the wide layout.
      */
     private static void runAsPartner(final long seed) throws IOException {
-        final var controller = new GameController(seed, settings(), SILENT);
-        controller.setAnimated(false);
+        final var controller = table(seed, settings(), SILENT);
         final var scene = MainWindow.createScene(controller, TableScreen.MAX_WIDTH, TableScreen.HEIGHT);
         controller.start();
         for (var attempt = 0; attempt < 20; attempt++) {
             runComputers(controller);
-            while (controller.game().phase() == Phase.BIDDING) {
-                controller.onBid(false);
-                runComputers(controller);
-            }
+            passBidding(controller);
             if (controller.game().phase() != Phase.PASSED_IN) {
                 break;
             }
@@ -186,15 +186,11 @@ public final class ScreenshotTool {
      */
     private static void runOuvert(final long seed) throws IOException {
         for (var candidate = seed; candidate < seed + 20_000; candidate++) {
-            final var controller = new GameController(candidate, settings(), SILENT);
-            controller.setAnimated(false);
+            final var controller = table(candidate, settings(), SILENT);
             final var scene = MainWindow.createScene(controller, TableScreen.WIDTH, TableScreen.HEIGHT);
             controller.start();
             runComputers(controller);
-            while (controller.game().phase() == Phase.BIDDING) {
-                controller.onBid(false);
-                runComputers(controller);
-            }
+            passBidding(controller);
             final var declared = controller.game().declaration();
             if (declared != null && declared.isOuvert()) {
                 System.out.println("Null ouvert with seed " + candidate);
@@ -203,36 +199,6 @@ public final class ScreenshotTool {
             }
         }
         throw new IllegalStateException("No Null ouvert found");
-    }
-
-    /** Chooses the first game whose value reaches the bid, or else the best suit game. */
-    static Declaration declaration(final Game game) {
-        final var cards = new ArrayList<Card>(game.hand(game.declarer()));
-        cards.addAll(game.skat());
-        for (final var type : GameType.values()) {
-            final var candidate = Declaration.of(type);
-            if (type != GameType.NULL && HandEvaluator.value(cards, candidate) >= game.bid()) {
-                return candidate;
-            }
-        }
-        return Declaration.of(HandEvaluator.bestSuitGame(game.hand(game.declarer())));
-    }
-
-    /** In-memory settings; the deck can be chosen with -Ddeck=CLEAR, ALTENBURG or FRENCH. */
-    static Settings settings() {
-        final var settings = new Settings(new InMemoryPreferences(null, ""));
-        final var deck = System.getProperty("deck");
-        if (deck != null) {
-            settings.setDeck(CardDeck.valueOf(deck));
-        }
-        return settings;
-    }
-
-    /** Lets the computer players move until it is the human's turn. */
-    static void runComputers(final GameController controller) {
-        while (controller.isComputerTurn()) {
-            controller.computerStep();
-        }
     }
 
     private static void save(final Scene scene, final String name) throws IOException {

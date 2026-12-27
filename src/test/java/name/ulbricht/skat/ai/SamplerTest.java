@@ -3,6 +3,8 @@ package name.ulbricht.skat.ai;
 import static name.ulbricht.skat.TestCards.card;
 import static name.ulbricht.skat.TestCards.cards;
 import static name.ulbricht.skat.TestCards.nullDeal;
+import static name.ulbricht.skat.TestGames.biddingWonBy;
+import static name.ulbricht.skat.TestGames.playTricks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -30,10 +32,7 @@ class SamplerTest {
 
     /** Forehand declares with or without the skat and leads an acorn that rearhand cannot follow. */
     private static Game afterOneTrick(final boolean hand, final Declaration declaration) {
-        final var game = new Game(nullDeal());
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
+        final var game = biddingWonBy(Seat.FOREHAND, nullDeal());
         if (hand) {
             game.playHand();
         } else {
@@ -41,10 +40,7 @@ class SamplerTest {
             game.discard(card("bO"), card("bA"));
         }
         game.declare(declaration);
-        for (final var played : cards("a7 aA h8")) {
-            game.play(played);
-        }
-        game.collectTrick();
+        playTricks(game, "a7 aA h8");
         return game;
     }
 
@@ -89,7 +85,7 @@ class SamplerTest {
 
     @Test
     void openCardsStayWithTheDeclarer() {
-        final var game = afterOneTrick(true, new Declaration(GameType.NULL, true, false, false, true));
+        final var game = afterOneTrick(true, Declaration.hand(GameType.NULL).withOuvert());
         for (final var world : worlds(game, Seat.MIDDLEHAND)) {
             assertEquals(game.hand(Seat.FOREHAND), world.hand(Seat.FOREHAND));
         }

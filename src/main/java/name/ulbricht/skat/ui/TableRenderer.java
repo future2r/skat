@@ -111,10 +111,7 @@ final class TableRenderer {
     private String pointsBadge(final Game game) {
         final var human = this.controller.humanSeat();
         final var declarer = game.declarer();
-        // The skat only counts once the player may know it: as declarer after taking it up, or at the end.
-        final var skatKnown = human == declarer && !game.isHand();
-        final var declarerPoints = game.phase() == Phase.FINISHED ? game.result().declarerPoints()
-                : game.trickPoints(declarer) + (skatKnown ? Card.totalPoints(game.skat()) : 0);
+        final var declarerPoints = knownDeclarerPoints(game);
         var opponentPoints = 0;
         for (final var seat : Seat.values()) {
             if (seat != declarer) {
@@ -128,6 +125,17 @@ final class TableRenderer {
                 declarerPoints);
     }
 
+    /** The skat only counts once the player may know it: as declarer after taking it up, or at the end. */
+    private int knownDeclarerPoints(final Game game) {
+        if (game.phase() == Phase.FINISHED) {
+            return game.result().declarerPoints();
+        }
+        final var declarer = game.declarer();
+        final var skatKnown = this.controller.humanSeat() == declarer && !game.isHand();
+        final var skatPoints = skatKnown ? Card.totalPoints(game.skat()) : 0;
+        return game.trickPoints(declarer) + skatPoints;
+    }
+
     private void renderOpponents(final Game game, final Map<PlayerId, String> bubbles) {
         for (final var player : List.of(PlayerId.LEFT, PlayerId.RIGHT)) {
             final var seat = this.session.seatOf(player);
@@ -135,22 +143,27 @@ final class TableRenderer {
             final var role = cards > 0 ? this.texts.get("role.withCards", this.texts.seat(seat), cards)
                     : this.texts.seat(seat);
             final var bubble = game.phase() == Phase.BIDDING ? bubbles.get(player) : null;
-            final var active = game.actingSeat() == seat;
             final var team = team(game, player);
-            final var teamText = teamText(team);
-            this.screen.setOpponent(player == PlayerId.LEFT, this.texts.player(player), role, cards, bubble, active,
-                    team, teamText);
+            final var view = this.screen.opponent(spot(player));
+            view.setPlayer(this.texts.player(player), role, bubble);
+            view.setActive(game.actingSeat() == seat);
+            view.setTeam(team, teamText(team));
             if (isOpenHand(game, seat)) {
-                final var open = new ArrayList<CardView>();
-                final var type = game.declaration().type();
-                for (final var group : HandGrouping.group(game.hand(seat), type)) {
-                    for (final var card : group.cards()) {
-                        open.add(new CardView(card, TableScreen.OPEN_CARD, this.texts, this.settings.deck()));
-                    }
-                }
-                this.screen.showOpenCards(player == PlayerId.LEFT, open);
+                view.setOpenCards(openCards(game, seat));
+            } else {
+                view.setHiddenCards(cards, this.settings.deck());
             }
         }
+    }
+
+    private List<CardView> openCards(final Game game, final Seat seat) {
+        final var open = new ArrayList<CardView>();
+        for (final var group : HandGrouping.group(game.hand(seat), game.declaration().type())) {
+            for (final var card : group.cards()) {
+                open.add(cardView(card, OpponentView.OPEN_CARD));
+            }
+        }
+        return open;
     }
 
     /** In Ouvert games the declarer's cards lie face up once play has started. */
@@ -161,18 +174,18 @@ final class TableRenderer {
     }
 
     /** Returns the side of a computer player as seen by the human player. */
-    private TableScreen.Team team(final Game game, final PlayerId player) {
+    private OpponentView.Team team(final Game game, final PlayerId player) {
         if (game.declarer() == null) {
-            return TableScreen.Team.NONE;
+            return OpponentView.Team.NONE;
         }
         final var declarer = this.session.playerAt(game.declarer());
         if (declarer == PlayerId.HUMAN) {
-            return TableScreen.Team.OPPONENT;
+            return OpponentView.Team.OPPONENT;
         }
-        return player == declarer ? TableScreen.Team.DECLARER : TableScreen.Team.PARTNER;
+        return player == declarer ? OpponentView.Team.DECLARER : OpponentView.Team.PARTNER;
     }
 
-    private String teamText(final TableScreen.Team team) {
+    private String teamText(final OpponentView.Team team) {
         switch (team) {
             case DECLARER:
                 return this.texts.get("team.declarer");
@@ -193,7 +206,7 @@ final class TableRenderer {
                 this.screen.setSkatBacks(this.texts.get("table.skat"));
                 break;
             case DISCARD:
-                if (game.declarer() == this.controller.humanSeat()) {
+                if (isHumanDiscarding(game)) {
                     this.screen.setDiscardSlots(this.texts.get("table.discardSlots"), selectedView(selection, 0),
                             selectedView(selection, 1));
                 }
@@ -208,9 +221,7 @@ final class TableRenderer {
     }
 
     private Node selectedView(final List<Card> selection, final int index) {
-        return index < selection.size()
-                ? new CardView(selection.get(index), TableScreen.TRICK_CARD, this.texts, this.settings.deck())
-                : null;
+        return index < selection.size() ? cardView(selection.get(index), TableScreen.TRICK_CARD) : null;
     }
 
     /** Shows the trick; the labels carry the playing order ("1. Ludwig") once a card lies there. */
@@ -220,13 +231,13 @@ final class TableRenderer {
         var seat = game.trickLeader();
         for (final var card : game.currentTrick()) {
             final var player = this.session.playerAt(seat);
-            final var view = new CardView(card, TableScreen.TRICK_CARD, this.texts, this.settings.deck());
+            final var view = cardView(card, TableScreen.TRICK_CARD);
             view.setRotate(trickTilt(player, game.tricks().size()));
             cards.put(player, view);
             order.put(player, order.size() + 1);
             seat = seat.next();
         }
-        final var humanToPlay = game.phase() == Phase.PLAYING && game.actingSeat() == this.controller.humanSeat();
+        final var humanToPlay = isHumanPlaying(game);
         final var emptyText = this.texts.get(humanToPlay ? "table.ownTurn" : "table.ownCard");
         for (final var player : PlayerId.values()) {
             final var position = order.get(player);
@@ -269,14 +280,8 @@ final class TableRenderer {
     }
 
     private void renderHand(final Game game, final Advice tip, final List<Card> selection) {
-        final var human = this.controller.humanSeat();
-        final List<Card> hand = game.phase() == Phase.FINISHED ? List.of() : game.hand(human);
+        final List<Card> hand = game.phase() == Phase.FINISHED ? List.of() : game.hand(this.controller.humanSeat());
         final var type = game.declaration() == null ? null : game.declaration().type();
-        final var playing = game.phase() == Phase.PLAYING && game.actingSeat() == human;
-        final var discarding = game.phase() == Phase.DISCARD && game.declarer() == human;
-        final List<Card> playable = playing ? game.playableCards() : List.of();
-        final var tipCard = playing && tip != null && tip.cards().size() == 1 ? tip.card() : null;
-
         final var cardWidth = hand.size() > GameResult.TRICKS ? TableScreen.SMALL_HAND_CARD : TableScreen.HAND_CARD;
         final var labels = new ArrayList<String>();
         final var groups = new ArrayList<List<CardView>>();
@@ -284,27 +289,49 @@ final class TableRenderer {
             labels.add(this.describe.groupLabel(group, type));
             final var views = new ArrayList<CardView>();
             for (final var card : group.cards()) {
-                final var view = new CardView(card, cardWidth, this.texts, this.settings.deck());
-                if (playing) {
-                    final var canPlay = playable.contains(card);
-                    if (card == tipCard) {
-                        view.setState(CardView.State.TIP);
-                    } else {
-                        view.setState(canPlay ? CardView.State.PLAYABLE : CardView.State.DIMMED);
-                    }
-                    if (canPlay) {
-                        makeClickable(view);
-                    }
-                } else if (discarding) {
-                    view.setState(selection.contains(card) ? CardView.State.SELECTED
-                            : CardView.State.NORMAL);
-                    makeClickable(view);
-                }
-                views.add(view);
+                views.add(cardView(card, cardWidth));
             }
             groups.add(views);
         }
+        if (isHumanPlaying(game)) {
+            groups.forEach(views -> showPlayable(views, game.playableCards(), tip));
+        } else if (isHumanDiscarding(game)) {
+            groups.forEach(views -> showSelection(views, selection));
+        }
         this.screen.setHand(labels, groups);
+    }
+
+    /** Lets the player click the playable cards and marks the one the tip suggests. */
+    private void showPlayable(final List<CardView> views, final List<Card> playable, final Advice tip) {
+        for (final var view : views) {
+            if (!playable.contains(view.card())) {
+                view.setState(CardView.State.DIMMED);
+                continue;
+            }
+            final var suggested = tip != null && tip.cards().equals(List.of(view.card()));
+            view.setState(suggested ? CardView.State.TIP : CardView.State.PLAYABLE);
+            makeClickable(view);
+        }
+    }
+
+    /** Lets the player click every card to choose it for the skat and marks the chosen ones. */
+    private void showSelection(final List<CardView> views, final List<Card> selection) {
+        for (final var view : views) {
+            view.setState(selection.contains(view.card()) ? CardView.State.SELECTED : CardView.State.NORMAL);
+            makeClickable(view);
+        }
+    }
+
+    private boolean isHumanPlaying(final Game game) {
+        return game.phase() == Phase.PLAYING && game.actingSeat() == this.controller.humanSeat();
+    }
+
+    private boolean isHumanDiscarding(final Game game) {
+        return game.phase() == Phase.DISCARD && game.declarer() == this.controller.humanSeat();
+    }
+
+    private CardView cardView(final Card card, final double width) {
+        return new CardView(card, width, this.texts, this.settings.deck());
     }
 
     private void makeClickable(final CardView view) {

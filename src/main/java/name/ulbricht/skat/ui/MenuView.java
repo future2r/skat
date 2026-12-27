@@ -32,31 +32,36 @@ final class MenuView {
     /** The menu; leaving a running game asks for a confirmation first. */
     Node node() {
         final var items = new ArrayList<Node>();
-        items.add(menuItem(this.texts.get("menu.newGame"), event -> {
-            if (this.session.isGameRunning()) {
-                this.controller.showOverlay(confirmPanel(this.texts.get("confirm.newGame.title"),
-                        this.texts.get("confirm.newGame.text"),
-                        this.texts.get("confirm.newGame.yes"), this.controller::onNextGame), Pos.CENTER);
-            } else {
-                this.controller.onNextGame();
-            }
-        }));
+        items.add(menuItem(this.texts.get("menu.newGame"), event -> onNewGame()));
         if (!this.controller.game().tricks().isEmpty()) {
             items.add(menuItem(this.texts.get("menu.lastTrick"), event -> this.controller.onLastTrick()));
         }
         items.add(menuItem(this.texts.get("menu.settings"), event -> this.controller.onSettings()));
         items.add(menuItem(this.texts.get("menu.rules"), event -> this.controller.onRules()));
         items.add(menuItem(this.texts.get("menu.about"), event -> this.controller.onAbout()));
-        items.add(menuItem(this.texts.get("menu.quit"), event -> this.controller.showOverlay(confirmPanel(
-                this.texts.get("confirm.quit.title"),
-                this.session.isGameRunning() ? this.texts.get("confirm.quit.text") : "",
-                this.texts.get("confirm.quit.yes"), Platform::exit), Pos.CENTER)));
+        items.add(menuItem(this.texts.get("menu.quit"), event -> onQuit()));
         items.add(menuItem(this.texts.get("menu.back"), event -> this.controller.closeOverlay()));
         final var menu = new VBox(8);
         menu.getChildren().addAll(items);
         menu.getStyleClass().add("menu-panel");
         menu.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         return menu;
+    }
+
+    private void onNewGame() {
+        if (!this.session.isGameRunning()) {
+            this.controller.onNextGame();
+            return;
+        }
+        this.controller.showOverlay(confirmPanel(this.texts.get("confirm.newGame.title"),
+                this.texts.get("confirm.newGame.text"),
+                this.texts.get("confirm.newGame.yes"), this.controller::onNextGame), Pos.CENTER);
+    }
+
+    private void onQuit() {
+        this.controller.showOverlay(confirmPanel(this.texts.get("confirm.quit.title"),
+                this.session.isGameRunning() ? this.texts.get("confirm.quit.text") : "",
+                this.texts.get("confirm.quit.yes"), Platform::exit), Pos.CENTER);
     }
 
     private static Button menuItem(final String text, final EventHandler<ActionEvent> action) {

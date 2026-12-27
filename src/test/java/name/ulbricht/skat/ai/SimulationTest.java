@@ -1,6 +1,7 @@
 package name.ulbricht.skat.ai;
 
 import static name.ulbricht.skat.TestCards.deal;
+import static name.ulbricht.skat.TestGames.handGame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,15 +33,7 @@ class SimulationTest {
         var played = 0;
         for (var i = 0; i < GAMES; i++) {
             final var game = session.startGame();
-            var actions = 0;
-            while (game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN) {
-                if (game.phase() == Phase.TRICK_COMPLETE) {
-                    game.collectTrick();
-                } else {
-                    ComputerMove.perform(game, player);
-                }
-                assertTrue(++actions < 200, "Game does not end");
-            }
+            playToTheEnd(game, player, 200);
             if (game.phase() == Phase.FINISHED) {
                 played++;
                 assertNotNull(game.result());
@@ -59,16 +52,7 @@ class SimulationTest {
             final var player = strength.create(3);
             final var games = strength == Strength.STRONG ? 6 : 200;
             for (var i = 0; i < games; i++) {
-                final var game = session.startGame();
-                var actions = 0;
-                while (game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN) {
-                    if (game.phase() == Phase.TRICK_COMPLETE) {
-                        game.collectTrick();
-                    } else {
-                        ComputerMove.perform(game, player);
-                    }
-                    assertTrue(++actions < 200, "Game does not end");
-                }
+                playToTheEnd(session.startGame(), player, 200);
             }
         }
     }
@@ -78,30 +62,30 @@ class SimulationTest {
     void theStrongPlayerFinishesNullHandAndOuvertGames() {
         final var nullHand = deal("a7 a9 aU l7 l8 h7 b7 b9 bU bK", "bO bA");
         final var leavesHand = deal("aU lU lA l10 lK lO l9 l8 l7 hA", "h8 h7");
-        playToTheEnd(nullHand, Declaration.hand(GameType.NULL));
-        playToTheEnd(nullHand, new Declaration(GameType.NULL, true, false, false, true));
+        playHandGame(nullHand, Declaration.hand(GameType.NULL));
+        playHandGame(nullHand, Declaration.hand(GameType.NULL).withOuvert());
         // These cards take every trick, however the others play.
-        assertTrue(playToTheEnd(leavesHand, new Declaration(GameType.LEAVES, true, true, false, false)).isWon());
-        assertTrue(playToTheEnd(leavesHand, new Declaration(GameType.LEAVES, true, true, true, true)).isWon());
+        assertTrue(playHandGame(leavesHand, Declaration.hand(GameType.LEAVES).withSchneider()).isWon());
+        assertTrue(playHandGame(leavesHand, Declaration.hand(GameType.LEAVES).withOuvert()).isWon());
     }
 
-    private static GameResult playToTheEnd(final Deal deal, final Declaration declaration) {
-        final var game = new Game(deal);
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
-        game.playHand();
-        game.declare(declaration);
-        final var player = new StrongPlayer(1);
-        for (var actions = 0; game.phase() != Phase.FINISHED; actions++) {
-            assertTrue(actions < 50, "Game does not end");
+    /** Forehand plays a hand game alone. */
+    private static GameResult playHandGame(final Deal deal, final Declaration declaration) {
+        final var game = handGame(Seat.FOREHAND, deal, declaration);
+        playToTheEnd(game, new StrongPlayer(1), 50);
+        return game.result();
+    }
+
+    /** Lets {@code player} act for everybody until the game is finished or passed in. */
+    private static void playToTheEnd(final Game game, final ComputerPlayer player, final int maxActions) {
+        for (var actions = 1; game.phase() != Phase.FINISHED && game.phase() != Phase.PASSED_IN; actions++) {
+            assertTrue(actions < maxActions, "Game does not end");
             if (game.phase() == Phase.TRICK_COMPLETE) {
                 game.collectTrick();
             } else {
                 ComputerMove.perform(game, player);
             }
         }
-        return game.result();
     }
 
     private static int totalPoints(final Game game) {

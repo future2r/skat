@@ -24,6 +24,7 @@ import name.ulbricht.skat.engine.Phase;
 import name.ulbricht.skat.engine.PlayerView;
 import name.ulbricht.skat.engine.Session;
 import name.ulbricht.skat.model.Card;
+import name.ulbricht.skat.model.Deal;
 import name.ulbricht.skat.model.Declaration;
 import name.ulbricht.skat.model.PlayerId;
 import name.ulbricht.skat.model.Seat;
@@ -196,19 +197,33 @@ final class GameController {
         this.computerTimer.stop();
         this.collectTimer.stop();
         final var game = game();
+        soundResultOnce(game);
+        this.table.render(game, this.tip, this.discardSelection, this.bubbles, this.animated ? this.justPlayed : null);
+        this.justPlayed = null;
+        final var humanActs = game.actingSeat() == humanSeat();
+        final var hint = humanActs && this.tip != null ? this.hints.tip(game, this.tip)
+                : this.hints.situation(game, this.discardSelection);
+        this.screen.setPanel(panel(game, humanActs));
+        this.screen.setHint(hint, hintButtons(game, humanActs));
+        this.screen.setOverlay(this.overlay, this.overlayPosition);
+        if (this.overlay == null) {
+            startNextTimer(game);
+        }
+    }
+
+    private void soundResultOnce(final Game game) {
         if (game.phase() == Phase.FINISHED && !this.resultSounded) {
             this.resultSounded = true;
             sound(humanWon(game) ? Sound.WON : Sound.LOST);
         }
-        this.table.render(game, this.tip, this.discardSelection, this.bubbles, this.animated ? this.justPlayed : null);
-        this.justPlayed = null;
-        renderPanelAndHint(game);
-        this.screen.setOverlay(this.overlay, this.overlayPosition);
-        if (this.overlay == null && isComputerTurn()) {
+    }
+
+    /** Lets the game go on without the human player: a computer player acts, or the trick is collected. */
+    private void startNextTimer(final Game game) {
+        if (isComputerTurn()) {
             this.computerTimer.setDuration(delay(game));
             this.computerTimer.playFromStart();
-        }
-        if (this.overlay == null && game.phase() == Phase.TRICK_COMPLETE && !this.collecting) {
+        } else if (game.phase() == Phase.TRICK_COMPLETE && !this.collecting) {
             // The complete trick stays a moment so it can be looked at, longer if the own card may still
             // be taken back; then it is collected without a click.
             this.collectTimer.setDuration(game.canTakeBack(humanSeat()) ? TAKE_BACK_DELAY : TRICK_DELAY);
@@ -269,13 +284,25 @@ final class GameController {
             sound(Sound.CARD);
             game.play(card);
         } else if (game.phase() == Phase.DISCARD && game.declarer() == humanSeat()) {
-            if (!this.discardSelection.remove(card)) {
-                if (this.discardSelection.size() == 2) {
-                    this.discardSelection.remove(0);
-                }
-                this.discardSelection.add(card);
-            }
+            toggleSelected(card);
         }
+        refresh();
+    }
+
+    /** Chooses a card to put away, or no longer; a third card replaces the first one. */
+    private void toggleSelected(final Card card) {
+        if (this.discardSelection.remove(card)) {
+            return;
+        }
+        if (this.discardSelection.size() == Deal.SKAT_SIZE) {
+            this.discardSelection.remove(0);
+        }
+        this.discardSelection.add(card);
+    }
+
+    private void onClearSelection() {
+        this.tip = null;
+        this.discardSelection.clear();
         refresh();
     }
 
@@ -428,84 +455,47 @@ final class GameController {
     // ----------------------------------------------------------------------------------------
     // Panel and hint bar
 
-    private void renderPanelAndHint(final Game game) {
-        final var human = humanSeat();
-        final var acting = game.actingSeat();
-        final var humanActs = acting == human;
-        final var actingName = acting == null ? "" : this.texts.player(this.session.playerAt(acting));
-        Node panel = null;
-        String hint;
-        final var buttons = new ArrayList<Button>();
+    /** The panel for a decision of the human player or for the end of the game, or {@code null}. */
+    private Node panel(final Game game, final boolean humanActs) {
         switch (game.phase()) {
             case BIDDING:
-                if (humanActs) {
-                    panel = this.panels.bidding(game, this.lastSayer, this.tip);
-                    hint = this.texts.get(game.isAskingToSay() ? "hint.bid.say" : "hint.bid.hold",
-                            game.pendingBidValue());
-                } else {
-                    hint = this.texts.get("hint.thinking", actingName);
-                }
-                break;
+                return humanActs ? this.panels.bidding(game, this.lastSayer, this.tip) : null;
             case SKAT_DECISION:
-                if (humanActs) {
-                    panel = this.panels.skat(game, this.tip);
-                    hint = this.texts.get("hint.skat");
-                } else {
-                    hint = this.texts.get("hint.computerWonBidding", actingName, game.bid());
-                }
-                break;
-            case DISCARD:
-                if (humanActs) {
-                    hint = this.hints.discard(this.discardSelection);
-                    final var discard = Controls.button(this.texts.get("button.discard"), event -> onDiscard(), "go");
-                    discard.setDisable(this.discardSelection.size() != 2);
-                    buttons.add(discard);
-                    if (!this.discardSelection.isEmpty()) {
-                        buttons.add(Controls.button(this.texts.get("button.clearSelection"), event -> {
-                            this.tip = null;
-                            this.discardSelection.clear();
-                            refresh();
-                        }));
-                    }
-                } else {
-                    hint = this.texts.get("hint.computerDiscards", actingName);
-                }
-                break;
+                return humanActs ? this.panels.skat(game, this.tip) : null;
             case DECLARATION:
-                if (humanActs) {
-                    panel = this.declaration.node(game, this.tip);
-                    hint = this.texts.get("hint.declare", game.bid());
-                } else {
-                    hint = this.texts.get("hint.computerDeclares", actingName);
-                }
-                break;
-            case PLAYING:
-                hint = this.hints.playing(game, humanActs, actingName);
-                break;
-            case TRICK_COMPLETE:
-                hint = this.hints.trickWon(game);
-                break;
+                return humanActs ? this.declaration.node(game, this.tip) : null;
             case FINISHED:
-                panel = this.panels.result(game, humanWon(game));
-                hint = this.hints.nextGame();
-                break;
+                return this.panels.result(game, humanWon(game));
+            case PASSED_IN:
+                return this.panels.passedIn();
             default:
-                panel = this.panels.passedIn();
-                hint = this.hints.nextGame();
-                break;
+                return null;
         }
+    }
+
+    /** The buttons that make sense right now, in the order they are shown. */
+    private List<Button> hintButtons(final Game game, final boolean humanActs) {
+        final var buttons = new ArrayList<Button>();
         if (humanActs) {
-            buttons.add(Controls.button(this.texts.get("button.tip"), event -> onTip()));
-            if (this.tip != null) {
-                hint = this.hints.tip(game, this.tip);
+            if (game.phase() == Phase.DISCARD) {
+                addDiscardButtons(buttons);
             }
+            buttons.add(Controls.button(this.texts.get("button.tip"), event -> onTip()));
         }
         buttons.add(Controls.button(this.texts.get("button.why"), event -> onWhy()));
         if (game.phase() == Phase.PLAYING || game.phase() == Phase.TRICK_COMPLETE) {
             addPlayButtons(game, buttons);
         }
-        this.screen.setPanel(panel);
-        this.screen.setHint(hint, buttons);
+        return buttons;
+    }
+
+    private void addDiscardButtons(final List<Button> buttons) {
+        final var discard = Controls.button(this.texts.get("button.discard"), event -> onDiscard(), "go");
+        discard.setDisable(this.discardSelection.size() != Deal.SKAT_SIZE);
+        buttons.add(discard);
+        if (!this.discardSelection.isEmpty()) {
+            buttons.add(Controls.button(this.texts.get("button.clearSelection"), event -> onClearSelection()));
+        }
     }
 
     /** Buttons that help while playing: take back the own card and look at the last trick. */

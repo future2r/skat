@@ -54,13 +54,13 @@ class GameValueTest {
 
     @Test
     void grandOuvertWithFourIsTheHighestGame() {
-        final var grandOuvert = new Declaration(GameType.GRAND, true, true, true, true);
+        final var grandOuvert = Declaration.hand(GameType.GRAND).withOuvert();
         assertEquals(264, GameValue.guaranteed(grandOuvert, 4));
     }
 
     @Test
     void announcedSchneiderCountsTwice() {
-        final var declaration = new Declaration(GameType.ACORNS, true, true, false, false);
+        final var declaration = Declaration.hand(GameType.ACORNS).withSchneider();
         assertEquals(72, GameValue.guaranteed(declaration, 2));
     }
 
@@ -73,8 +73,8 @@ class GameValueTest {
     void nullValues() {
         assertEquals(23, GameValue.guaranteed(Declaration.of(GameType.NULL), 0));
         assertEquals(35, GameValue.guaranteed(Declaration.hand(GameType.NULL), 0));
-        assertEquals(46, GameValue.guaranteed(new Declaration(GameType.NULL, false, false, false, true), 0));
-        assertEquals(59, GameValue.guaranteed(new Declaration(GameType.NULL, true, false, false, true), 0));
+        assertEquals(46, GameValue.guaranteed(Declaration.of(GameType.NULL).withOuvert(), 0));
+        assertEquals(59, GameValue.guaranteed(Declaration.hand(GameType.NULL).withOuvert(), 0));
     }
 
     @Test

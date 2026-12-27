@@ -16,6 +16,20 @@ final class FxToolkit {
     private FxToolkit() {
     }
 
+    /** Test code without a result. */
+    interface Action {
+
+        void run() throws Exception;
+    }
+
+    /** Runs {@code action} on the JavaFX thread and waits for its end; its exceptions are passed on. */
+    static void run(final Action action) throws Exception {
+        call(() -> {
+            action.run();
+            return null;
+        });
+    }
+
     /** Runs {@code code} on the JavaFX thread and waits for its result; its exceptions are passed on. */
     static synchronized <T> T call(final Callable<T> code) throws Exception {
         final var done = new CompletableFuture<T>();

@@ -22,79 +22,83 @@ class PlayRulesTest {
         assertEquals(card(card), advice.card());
     }
 
-    /** Follows in a leaves game; forehand leads. */
-    private static Advice follow(final String playable, final String trick, final Seat player, final Seat declarer) {
-        return follow(playable, trick, player, declarer, false);
+    /** The next player follows in a leaves game to a trick led by forehand. */
+    private static Advice follow(final String playable, final String trick, final Seat declarer) {
+        return PlayRules.follow(leaves(playable, trick, declarer), false);
     }
 
-    private static Advice follow(final String playable, final String trick, final Seat player, final Seat declarer,
-            final boolean safeFromDeclarer) {
-        return SimplePlayer.followRule(cards(playable), cards(trick), GameType.LEAVES, Seat.FOREHAND, player, declarer,
-                safeFromDeclarer);
+    /** Like {@link #follow}, but the declarer cannot take the trick from the partner. */
+    private static Advice followSafely(final String playable, final String trick, final Seat declarer) {
+        return PlayRules.follow(leaves(playable, trick, declarer), true);
     }
 
-    /** The declarer or an opponent plays into a Null trick led by forehand. */
+    private static PlaySituation leaves(final String playable, final String trick, final Seat declarer) {
+        return new PlaySituation(cards(playable), cards(trick), GameType.LEAVES, Seat.FOREHAND, declarer);
+    }
+
+    /** The next player plays into a Null trick led by forehand. */
     private static Advice playNull(final String playable, final String trick, final Seat declarer) {
-        final var played = trick.isEmpty() ? List.<Card>of() : cards(trick);
-        return SimplePlayer.nullRule(cards(playable), played, Seat.FOREHAND, Seat.FOREHAND.after(played.size()),
-                declarer, List.of());
+        return NullRules.play(nullTrick(playable, trick, declarer), List.of());
     }
 
-    /** An opponent plays into a Null ouvert trick led by forehand and sees the declarer's cards. */
+    /** An opponent plays into a Null ouvert trick led by forehand and sees the cards of rearhand, the declarer. */
     private static Advice playNullOuvert(final String playable, final String trick, final String openHand) {
+        return NullRules.play(nullTrick(playable, trick, Seat.REARHAND), cards(openHand));
+    }
+
+    private static PlaySituation nullTrick(final String playable, final String trick, final Seat declarer) {
         final var played = trick.isEmpty() ? List.<Card>of() : cards(trick);
-        return SimplePlayer.nullRule(cards(playable), played, Seat.FOREHAND, Seat.FOREHAND.after(played.size()),
-                Seat.REARHAND, cards(openHand));
+        return new PlaySituation(cards(playable), played, GameType.NULL, Seat.FOREHAND, declarer);
     }
 
     @Test
     void theLastPlayerSmearsThePartnersTrick() {
         assertAdvice("a10", Advice.Reason.SMEAR,
-                follow("a10 aO a7", "aA a8", Seat.REARHAND, Seat.MIDDLEHAND));
+                follow("a10 aO a7", "aA a8", Seat.MIDDLEHAND));
     }
 
     @Test
     void thePartnerAheadWithAWeakCardGetsLittle() {
         assertAdvice("a7", Advice.Reason.PARTNER_AHEAD,
-                follow("a10 a7", "aK", Seat.MIDDLEHAND, Seat.REARHAND));
+                follow("a10 a7", "aK", Seat.REARHAND));
     }
 
     @Test
     void theDeclarerWinsWithTheCheapestCard() {
         assertAdvice("l7", Advice.Reason.WIN_CHEAPLY,
-                follow("aU l7 lA h7", "aA a10", Seat.REARHAND, Seat.REARHAND));
+                follow("aU l7 lA h7", "aA a10", Seat.REARHAND));
     }
 
     @Test
     void anOpponentLeavesACheapTrickToTheDeclarer() {
         assertAdvice("a8", Advice.Reason.NOT_WORTH,
-                follow("aA a8", "a9", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("aA a8", "a9", Seat.FOREHAND));
     }
 
     @Test
     void anOpponentTakesAValuableTrick() {
         assertAdvice("aA", Advice.Reason.GO_AHEAD,
-                follow("aA a8", "a10", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("aA a8", "a10", Seat.FOREHAND));
     }
 
     @Test
     void theDeclarerInTheMiddleIsOnlyAheadForNow() {
         assertAdvice("a8", Advice.Reason.GO_AHEAD,
-                follow("a8 aA", "a7", Seat.MIDDLEHAND, Seat.MIDDLEHAND));
+                follow("a8 aA", "a7", Seat.MIDDLEHAND));
     }
 
     @Test
     void withoutPointsToSpareTheReasonDoesNotPromiseAny() {
         assertAdvice("a7", Advice.Reason.NOTHING_TO_SMEAR,
-                follow("a7 a8", "aA a9", Seat.REARHAND, Seat.MIDDLEHAND));
+                follow("a7 a8", "aA a9", Seat.MIDDLEHAND));
         assertAdvice("bU", Advice.Reason.NOTHING_TO_SMEAR,
-                follow("aU bU", "lU l7", Seat.REARHAND, Seat.MIDDLEHAND));
+                follow("aU bU", "lU l7", Seat.MIDDLEHAND));
     }
 
     @Test
     void whoCannotWinGivesTheFewestPoints() {
         assertAdvice("a9", Advice.Reason.CANNOT_WIN,
-                follow("a10 aK a9", "aA", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("a10 aK a9", "aA", Seat.FOREHAND));
     }
 
     @Test
@@ -147,29 +151,29 @@ class PlayRulesTest {
     void anUnterIsNotGivenAway() {
         // A worthless trick of the declarer, the partner's unsafe trick, and one that stays with the partner.
         assertAdvice("hO", Advice.Reason.NOT_WORTH,
-                follow("aU hO hK", "a9", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("aU hO hK", "a9", Seat.FOREHAND));
         assertAdvice("hO", Advice.Reason.PARTNER_AHEAD,
-                follow("aU hO", "aK", Seat.MIDDLEHAND, Seat.REARHAND));
+                follow("aU hO", "aK", Seat.REARHAND));
         assertAdvice("b8", Advice.Reason.NOTHING_TO_SMEAR,
-                follow("aU b9 b8", "aA a7", Seat.REARHAND, Seat.MIDDLEHAND));
+                follow("aU b9 b8", "aA a7", Seat.MIDDLEHAND));
         assertAdvice("lK", Advice.Reason.CANNOT_WIN,
-                follow("bU lK", "lU", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("bU lK", "lU", Seat.FOREHAND));
     }
 
     @Test
     void aWorthlessTrickIsLeftToTheDeclarerIfPossible() {
         // The king costs more than the seven of trump, but the seven would take the trick.
         assertAdvice("hK", Advice.Reason.NOT_WORTH,
-                follow("l7 hK", "a9", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("l7 hK", "a9", Seat.FOREHAND));
         assertAdvice("l7", Advice.Reason.NOT_WORTH,
-                follow("l7 l8", "a9", Seat.MIDDLEHAND, Seat.FOREHAND));
+                follow("l7 l8", "a9", Seat.FOREHAND));
     }
 
     @Test
     void aTrickTheDeclarerCannotTakeGetsThePoints() {
         assertAdvice("a10", Advice.Reason.SMEAR,
-                follow("a10 a7", "aA", Seat.MIDDLEHAND, Seat.REARHAND, true));
+                followSafely("a10 a7", "aA", Seat.REARHAND));
         assertAdvice("a7", Advice.Reason.PARTNER_AHEAD,
-                follow("a10 a7", "aA", Seat.MIDDLEHAND, Seat.REARHAND, false));
+                follow("a10 a7", "aA", Seat.REARHAND));
     }
 }

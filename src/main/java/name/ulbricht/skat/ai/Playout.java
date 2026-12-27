@@ -103,36 +103,37 @@ final class Playout {
         return value;
     }
 
-    /**
-     * Quick rules of thumb; every player sees only the own cards and the table. Leads are simpler
-     * than in {@link SimplePlayer} (no memory); following and Null use its rules.
-     */
+    /** Quick rules of thumb; every player sees only the own cards and the table. */
     private Card choose(final Seat seat) {
         final var playable = TrickRules.playableCards(this.hands.get(seat), this.trick, this.type);
         if (playable.size() == 1) {
             return playable.get(0);
         }
+        final var situation = new PlaySituation(playable, this.trick, this.type, this.leader, this.declarer);
         if (this.type == GameType.NULL) {
-            return SimplePlayer.nullRule(playable, this.trick, this.leader, seat, this.declarer, List.of())
-                    .card();
+            return NullRules.play(situation, List.of()).card();
         }
-        if (!this.trick.isEmpty()) {
-            // Good enough for a guess: a partner's trump or ace usually holds the trick.
-            final var lead = this.trick.get(0);
-            final var partnerHolds = lead.rank() == Rank.ACE || CardOrder.isTrump(lead, this.type);
-            return SimplePlayer
-                    .followRule(playable, this.trick, this.type, this.leader, seat, this.declarer, partnerHolds)
-                    .card();
+        if (situation.isLead()) {
+            return lead(situation);
         }
-        final var trumps = SimplePlayer.filter(playable, this.type, true);
-        if (seat == this.declarer && !trumps.isEmpty()) {
-            return SimplePlayer.strongest(trumps, this.type);
+        // Good enough for a guess: a partner's trump or ace usually holds the trick.
+        final var lead = this.trick.get(0);
+        final var partnerHolds = lead.rank() == Rank.ACE || CardOrder.isTrump(lead, this.type);
+        return PlayRules.follow(situation, partnerHolds).card();
+    }
+
+    /** Simpler than the leads of {@link SimplePlayer}, as nobody remembers the played cards here. */
+    private Card lead(final PlaySituation situation) {
+        final var playable = situation.playable();
+        final var trumps = PlayRules.trumps(playable, this.type);
+        if (situation.isDeclarer() && !trumps.isEmpty()) {
+            return PlayRules.strongest(trumps, this.type);
         }
         for (final var card : playable) {
             if (card.rank() == Rank.ACE && !CardOrder.isTrump(card, this.type)) {
                 return card;
             }
         }
-        return SimplePlayer.cheapest(playable, this.type);
+        return PlayRules.cheapest(playable, this.type);
     }
 }

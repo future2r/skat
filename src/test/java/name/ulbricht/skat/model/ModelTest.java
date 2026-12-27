@@ -65,6 +65,18 @@ class ModelTest {
     }
 
     @Test
+    void announcementsAreAddedWithWhatTheyInclude() {
+        final var hand = Declaration.hand(GameType.GRAND);
+        assertEquals(new Declaration(GameType.GRAND, true, true, false, false), hand.withSchneider());
+        assertEquals(new Declaration(GameType.GRAND, true, true, true, false), hand.withSchwarz());
+        assertEquals(new Declaration(GameType.GRAND, true, true, true, true), hand.withOuvert());
+        assertEquals(new Declaration(GameType.NULL, false, false, false, true),
+                Declaration.of(GameType.NULL).withOuvert());
+        assertThrows(IllegalArgumentException.class, () -> Declaration.of(GameType.GRAND).withSchneider());
+        assertThrows(IllegalArgumentException.class, () -> Declaration.of(GameType.GRAND).withOuvert());
+    }
+
+    @Test
     void invalidDeclarationsAreRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> new Declaration(GameType.LEAVES, false, true, false, false));

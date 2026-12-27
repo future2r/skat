@@ -8,7 +8,7 @@ Product decisions are recorded in `decisions.md`.
 |---|---|
 | Language level | Java 11 (`--release 11`), one module `name.ulbricht.skat` (`src/main/java/module-info.java`) |
 | UI | JavaFX 11 (OpenJFX 11.0.2 from Maven Central for building and testing), no FXML, layouts built in code |
-| Tests | `GameControllerTest` plays with the real table, off-screen and on Windows only, as JavaFX needs a display elsewhere |
+| Tests | The tests in `ui` that use `TableDriver` play with the real table, off-screen and on Windows only, as JavaFX needs a display elsewhere |
 | Runtime for delivery | Liberica JDK 11.0.20.1 Full, Windows x86 (32-bit, includes JavaFX; the last update whose notes list Windows 7), reduced with `jlink` to java.base, java.desktop, java.prefs, javafx.controls, jdk.unsupported, jdk.localedata (de, en): about 47 MB |
 | Launcher | `Skat.exe` via launch4j-maven-plugin (Launch4j 3.50), GUI header, starts `lib/skat.jar` from the class path (`module-info` is ignored there), uses the bundled `runtime` folder only, one instance at a time |
 | Persistence | Only settings, with `java.util.prefs` (module `java.prefs`, needed in the jlink image) |
@@ -21,7 +21,7 @@ Product decisions are recorded in `decisions.md`.
 | `model` | Immutable domain types. Seats rotate with the dealer; `Declaration` validates the official combinations |
 | `rules` | Pure functions over the model, fully unit-tested |
 | `engine` | Game flow without UI dependencies. `Game` is a passive state machine: BIDDING → SKAT_DECISION → (DISCARD →) DECLARATION → PLAYING ⇄ TRICK_COMPLETE → FINISHED, or PASSED_IN; every step is an action of the acting seat, invalid actions throw. `PlayerView` is what one seat may know |
-| `ai` | Computer players. Every decision of `SimplePlayer` is an `Advice` (move and reason), which also powers the "Tipp" button and the bidding help |
+| `ai` | Computer players. Every decision of `SimplePlayer` is an `Advice` (move and reason), which also powers the "Tipp" button and the bidding help. The rules of thumb in `PlayRules` and `NullRules` also play out the deals of STRONG |
 | `sound` | Sounds computed as PCM and played on a background thread; silent without a sound device |
 | `ui` | JavaFX, no FXML, layouts built in code |
 

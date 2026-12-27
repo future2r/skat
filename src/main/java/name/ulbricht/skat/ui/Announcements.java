@@ -66,12 +66,19 @@ final class Announcements {
      * @return the declaration, or {@code null} if the announcements are not allowed for this game
      */
     Declaration declaration(final GameType type, final boolean hand) {
+        final var plain = hand ? Declaration.hand(type) : Declaration.of(type);
         if (type == GameType.NULL) {
-            return new Declaration(type, hand, false, false, this.ouvert);
+            return this.ouvert ? plain.withOuvert() : plain;
         }
-        if (!hand && isAny()) {
+        if (!isAny()) {
+            return plain;
+        }
+        if (!hand) {
             return null;
         }
-        return new Declaration(type, hand, this.schneider || this.ouvert, this.schwarz || this.ouvert, this.ouvert);
+        if (this.ouvert) {
+            return plain.withOuvert();
+        }
+        return this.schwarz ? plain.withSchwarz() : plain.withSchneider();
     }
 }

@@ -32,6 +32,16 @@ final class SettingsView {
 
     /** The settings window: strength of the computer players, card deck and sound; changes count at once. */
     Node node() {
+        final var panel = Controls.panel(640, Controls.label(this.texts.get("settings.title"), "panel-title"),
+                Controls.label(this.texts.get("settings.strength"), "panel-heading"), strengthChoice(),
+                Controls.label(this.texts.get("settings.deck"), "panel-heading"), deckChoice(), soundRow(),
+                Controls.closeButton(this.texts, this.controller::closeOverlay));
+        panel.setAlignment(Pos.TOP_LEFT);
+        return panel;
+    }
+
+    /** One button per strength with a short description. */
+    private Node strengthChoice() {
         final var strengths = new VBox(8);
         for (final var strength : Strength.values()) {
             // Wrapping labels inside a button are measured too tall, so these short texts stay on one line.
@@ -39,33 +49,11 @@ final class SettingsView {
             final var note = Controls.label(this.texts.get("strength.text." + strength.name()), "panel-note");
             name.setWrapText(false);
             note.setWrapText(false);
-            final var text = new VBox(2, name, note);
-            final var choice = new Button();
-            choice.setGraphic(text);
-            choice.getStyleClass().add("strength-choice");
-            if (strength == this.settings.strength()) {
-                choice.getStyleClass().add("on");
-            }
-            choice.setMaxWidth(Double.MAX_VALUE);
+            final var choice = choiceButton(new VBox(2, name, note), strength == this.settings.strength());
             choice.setOnAction(event -> this.controller.onStrength(strength));
             strengths.getChildren().add(choice);
         }
-        final var sound = Controls.button(this.texts.get(this.settings.isSoundOn() ? "sound.on" : "sound.off"),
-                event -> {
-                    this.controller.onToggleSound();
-                    this.controller.onSettings();
-                }, "toggle");
-        if (this.settings.isSoundOn()) {
-            sound.getStyleClass().add("on");
-        }
-        final var soundRow = new HBox(14, Controls.label(this.texts.get("settings.sound"), "panel-heading"), sound);
-        soundRow.setAlignment(Pos.CENTER_LEFT);
-        final var panel = Controls.panel(640, Controls.label(this.texts.get("settings.title"), "panel-title"),
-                Controls.label(this.texts.get("settings.strength"), "panel-heading"), strengths,
-                Controls.label(this.texts.get("settings.deck"), "panel-heading"), deckChoice(), soundRow,
-                Controls.closeButton(this.texts, this.controller::closeOverlay));
-        panel.setAlignment(Pos.TOP_LEFT);
-        return panel;
+        return strengths;
     }
 
     /** One button per card deck with an Ober and an ace as samples; the chosen deck is framed green. */
@@ -80,17 +68,37 @@ final class SettingsView {
             name.setWrapText(false);
             final var content = new VBox(6, samples, name);
             content.setAlignment(Pos.CENTER);
-            final var choice = new Button();
-            choice.setGraphic(content);
-            choice.getStyleClass().add("strength-choice");
-            if (deck == this.settings.deck()) {
-                choice.getStyleClass().add("on");
-            }
-            choice.setMaxWidth(Double.MAX_VALUE);
+            final var choice = choiceButton(content, deck == this.settings.deck());
             HBox.setHgrow(choice, Priority.ALWAYS);
             choice.setOnAction(event -> this.controller.onDeck(deck));
             decks.getChildren().add(choice);
         }
         return decks;
+    }
+
+    /** A button that fills the available width; the chosen one is framed. */
+    private static Button choiceButton(final Node content, final boolean chosen) {
+        final var choice = new Button();
+        choice.setGraphic(content);
+        choice.getStyleClass().add("strength-choice");
+        if (chosen) {
+            choice.getStyleClass().add("on");
+        }
+        choice.setMaxWidth(Double.MAX_VALUE);
+        return choice;
+    }
+
+    private Node soundRow() {
+        final var soundOn = this.settings.isSoundOn();
+        final var sound = Controls.button(this.texts.get(soundOn ? "sound.on" : "sound.off"), event -> {
+            this.controller.onToggleSound();
+            this.controller.onSettings();
+        }, "toggle");
+        if (soundOn) {
+            sound.getStyleClass().add("on");
+        }
+        final var row = new HBox(14, Controls.label(this.texts.get("settings.sound"), "panel-heading"), sound);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 }

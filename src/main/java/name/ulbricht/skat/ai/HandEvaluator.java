@@ -151,7 +151,7 @@ public final class HandEvaluator {
      */
     public static Declaration handGame(final Collection<Card> cards) {
         if (isSafeNull(cards)) {
-            return new Declaration(GameType.NULL, true, false, false, true);
+            return Declaration.hand(GameType.NULL).withOuvert();
         }
         if (countUnter(cards) >= GRAND_HAND_MIN_UNTER && strength(cards, GameType.GRAND) >= GRAND_HAND_THRESHOLD) {
             return Declaration.hand(GameType.GRAND);

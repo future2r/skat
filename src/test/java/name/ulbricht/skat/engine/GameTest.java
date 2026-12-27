@@ -190,7 +190,7 @@ class GameTest {
         game.passBid();
         game.acceptBid();
         game.playHand();
-        game.declare(new Declaration(GameType.NULL, true, false, false, true));
+        game.declare(Declaration.hand(GameType.NULL).withOuvert());
         while (game.phase() != Phase.FINISHED) {
             if (game.phase() == Phase.TRICK_COMPLETE) {
                 game.collectTrick();

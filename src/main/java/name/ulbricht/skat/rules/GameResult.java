@@ -37,8 +37,7 @@ public final class GameResult {
     private final int value;
 
     private GameResult(final Declaration declaration, final boolean won, final boolean overbid, final boolean schneider,
-            final boolean schwarz,
-            final int declarerPoints, final Matadors matadors, final int value) {
+            final boolean schwarz, final int declarerPoints, final Matadors matadors, final int value) {
         this.declaration = declaration;
         this.won = won;
         this.overbid = overbid;
@@ -61,8 +60,7 @@ public final class GameResult {
      * @return the result
      */
     public static GameResult evaluate(final Declaration declaration, final int bid,
-            final Collection<Card> declarerCards,
-            final int declarerPoints, final int declarerTricks) {
+            final Collection<Card> declarerCards, final int declarerPoints, final int declarerTricks) {
         if (declaration.type() == GameType.NULL) {
             return evaluateNull(declaration, bid, declarerPoints, declarerTricks);
         }

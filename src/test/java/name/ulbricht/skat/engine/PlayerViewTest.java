@@ -3,6 +3,7 @@ package name.ulbricht.skat.engine;
 import static name.ulbricht.skat.TestCards.card;
 import static name.ulbricht.skat.TestCards.cards;
 import static name.ulbricht.skat.TestCards.nullDeal;
+import static name.ulbricht.skat.TestGames.biddingWonBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -21,10 +22,7 @@ class PlayerViewTest {
 
     /** Forehand has won the bidding and decides about the skat. */
     private static Game skatDecision() {
-        final var game = new Game(nullDeal());
-        game.passBid();
-        game.passBid();
-        game.acceptBid();
+        final var game = biddingWonBy(Seat.FOREHAND, nullDeal());
         return game;
     }
 
@@ -55,7 +53,7 @@ class PlayerViewTest {
         final var game = skatDecision();
         game.playHand();
         assertEquals(List.of(), view(game, Seat.REARHAND).openHand());
-        game.declare(new Declaration(GameType.NULL, true, false, false, true));
+        game.declare(Declaration.hand(GameType.NULL).withOuvert());
         assertEquals(game.hand(Seat.FOREHAND), view(game, Seat.REARHAND).openHand());
         assertEquals(List.of(), view(game, Seat.FOREHAND).openHand());
     }

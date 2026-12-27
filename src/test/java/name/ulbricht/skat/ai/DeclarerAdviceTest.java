@@ -3,6 +3,7 @@ package name.ulbricht.skat.ai;
 import static name.ulbricht.skat.TestCards.card;
 import static name.ulbricht.skat.TestCards.cards;
 import static name.ulbricht.skat.TestCards.deal;
+import static name.ulbricht.skat.TestGames.handGame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -136,13 +137,8 @@ class DeclarerAdviceTest {
     /** The partner leads the seven of trump and the declarer, who plays last, may hold a higher one. */
     @Test
     void aTrickTheDeclarerMayStillTakeGetsFewPoints() {
-        final var game = new Game(deal("l7 a7 a8 a9 aO h7 h8 h9 b7 b8", "hO bO"));
-        game.passBid();
-        game.acceptBid();
-        game.passBid();
-        assertEquals(Seat.REARHAND, game.declarer());
-        game.playHand();
-        game.declare(Declaration.hand(GameType.LEAVES));
+        final var game = handGame(Seat.REARHAND, deal("l7 a7 a8 a9 aO h7 h8 h9 b7 b8", "hO bO"),
+                Declaration.hand(GameType.LEAVES));
         game.play(card("l7"));
         final var view = new PlayerView(game, Seat.MIDDLEHAND);
         assertTrue(view.playableCards().contains(card("l10")));
@@ -154,13 +150,8 @@ class DeclarerAdviceTest {
     /** The declarer's ace of acorns lies open, so the ten is not the highest card. */
     @Test
     void openCardsAreNotTakenForPlayedOnes() {
-        final var game = new Game(deal("a10 a7 l9 l8 l7 h9 h8 h7 b9 b8", "b7 a8"));
-        game.acceptBid();
-        game.passBid();
-        game.passBid();
-        assertEquals(Seat.MIDDLEHAND, game.declarer());
-        game.playHand();
-        game.declare(new Declaration(GameType.GRAND, true, true, true, true));
+        final var game = handGame(Seat.MIDDLEHAND, deal("a10 a7 l9 l8 l7 h9 h8 h7 b9 b8", "b7 a8"),
+                Declaration.hand(GameType.GRAND).withOuvert());
         assertTrue(game.hand(Seat.MIDDLEHAND).contains(card("aA")));
         final var advice = this.player.advisePlay(forehand(game));
         assertEquals(Advice.Reason.LEAD_LOW, advice.reason());
@@ -173,13 +164,8 @@ class DeclarerAdviceTest {
         hands.put(Seat.FOREHAND, cards("bA b9 b8 l9 l8 l7 h9 h8 h7 a7"));
         hands.put(Seat.MIDDLEHAND, cards("b10 b7 lO lK hO hK a8 a9 aO aK"));
         hands.put(Seat.REARHAND, cards("aU lU hU bU aA a10 lA l10 hA bK"));
-        final var game = new Game(new Deal(hands, cards("h10 bO")));
-        game.passBid();
-        game.acceptBid();
-        game.passBid();
-        assertEquals(Seat.REARHAND, game.declarer());
-        game.playHand();
-        game.declare(new Declaration(GameType.GRAND, true, true, true, true));
+        final var game = handGame(Seat.REARHAND, new Deal(hands, cards("h10 bO")),
+                Declaration.hand(GameType.GRAND).withOuvert());
         game.play(card("bA"));
         final var advice = this.player.advisePlay(new PlayerView(game, Seat.MIDDLEHAND));
         assertEquals(card("b10"), advice.card());
@@ -203,7 +189,7 @@ class DeclarerAdviceTest {
         assertFalse(this.player.adviseSkat(forehand(game)).accept());
         game.playHand();
         final var advice = this.player.adviseDeclaration(forehand(game));
-        assertEquals(new Declaration(GameType.NULL, true, false, false, true), advice.declaration());
+        assertEquals(Declaration.hand(GameType.NULL).withOuvert(), advice.declaration());
         assertEquals(Advice.Reason.DECLARE_NULL_OUVERT, advice.reason());
     }
 
@@ -226,13 +212,8 @@ class DeclarerAdviceTest {
         hands.put(Seat.FOREHAND, cards("a8 a9 a10 h8 h9 lA lK lO bA bK"));
         hands.put(Seat.MIDDLEHAND, cards("hK l7 l8 l9 l10 b7 b8 b9 b10 bU"));
         hands.put(Seat.REARHAND, cards("a7 aU aO aK aA h7 h10 hU hO hA"));
-        final var game = new Game(new Deal(hands, cards("lU bO")));
-        game.acceptBid();
-        game.passBid();
-        game.passBid();
-        assertEquals(Seat.MIDDLEHAND, game.declarer());
-        game.playHand();
-        game.declare(new Declaration(GameType.NULL, true, false, false, true));
+        final var game = handGame(Seat.MIDDLEHAND, new Deal(hands, cards("lU bO")),
+                Declaration.hand(GameType.NULL).withOuvert());
         final var advice = this.player.advisePlay(forehand(game));
         assertEquals(card("h8"), advice.card());
         assertEquals(Advice.Reason.NULL_OPPONENT_FORCE, advice.reason());
@@ -241,13 +222,8 @@ class DeclarerAdviceTest {
     /** Only aces and tens are left besides trumps, and the declarer may trump them. */
     @Test
     void aCostlyLeadIsNotCalledCheap() {
-        final var game = new Game(deal("h10 b10 lK lO l9 l8 l7 aU lU hU", "a7 b7"));
-        game.acceptBid();
-        game.passBid();
-        game.passBid();
-        assertEquals(Seat.MIDDLEHAND, game.declarer());
-        game.playHand();
-        game.declare(Declaration.hand(GameType.LEAVES));
+        final var game = handGame(Seat.MIDDLEHAND, deal("h10 b10 lK lO l9 l8 l7 aU lU hU", "a7 b7"),
+                Declaration.hand(GameType.LEAVES));
         final var advice = this.player.advisePlay(forehand(game));
         assertEquals(10, advice.card().points());
         assertEquals(Advice.Reason.LEAD_COSTLY, advice.reason());
@@ -255,13 +231,8 @@ class DeclarerAdviceTest {
 
     @Test
     void anOpponentWithoutHighCardsLeadsLow() {
-        final var game = new Game(deal("lO l9 hO h9 h8 aK aO a9 bK b9", "a7 b7"));
-        game.acceptBid();
-        game.passBid();
-        game.passBid();
-        assertEquals(Seat.MIDDLEHAND, game.declarer());
-        game.playHand();
-        game.declare(Declaration.hand(GameType.LEAVES));
+        final var game = handGame(Seat.MIDDLEHAND, deal("lO l9 hO h9 h8 aK aO a9 bK b9", "a7 b7"),
+                Declaration.hand(GameType.LEAVES));
         final var advice = this.player.advisePlay(forehand(game));
         assertEquals(card("h8"), advice.card());
         assertEquals(Advice.Reason.LEAD_LOW, advice.reason());

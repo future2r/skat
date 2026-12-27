@@ -100,17 +100,16 @@ class DescribeTest {
     void groupLabelsAndGameNames() {
         assertEquals("Grün-Spiel Hand", this.describe.gameName(Declaration.hand(GameType.LEAVES)));
         assertEquals("Grand Hand Schneider angesagt",
-                this.describe.gameName(new Declaration(GameType.GRAND, true, true, false, false)));
-        assertEquals("Grand ouvert", this.describe.gameName(new Declaration(GameType.GRAND, true, true, true, true)));
-        assertEquals("Null ouvert Hand", this.describe.gameName(new Declaration(GameType.NULL, true, false, false,
-                true)));
+                this.describe.gameName(Declaration.hand(GameType.GRAND).withSchneider()));
+        assertEquals("Grand ouvert", this.describe.gameName(Declaration.hand(GameType.GRAND).withOuvert()));
+        assertEquals("Null ouvert Hand", this.describe.gameName(Declaration.hand(GameType.NULL).withOuvert()));
         final var trump = HandGrouping.group(cards("aU l7"), GameType.LEAVES).get(0);
         assertEquals("Trumpf: Unter und Grün", this.describe.groupLabel(trump, GameType.LEAVES));
     }
 
     @Test
     void calculationWithEveryLevelAddsUpToTheValue() {
-        final var result = GameResult.evaluate(new Declaration(GameType.GRAND, true, true, true, true), 18,
+        final var result = GameResult.evaluate(Declaration.hand(GameType.GRAND).withOuvert(), 18,
                 cards("aU aA a10 lA l10 lK hA h10 bA b10 aK bK"), 120, 10);
         assertEquals("mit 1, Spiel 2, Hand 3, Schneider 4, angesagt 5, Schwarz 6, angesagt 7, offen 8"
                 + " × Grand 24 = 192", this.describe.calculation(result));
@@ -130,9 +129,9 @@ class DescribeTest {
     void theNamedLevelsMatchTheMultiplier() {
         final var cards = cards("aU aA a10 lA l10 lK hA h10 bA b10 aK bK");
         for (final var declaration : List.of(Declaration.of(GameType.GRAND), Declaration.hand(GameType.GRAND),
-                new Declaration(GameType.GRAND, true, true, false, false),
-                new Declaration(GameType.GRAND, true, true, true, false),
-                new Declaration(GameType.GRAND, true, true, true, true))) {
+                Declaration.hand(GameType.GRAND).withSchneider(),
+                Declaration.hand(GameType.GRAND).withSchwarz(),
+                Declaration.hand(GameType.GRAND).withOuvert())) {
             for (final var outcome : new int[][] {{70, 6}, {95, 8}, {120, 10}, {20, 2}, {4, 0}}) {
                 final var result = GameResult.evaluate(declaration, 18, cards, outcome[0], outcome[1]);
                 final var line = this.describe.calculation(result);

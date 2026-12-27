@@ -25,9 +25,6 @@ public final class SimplePlayer implements ComputerPlayer {
 
     private static final int VOID_BONUS = 5;
     private static final int KEEP_ACE = -100;
-    private static final int TRICK_WORTH_WINNING = 10;
-    /** An Unter is kept rather than a king (4 points), but goes before a ten. */
-    private static final int UNTER_COST = 5;
 
     @Override
     public boolean acceptBid(final PlayerView view) {
@@ -68,14 +65,14 @@ public final class SimplePlayer implements ComputerPlayer {
         }
         // Above the value with the skat, a bid only holds if the game is played hand.
         final var maxWithSkat = HandEvaluator.maxBid(view.hand());
-        final var accept = value > 0 && value <= max;
-        if (!accept) {
+        if (value <= 0 || value > max) {
             return Advice.bid(false,
                     max > maxWithSkat ? Advice.Reason.BID_TOO_HIGH_HAND : Advice.Reason.BID_TOO_HIGH, max);
         }
-        final var handNeeded = value > maxWithSkat;
-        return handNeeded ? Advice.bid(true, Advice.Reason.BID_REACHES_HAND, max)
-                : Advice.bid(true, Advice.Reason.BID_REACHES, maxWithSkat);
+        if (value > maxWithSkat) {
+            return Advice.bid(true, Advice.Reason.BID_REACHES_HAND, max);
+        }
+        return Advice.bid(true, Advice.Reason.BID_REACHES, maxWithSkat);
     }
 
     /**
@@ -101,7 +98,8 @@ public final class SimplePlayer implements ComputerPlayer {
     public Advice adviseDiscard(final PlayerView view) {
         final var cards = view.hand();
         final var forNull = HandEvaluator.nullDiscard(cards);
-        final var planned = plannedGame(cards, !forNull.isEmpty(), false, view.bid());
+        final var nullPossible = !forNull.isEmpty();
+        final var planned = plannedGame(cards, nullPossible, view.isHand(), view.bid());
         if (planned == GameType.NULL) {
             return Advice.discard(forNull, Advice.Reason.DISCARD_NULL, Card.totalPoints(forNull), null);
         }
@@ -160,15 +158,16 @@ public final class SimplePlayer implements ComputerPlayer {
         if (hand) {
             final var handGame = HandEvaluator.handGame(cards);
             if (handGame != null && HandEvaluator.value(cards, handGame) >= bid) {
-                if (handGame.isOuvert()) {
-                    return Advice.declare(handGame, Advice.Reason.DECLARE_NULL_OUVERT, 0);
-                }
-                return declarationAdvice(view.hand(), handGame.type(), true, false);
+                return handGame.isOuvert()
+                        ? Advice.declare(handGame, Advice.Reason.DECLARE_NULL_OUVERT, 0)
+                        : declarationAdvice(view, handGame.type(), reasonToDeclare(handGame.type()));
             }
         }
         final var planned = plannedGame(cards, HandEvaluator.isNullCandidate(view.hand()), hand, bid);
-        final var fallback = planned == null;
-        return declarationAdvice(view.hand(), fallback ? HandEvaluator.bestSuitGame(cards) : planned, hand, fallback);
+        if (planned == null) {
+            return declarationAdvice(view, HandEvaluator.bestSuitGame(cards), Advice.Reason.DECLARE_FALLBACK);
+        }
+        return declarationAdvice(view, planned, reasonToDeclare(planned));
     }
 
     /**
@@ -189,6 +188,11 @@ public final class SimplePlayer implements ComputerPlayer {
         if (nullPossible && reaches(cards, GameType.NULL, hand, bid)) {
             return GameType.NULL;
         }
+        return strongestTrumpGame(cards, hand, bid);
+    }
+
+    /** The Grand or suit game with the greatest strength that reaches the bid, or {@code null} if none does. */
+    private static GameType strongestTrumpGame(final List<Card> cards, final boolean hand, final int bid) {
         GameType best = null;
         double bestStrength = -1;
         for (final var type : GameType.values()) {
@@ -204,19 +208,19 @@ public final class SimplePlayer implements ComputerPlayer {
         return best;
     }
 
-    private static Advice declarationAdvice(final List<Card> cards, final GameType type, final boolean hand,
-            final boolean fallback) {
-        final var declaration = declaration(type, hand);
-        if (type == GameType.NULL) {
-            return Advice.declare(declaration, Advice.Reason.DECLARE_NULL, 0);
+    private static Advice declarationAdvice(final PlayerView view, final GameType type, final Advice.Reason reason) {
+        return Advice.declare(declaration(type, view.isHand()), reason, PlayRules.trumps(view.hand(), type).size());
+    }
+
+    private static Advice.Reason reasonToDeclare(final GameType type) {
+        switch (type) {
+            case NULL:
+                return Advice.Reason.DECLARE_NULL;
+            case GRAND:
+                return Advice.Reason.DECLARE_GRAND;
+            default:
+                return Advice.Reason.DECLARE_SUIT;
         }
-        final Advice.Reason reason;
-        if (fallback) {
-            reason = Advice.Reason.DECLARE_FALLBACK;
-        } else {
-            reason = type == GameType.GRAND ? Advice.Reason.DECLARE_GRAND : Advice.Reason.DECLARE_SUIT;
-        }
-        return Advice.declare(declaration, reason, filter(cards, type, true).size());
     }
 
     private static boolean reaches(final List<Card> cards, final GameType type, final boolean hand, final int bid) {
@@ -240,39 +244,52 @@ public final class SimplePlayer implements ComputerPlayer {
         }
         final var type = view.declaration().type();
         final var trick = view.currentTrick();
+        final var situation = new PlaySituation(playable, trick, type, view.trickLeader(), view.declarer());
         if (type == GameType.NULL) {
-            return nullRule(playable, trick, view.trickLeader(), view.seat(), view.declarer(), view.openHand());
+            return NullRules.play(situation, view.openHand());
         }
-        if (trick.isEmpty()) {
+        if (situation.isLead()) {
             return lead(view, playable, type);
         }
-        return followRule(playable, trick, type, view.trickLeader(), view.seat(), view.declarer(),
-                !declarerMayTake(view, trick, type));
+        return PlayRules.follow(situation, !declarerMayTake(view, trick, type));
     }
 
     private static Advice lead(final PlayerView view, final List<Card> playable, final GameType type) {
-        final var trumps = filter(playable, type, true);
-        final var plain = filter(playable, type, false);
+        final var trumps = PlayRules.trumps(playable, type);
+        final var plain = PlayRules.plainCards(playable, type);
         final var memory = CardMemory.of(view);
         if (view.isDeclarer() && !trumps.isEmpty() && memory.opponentMayHoldTrump(view.seat())) {
             final var drawing = trumpToDraw(trumps, type, memory);
-            if (drawing != null || plain.isEmpty()) {
-                return Advice.play(drawing != null ? drawing : cheapest(trumps, type), Advice.Reason.DRAW_TRUMPS);
+            if (drawing != null) {
+                return Advice.play(drawing, Advice.Reason.DRAW_TRUMPS);
+            }
+            if (plain.isEmpty()) {
+                return Advice.play(PlayRules.cheapest(trumps, type), Advice.Reason.DRAW_TRUMPS);
             }
         }
-        for (final var card : plain) {
-            if (card.rank() == Rank.ACE && !canBeTrumped(view, memory, card)) {
+        final var highCard = leadHighCard(view, memory, plain);
+        if (highCard != null) {
+            return highCard;
+        }
+        final var cheapest = PlayRules.cheapest(plain.isEmpty() ? trumps : plain, type);
+        final var costly = cheapest.points() >= Rank.TEN.points();
+        return Advice.play(cheapest, costly ? Advice.Reason.LEAD_COSTLY : Advice.Reason.LEAD_LOW);
+    }
+
+    /** Leads an ace or else a ten that is unlikely to be lost; {@code null} if there is none. */
+    private static Advice leadHighCard(final PlayerView view, final CardMemory memory, final List<Card> plain) {
+        final var safe = PlayRules.select(plain, card -> !canBeTrumped(view, memory, card));
+        for (final var card : safe) {
+            if (card.rank() == Rank.ACE) {
                 return Advice.play(card, Advice.Reason.LEAD_ACE);
             }
         }
-        for (final var card : plain) {
-            if (card.rank() == Rank.TEN && memory.isHighest(card) && !canBeTrumped(view, memory, card)) {
+        for (final var card : safe) {
+            if (card.rank() == Rank.TEN && memory.isHighest(card)) {
                 return Advice.play(card, Advice.Reason.LEAD_TEN_HIGH);
             }
         }
-        final var cheapest = cheapest(plain.isEmpty() ? trumps : plain, type);
-        return Advice.play(cheapest, cheapest.points() < Rank.TEN.points() ? Advice.Reason.LEAD_LOW
-                : Advice.Reason.LEAD_COSTLY);
+        return null;
     }
 
     /**
@@ -299,17 +316,12 @@ public final class SimplePlayer implements ComputerPlayer {
      * @return the trump, or {@code null} if only the ace or ten is left and could be lost
      */
     private static Card trumpToDraw(final List<Card> trumps, final GameType type, final CardMemory memory) {
-        final var strongest = strongest(trumps, type);
+        final var strongest = PlayRules.strongest(trumps, type);
         if (memory.isHighest(strongest)) {
             return strongest;
         }
-        final var low = new ArrayList<Card>();
-        for (final var card : trumps) {
-            if (card.rank() != Rank.ACE && card.rank() != Rank.TEN) {
-                low.add(card);
-            }
-        }
-        return low.isEmpty() ? null : cheapest(low, type);
+        final var low = PlayRules.select(trumps, card -> card.rank() != Rank.ACE && card.rank() != Rank.TEN);
+        return low.isEmpty() ? null : PlayRules.cheapest(low, type);
     }
 
     /**
@@ -323,152 +335,13 @@ public final class SimplePlayer implements ComputerPlayer {
         final var lead = trick.get(0);
         final var best = trick.get(TrickRules.winnerIndex(trick, type));
         final var mayLackSuit = open.isEmpty() || memory.isVoid(view.declarer(), lead);
-        for (final var card : open.isEmpty() ? memory.unseen() : open) {
+        final var possibleCards = open.isEmpty() ? memory.unseen() : open;
+        for (final var card : possibleCards) {
             if (CardOrder.beats(card, best, type) && !memory.isVoid(view.declarer(), card)
                     && (mayLackSuit || CardOrder.follows(lead, card, type))) {
                 return true;
             }
         }
         return false;
-    }
-
-    /**
-     * The rules of thumb for a card into a led trick, without memory; also used by the playouts of
-     * the strong player.
-     *
-     * @param safeFromDeclarer whether the trick stays with the partner if the declarer plays last;
-     *     only looked at when the partner is ahead
-     */
-    static Advice followRule(final List<Card> playable, final List<Card> trick, final GameType type, final Seat leader,
-            final Seat player, final Seat declarer, final boolean safeFromDeclarer) {
-        final var winnerIndex = TrickRules.winnerIndex(trick, type);
-        final var best = trick.get(winnerIndex);
-        final var isDeclarer = player == declarer;
-        final var partnerWinning = !isDeclarer && leader.after(winnerIndex) != declarer;
-        final var lastToPlay = trick.size() == TrickRules.TRICK_SIZE - 1;
-        if (partnerWinning) {
-            if (!lastToPlay && !safeFromDeclarer) {
-                return Advice.play(cheapestBelow(playable, best, type), Advice.Reason.PARTNER_AHEAD);
-            }
-            final var given = mostPoints(playable, type);
-            return Advice.play(given, given.points() == 0 || given.isUnter() ? Advice.Reason.NOTHING_TO_SMEAR
-                    : Advice.Reason.SMEAR);
-        }
-        final var winners = new ArrayList<Card>();
-        for (final var card : playable) {
-            if (CardOrder.beats(card, best, type)) {
-                winners.add(card);
-            }
-        }
-        if (winners.isEmpty()) {
-            return Advice.play(cheapest(playable, type), Advice.Reason.CANNOT_WIN);
-        }
-        final var worthIt = lastToPlay || isDeclarer || Card.totalPoints(trick) >= TRICK_WORTH_WINNING;
-        if (worthIt) {
-            return Advice.play(cheapest(winners, type),
-                    lastToPlay ? Advice.Reason.WIN_CHEAPLY : Advice.Reason.GO_AHEAD);
-        }
-        return Advice.play(cheapestBelow(playable, best, type), Advice.Reason.NOT_WORTH);
-    }
-
-    /** The cheapest card that leaves the trick to {@code best}, or the cheapest at all if every card beats it. */
-    private static Card cheapestBelow(final List<Card> cards, final Card best, final GameType type) {
-        final var below = new ArrayList<Card>();
-        for (final var card : cards) {
-            if (!CardOrder.beats(card, best, type)) {
-                below.add(card);
-            }
-        }
-        return cheapest(below.isEmpty() ? cards : below, type);
-    }
-
-    /**
-     * The rules of thumb for a Null game; also used by the playouts of the strong player.
-     *
-     * @param openHand the declarer's cards if the player can see them (Ouvert), or an empty list
-     */
-    static Advice nullRule(final List<Card> playable, final List<Card> trick, final Seat leader, final Seat player,
-            final Seat declarer, final List<Card> openHand) {
-        final Comparator<Card> byStrength = Comparator.comparingInt(c -> CardOrder.strength(c, GameType.NULL));
-        final var lowest = playable.stream().min(byStrength).orElseThrow(IllegalStateException::new);
-        if (trick.isEmpty()) {
-            final var forcing = playable.stream().filter(card -> forcesDeclarer(card, trick, openHand))
-                    .min(byStrength);
-            if (forcing.isPresent()) {
-                return Advice.play(forcing.get(), Advice.Reason.NULL_OPPONENT_FORCE);
-            }
-            return Advice.play(lowest,
-                    player == declarer ? Advice.Reason.NULL_LEAD_LOW : Advice.Reason.NULL_OPPONENT_LOW);
-        }
-        final var winnerIndex = TrickRules.winnerIndex(trick, GameType.NULL);
-        final var best = trick.get(winnerIndex);
-        if (player != declarer) {
-            final var follows = CardOrder.follows(trick.get(0), lowest, GameType.NULL);
-            if (follows && leader.after(winnerIndex) == declarer && !CardOrder.beats(lowest, best, GameType.NULL)) {
-                return Advice.play(lowest, Advice.Reason.NULL_OPPONENT_STAY_BELOW);
-            }
-            final var declarerPlayed = trick.size() == 2 || leader == declarer;
-            if (follows && !declarerPlayed) {
-                if (openHand.isEmpty()) {
-                    return Advice.play(lowest, Advice.Reason.NULL_OPPONENT_LOW);
-                }
-                if (forcesDeclarer(lowest, trick, openHand)) {
-                    return Advice.play(lowest, Advice.Reason.NULL_OPPONENT_FORCE);
-                }
-            }
-            return Advice.play(strongest(playable, GameType.NULL), Advice.Reason.NULL_OPPONENT_DISCARD);
-        }
-        Card safeHighest = null;
-        for (final var card : playable) {
-            if (!CardOrder.beats(card, best, GameType.NULL)
-                    && (safeHighest == null || byStrength.compare(card, safeHighest) > 0)) {
-                safeHighest = card;
-            }
-        }
-        if (safeHighest != null) {
-            return Advice.play(safeHighest, Advice.Reason.NULL_STAY_BELOW);
-        }
-        return Advice.play(lowest, Advice.Reason.NULL_CANNOT_STAY_BELOW);
-    }
-
-    /** Tells whether the declarer, whose cards lie open, has to go above the trick once {@code card} is played. */
-    private static boolean forcesDeclarer(final Card card, final List<Card> trick, final List<Card> openHand) {
-        final var played = new ArrayList<Card>(trick);
-        played.add(card);
-        final var best = played.get(TrickRules.winnerIndex(played, GameType.NULL));
-        final var answers = TrickRules.playableCards(openHand, played, GameType.NULL);
-        return !answers.isEmpty() && answers.stream().allMatch(answer -> CardOrder.beats(answer, best, GameType.NULL));
-    }
-
-    static List<Card> filter(final List<Card> cards, final GameType type, final boolean trump) {
-        final var result = new ArrayList<Card>();
-        for (final var card : cards) {
-            if (CardOrder.isTrump(card, type) == trump) {
-                result.add(card);
-            }
-        }
-        return result;
-    }
-
-    /** The card that costs least: few points, plain before trump, weak before strong; an Unter is dearer. */
-    static Card cheapest(final List<Card> cards, final GameType type) {
-        return cards.stream().min(costOrder(type)).orElseThrow(IllegalStateException::new);
-    }
-
-    /** The card with the most points; an Unter only if there is nothing else. */
-    private static Card mostPoints(final List<Card> cards, final GameType type) {
-        return cards.stream().max(Comparator.comparingInt((Card c) -> c.isUnter() ? -1 : c.points())
-                .thenComparing(costOrder(type).reversed())).orElseThrow(IllegalStateException::new);
-    }
-
-    static Card strongest(final List<Card> cards, final GameType type) {
-        return cards.stream().max(Comparator.comparingInt(c -> CardOrder.strength(c, type)))
-                .orElseThrow(IllegalStateException::new);
-    }
-
-    private static Comparator<Card> costOrder(final GameType type) {
-        return Comparator.comparingInt((Card c) -> c.isUnter() ? UNTER_COST : c.points())
-                .thenComparingInt(c -> CardOrder.isTrump(c, type) ? 1 : 0)
-                .thenComparingInt(c -> CardOrder.strength(c, type));
     }
 }

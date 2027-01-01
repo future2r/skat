@@ -25,7 +25,7 @@ Desktop Skat (JavaFX) for Windows 7: one player against the computer players Lud
 - Doc comments are classic Javadoc (`/** */`): Markdown comments need Java 23.
 - Local variables use `var` wherever the type stays exactly the same (not with `null`, lambdas,
   array initializers, numeric widening or boxing).
-- `final` wherever possible: local variables, parameters and catch parameters that are not reassigned. Every instance field is accessed with `this.` (Checkstyle enforces both).
+- `final` wherever possible: local and pattern variables, parameters and catch parameters that are not reassigned. Every instance field is accessed with `this.` (Checkstyle enforces both).
 - Entry point: `Main` in the root package only launches the application; the JavaFX application class is `<Name>App`.
 - Settings are stored with `java.util.prefs` under the node `name/ulbricht/<artifactId>`; tests use the in-memory preferences factory.
 - Text files follow `.editorconfig`.
